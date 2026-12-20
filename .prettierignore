@@ -1,0 +1,12 @@
+dist
+.astro
+.vercel
+node_modules
+coverage
+bun.lock
+cypress/screenshots
+cypress/videos
+log
+.playwright-mcp
+log
+serve.json

@@ -1,0 +1,8 @@
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: "*.{astro,ts,mjs,js,json,md,css,yml}"
+      run: bunx prettier --check {staged_files}
+    unit:
+      run: bun test tests
