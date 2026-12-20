@@ -1,0 +1,18 @@
+import { relativeSymlinkTarget } from "../lib/symlinks";
+
+export const instructionsTarget = "~/.agents/AGENTS.md";
+
+/** Every agent's global instructions file, each a relative symlink to one AGENTS.md. */
+const links = [
+  { path: "~/AGENTS.md", reader: "the agents.md convention" },
+  { path: "~/.claude/CLAUDE.md", reader: "Claude Code" },
+  { path: "~/.codex/AGENTS.md", reader: "Codex" },
+  { path: "~/.config/AGENTS.md", reader: "Amp" },
+  { path: "~/.config/opencode/AGENTS.md", reader: "opencode" },
+  { path: "~/.config/agents/AGENTS.md", reader: "agents.md #91" },
+] as const;
+
+export const instructionLinks = links.map((link) => ({
+  ...link,
+  target: relativeSymlinkTarget(link.path, instructionsTarget),
+}));

@@ -1,0 +1,99 @@
+---
+import SiteHeader from "./SiteHeader.astro";
+import SymlinkDiagram from "./SymlinkDiagram.astro";
+import CodeBlock from "./CodeBlock.astro";
+import { site } from "../data/site";
+---
+
+<header class="hero">
+  <div class="wrap">
+    <SiteHeader />
+    <div class="hero__body">
+      <h1 class="hero__title">One profile sets up every coding agent on every machine.</h1>
+      <div class="hero__columns">
+        <div class="hero__copy">
+          <p class="hero__lead">
+            <code>dota</code> installs the coding agents your profile lists, copies the skills and
+            plugins you chose into <code>~/.agents</code> as real files, and links every agent's
+            instructions to one <code>AGENTS.md</code>. Check the profile out on the next machine,
+            run <code>dota install</code>, and that machine matches.
+          </p>
+          <CodeBlock code="gem install dot-agent" lang="shell" label="Ruby 4.0 or newer" copy />
+          <p class="hero__status">
+            <strong>Under construction.</strong> Version {site.status.version} only reserves the
+            name. This page describes the gem it is being built into;{" "}
+            <a href={site.readmeUrl}>the README</a> is the spec.
+          </p>
+        </div>
+        <SymlinkDiagram />
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: var(--space-9);
+  }
+
+  .hero__body {
+    padding-top: var(--space-7);
+  }
+
+  .hero__title {
+    max-width: 19ch;
+    font-size: var(--step-display);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .hero__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    align-items: start;
+    margin-top: var(--space-7);
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 34rem;
+  }
+
+  .hero__lead {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .hero__status {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--accent);
+  }
+
+  .hero__status strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .hero a {
+    color: var(--accent-text);
+  }
+
+  .hero__lead :global(code) {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 64rem) {
+    .hero__columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

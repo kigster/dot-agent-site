@@ -1,0 +1,92 @@
+---
+import { Icon } from "astro-icon/components";
+import ThemeToggle from "./ThemeToggle.astro";
+import { navigation, site } from "../data/site";
+---
+
+<div class="site-header">
+  <a class="wordmark" href="/" aria-label="dota.gent home">
+    <span>dota</span>
+    <span class="wordmark__dot" aria-hidden="true"></span>
+    <span>gent</span>
+  </a>
+  <nav aria-label="Sections">
+    <ul class="site-header__links">
+      {navigation.map((item) => (
+        <li class="site-header__section">
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))}
+      <li>
+        <a class="site-header__github" href={site.repositoryUrl}>
+          <Icon name="simple-icons:github" aria-hidden="true" />
+          <span>GitHub</span>
+        </a>
+      </li>
+      <li>
+        <ThemeToggle />
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    padding-block: var(--space-5);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font: 600 1.75rem / 1 var(--font-heading);
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+
+  .wordmark__dot {
+    width: 0.32em;
+    height: 0.32em;
+    margin-inline: 0.08em;
+    background: var(--accent);
+  }
+
+  .site-header__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    color: var(--text);
+    text-decoration: none;
+    font-size: var(--step--1);
+  }
+
+  .site-header__links a:hover {
+    color: var(--accent-text);
+  }
+
+  .site-header__github :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  @media (max-width: 40rem) {
+    .site-header__links li.site-header__section {
+      display: none;
+    }
+  }
+</style>

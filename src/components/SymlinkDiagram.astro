@@ -1,0 +1,251 @@
+---
+import { convergingLinks } from "../lib/diagram";
+import { instructionLinks, instructionsTarget } from "../data/symlinks";
+
+const ROW_HEIGHT = 56;
+const WIRE_WIDTH = 128;
+const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH);
+---
+
+<figure class="links" aria-labelledby="links-caption" style={`--row-height: ${ROW_HEIGHT}px`}>
+  <div class="links__grid">
+    <ul class="links__sources">
+      {instructionLinks.map((link) => (
+        <li class="links__source">
+          <code class="links__path">{link.path}</code>
+          <span class="links__reader">{link.reader}</span>
+          <code class="links__arrow">-&gt; {link.target}</code>
+        </li>
+      ))}
+    </ul>
+    <svg
+      class="links__wires"
+      viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+      aria-hidden="true"
+    >
+      {geometry.paths.map((d) => (
+        <path class="links__wire" d={d} pathLength="1" />
+      ))}
+      {geometry.paths.map((d) => (
+        <path class="links__pulse" d={d} pathLength="1" />
+      ))}
+    </svg>
+    <div class="links__target">
+      <code>{instructionsTarget}</code>
+      <span>the gem's generic instructions, then yours</span>
+    </div>
+  </div>
+  <figcaption id="links-caption" class="links__caption">
+    Each agent reads its instructions through a relative symlink to one file.
+  </figcaption>
+</figure>
+
+<style>
+  .links {
+    margin: 0;
+  }
+
+  .links__grid {
+    display: grid;
+    grid-template-columns: max-content 8rem max-content;
+    align-items: center;
+  }
+
+  .links__sources {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links__source {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--row-height);
+    padding-right: var(--space-4);
+  }
+
+  .links__source::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    background: var(--accent);
+  }
+
+  .links code {
+    padding: 0;
+    background: none;
+  }
+
+  .links__path {
+    color: var(--text);
+    font-size: 0.875rem;
+  }
+
+  .links__reader {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .links__arrow {
+    display: none;
+  }
+
+  .links__wires {
+    width: 8rem;
+    height: calc(var(--row-height) * 6);
+    overflow: visible;
+  }
+
+  .links__wires path {
+    fill: none;
+  }
+
+  .links__wire {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .links__pulse {
+    stroke: var(--highlight);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.08 2;
+    stroke-dashoffset: 0.08;
+  }
+
+  .links__target {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 15rem;
+    padding: var(--space-4) var(--space-5);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .links__target code {
+    white-space: nowrap;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .links__target span {
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .links__caption {
+    margin-top: var(--space-5);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .links__target {
+      animation: target-arrive 600ms ease-out 1.35s both;
+    }
+  }
+
+  @keyframes target-arrive {
+    from {
+      border-color: var(--rule);
+      background: var(--bg-raised);
+      color: var(--text);
+      box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+  }
+
+  /* Narrow screens: the diagram becomes an `ls -l` listing. */
+  @media (max-width: 47.5rem) {
+    .links__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .links__wires {
+      display: none;
+    }
+
+    .links__source {
+      height: auto;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .links__source::after {
+      display: none;
+    }
+
+    .links__arrow {
+      display: block;
+      color: var(--accent-text);
+      font-size: 0.875rem;
+      order: 2;
+    }
+
+    .links__reader {
+      order: 3;
+    }
+
+    .links__target {
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+  import { prefersReducedMotion } from "../scripts/motionKit";
+
+  /**
+   * The wires draw in once, then pulses travel down each symlink into
+   * AGENTS.md for as long as the diagram is on screen.
+   */
+  document.querySelectorAll<SVGElement>(".links__wires").forEach((wires) => {
+    if (prefersReducedMotion()) return;
+    const wireLines = [...wires.querySelectorAll<SVGPathElement>(".links__wire")];
+    const pulses = [...wires.querySelectorAll<SVGPathElement>(".links__pulse")];
+
+    animate(
+      wireLines,
+      { strokeDashoffset: [1, 0] },
+      { duration: 0.9, delay: stagger(0.12, { startDelay: 0.25 }), ease: [0.65, 0, 0.25, 1] },
+    );
+
+    const loops = pulses.map((pulse, index) =>
+      animate(
+        pulse,
+        { strokeDashoffset: [0.08, -1] },
+        {
+          duration: 1.4,
+          ease: "easeIn",
+          delay: 1.6 + index * 0.35,
+          repeat: Infinity,
+          repeatDelay: 1.4,
+        },
+      ),
+    );
+    inView(wires, () => {
+      loops.forEach((loop) => loop.play());
+      return () => loops.forEach((loop) => loop.pause());
+    });
+  });
+</script>

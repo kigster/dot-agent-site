@@ -1,0 +1,88 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Prose from "./Prose.astro";
+import PipelineDiagram from "./PipelineDiagram.astro";
+import { installSteps } from "../data/installSteps";
+---
+
+<section class="section" id="install-steps" aria-labelledby="install-steps-title">
+  <div class="wrap">
+    <SectionHead id="install-steps" title="What dota install does">
+      Four steps, in this order. Anything you added to <code>~/.agents</code> by hand is left alone.
+    </SectionHead>
+
+    <PipelineDiagram />
+
+    <ol class="steps">
+      {installSteps.map((step, index) => (
+        <li class="step" data-install-step={index + 1} data-tone={index + 1}>
+          <h3 class="step__verb">{step.verb}</h3>
+          <p class="step__summary">
+            <Prose text={step.summary} />
+          </p>
+          <p class="step__detail">
+            <Prose text={step.detail} />
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 6px solid var(--tone);
+    counter-increment: step;
+  }
+
+  .step::before {
+    content: counter(step);
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--tone);
+    color: var(--on-tone);
+    font: 600 var(--step-4) / 1 var(--font-heading);
+    transition: box-shadow 250ms;
+  }
+
+  .step[data-active]::before {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 45%, transparent);
+  }
+
+  .step__verb {
+    font-size: var(--step-2);
+  }
+
+  .step__detail {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

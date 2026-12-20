@@ -1,0 +1,231 @@
+---
+import ReplayButton from "./ReplayButton.astro";
+import { pipelineStages } from "../data/pipeline";
+---
+
+<figure class="pipeline" data-pipeline-diagram aria-labelledby="pipeline-caption">
+  <div class="pipeline__track">
+    <span class="pipeline__packet" aria-hidden="true"></span>
+    {pipelineStages.map((stage) => (
+      <div class="pipeline__stage" data-stage={stage.step} data-tone={stage.step || undefined}>
+        <p class="pipeline__title">
+          {stage.step > 0 && <span class="pipeline__number">{stage.step}</span>}
+          {stage.title}
+        </p>
+        <p class="pipeline__place">
+          <code>{stage.place}</code>
+        </p>
+        <ul class="pipeline__items">
+          {stage.items.map((item) => (
+            <li>
+              <code>{item}</code>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="pipeline__foot">
+    <figcaption id="pipeline-caption">
+      One <code>dota install</code>, from the profile to every agent. Agent and source names come
+      from the example configuration.
+    </figcaption>
+    <ReplayButton />
+  </div>
+</figure>
+
+<script>
+  import { animate, stagger } from "motion";
+  import { pause, playWhenVisible, travel } from "../scripts/motionKit";
+
+  document.querySelectorAll<HTMLElement>("[data-pipeline-diagram]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>(".pipeline__track")!;
+    const packet = root.querySelector<HTMLElement>(".pipeline__packet")!;
+    const stages = [...root.querySelectorAll<HTMLElement>(".pipeline__stage")];
+    const steps = [...document.querySelectorAll<HTMLElement>("[data-install-step]")];
+
+    const itemsOf = (stage: HTMLElement) => [...stage.querySelectorAll<HTMLElement>("li")];
+    const markStep = (number: number | null) =>
+      steps.forEach((step) => {
+        if (Number(step.dataset.installStep) === number) step.dataset.active = "true";
+        else delete step.dataset.active;
+      });
+
+    playWhenVisible(root, {
+      rewind() {
+        stages.forEach((stage, index) => {
+          stage.dataset.state = index === 0 ? "done" : "waiting";
+          if (index > 0) itemsOf(stage).forEach((item) => (item.style.opacity = "0"));
+        });
+        markStep(null);
+      },
+      async play(isCurrent) {
+        for (let index = 1; index < stages.length; index += 1) {
+          if (!isCurrent()) return;
+          const stage = stages[index];
+          await travel(packet, stages[index - 1], stage, track, 0.6);
+          if (!isCurrent()) return;
+          stage.dataset.state = "active";
+          markStep(index);
+          await animate(
+            itemsOf(stage),
+            { opacity: [0, 1], y: [6, 0] },
+            { delay: stagger(0.12), duration: 0.3 },
+          ).finished;
+          await pause(250);
+          stage.dataset.state = "done";
+        }
+        await pause(600);
+        markStep(null);
+      },
+    });
+  });
+</script>
+
+<style>
+  .pipeline {
+    margin: 0 0 var(--space-7);
+  }
+
+  .pipeline__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .pipeline__packet {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--highlight);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 30%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .pipeline__stage {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    transition:
+      border-color 250ms,
+      opacity 250ms;
+  }
+
+  /* The connector to the next stage. */
+  .pipeline__stage:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 2.1rem;
+    right: calc(-1 * var(--space-5) - 1px);
+    width: var(--space-5);
+    border-top: 2px solid var(--accent);
+  }
+
+  .pipeline__stage[data-state="waiting"] {
+    opacity: 0.55;
+  }
+
+  .pipeline__stage[data-state="active"] {
+    border-color: var(--highlight);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 25%, transparent);
+  }
+
+  .pipeline__stage[data-state="done"] {
+    border-color: var(--tone, var(--accent));
+  }
+
+  .pipeline__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: 600 var(--step-1) / 1.1 var(--font-heading);
+  }
+
+  /* A coloured title bar per step, matching the numbered step below. */
+  .pipeline__stage[data-tone] .pipeline__title {
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    background: var(--tone);
+    color: var(--on-tone);
+  }
+
+  .pipeline__number {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--on-tone);
+    color: var(--tone);
+    font-size: 1rem;
+  }
+
+  .pipeline__place,
+  .pipeline__items {
+    line-height: 1.35;
+  }
+
+  .pipeline__place code {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pipeline__items {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pipeline__items code {
+    padding: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pipeline__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 64rem) {
+    .pipeline__track {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .pipeline__stage:not(:last-child)::after {
+      top: auto;
+      bottom: calc(-1 * var(--space-5) - 1px);
+      left: 2rem;
+      right: auto;
+      width: 0;
+      height: var(--space-5);
+      border-top: 0;
+      border-left: 2px solid var(--accent);
+    }
+  }
+</style>

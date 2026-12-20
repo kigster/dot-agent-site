@@ -1,0 +1,166 @@
+---
+import { Icon } from "astro-icon/components";
+import SectionHead from "./SectionHead.astro";
+import CodeBlock from "./CodeBlock.astro";
+import Prose from "./Prose.astro";
+import MachinesDiagram from "./MachinesDiagram.astro";
+import {
+  firstMachine,
+  keepCurrent,
+  nextMachine,
+  profileLayout,
+  profileLocation,
+} from "../data/gettingStarted";
+---
+
+<section class="section" id="get-started" aria-labelledby="get-started-title">
+  <div class="wrap">
+    <SectionHead id="get-started" title="Get started">
+      Your profile is a private git repository in <code>{profileLocation}</code>: the configuration,
+      your own instructions and context, and any skills you write. <code>dota generate</code>{" "}
+      creates it and pushes it to your GitHub account; <code>dota checkout</code> brings it to every
+      other machine.
+    </SectionHead>
+
+    <MachinesDiagram />
+
+    <div class="start">
+      <div class="start__machine">
+        <h3>On your first machine</h3>
+        <CodeBlock code={firstMachine.join("\n")} lang="shell" copy />
+      </div>
+      <div class="start__machine">
+        <h3>On every machine after that</h3>
+        <CodeBlock code={nextMachine.join("\n")} lang="shell" copy />
+      </div>
+      <div class="start__machine">
+        <h3>Keeping every machine current</h3>
+        <CodeBlock code={keepCurrent.join("\n")} lang="shell" copy />
+      </div>
+    </div>
+
+    <div class="start__lower">
+      <div>
+        <h3>What a profile holds</h3>
+        <table class="profile">
+          <tbody>
+            {profileLayout.map((entry) => (
+              <tr>
+                <th scope="row">
+                  <code>{entry.path}</code>
+                </th>
+                <td>
+                  <Prose text={entry.meaning} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="warning tone-fill" data-tone="2" aria-labelledby="warning-title">
+        <h3 id="warning-title">
+          <Icon name="lucide:triangle-alert" aria-hidden="true" />
+          Read your configuration before you install
+        </h3>
+        <p>
+          <code>install</code> runs the installers your configuration lists, often{" "}
+          <code>curl … | sh</code>.<code>dota</code> never deletes anything it did not copy without
+          saving it first, but the installers may. <code>dota install --dry-run</code> shows every
+          step without taking it.
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    max-width: 56rem;
+  }
+
+  .start__machine {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  .start__lower {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-7);
+    margin-top: var(--space-8);
+  }
+
+  .profile {
+    width: 100%;
+    margin-top: var(--space-4);
+    border-collapse: collapse;
+  }
+
+  .profile th,
+  .profile td {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+    font-size: var(--step--1);
+  }
+
+  .profile th {
+    padding-right: var(--space-5);
+    white-space: nowrap;
+    font-weight: 400;
+  }
+
+  .profile td {
+    color: var(--text-muted);
+  }
+
+  .warning {
+    align-self: start;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: var(--radius);
+  }
+
+  .warning h3 {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--step-1);
+    color: inherit;
+  }
+
+  .warning h3 :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .warning p {
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 64rem) {
+    .start,
+    .start__lower {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .profile th {
+      white-space: normal;
+    }
+  }
+</style>
