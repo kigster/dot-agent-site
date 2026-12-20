@@ -43,7 +43,7 @@ describe("palette coverage", () => {
   });
 
   test("tones are written as --tone-1 and --on-tone-1", () => {
-    expect(themesAsCss()).toContain("--tone-1: #003566;");
-    expect(themesAsCss()).toContain("--on-tone-1: #E8EEF6;");
+    expect(themesAsCss()).toContain("--tone-1: #9AC8FD;");
+    expect(themesAsCss()).toContain("--on-tone-1: #000814;");
   });
 });

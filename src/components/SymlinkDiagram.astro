@@ -2,7 +2,7 @@
 import { convergingLinks } from "../lib/diagram";
 import { instructionLinks, instructionsTarget } from "../data/symlinks";
 
-const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 58;
 const WIRE_WIDTH = 128;
 const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH);
 ---
@@ -42,6 +42,9 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 
 <style>
   .links {
+    /* Space between neighbouring file boxes. */
+    --box-gap: 10px;
+    --box-radius: 10px;
     margin: 0;
   }
 
@@ -51,19 +54,26 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     align-items: center;
   }
 
+  /* One grid row per wire, so each box stays centred on its wire's end. */
   .links__sources {
+    display: grid;
+    grid-auto-rows: var(--row-height);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Each instruction file sits in its own box, one per wire row. */
   .links__source {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    height: var(--row-height);
-    padding-right: var(--space-4);
+    margin-block: calc(var(--box-gap) / 2);
+    padding: 0 var(--space-4);
+    border-radius: var(--box-radius);
+    background: var(--node);
+    color: var(--on-node);
   }
 
   .links__source::after {
@@ -83,12 +93,13 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
   }
 
   .links__path {
-    color: var(--text);
+    color: var(--on-node);
     font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .links__reader {
-    color: var(--text-muted);
+    color: var(--on-node-muted);
     font-size: 0.875rem;
     line-height: 1.3;
   }
@@ -128,7 +139,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     max-width: 15rem;
     padding: var(--space-4) var(--space-5);
     border: 2px solid var(--accent);
-    border-radius: var(--radius);
+    border-radius: var(--box-radius);
     background: var(--accent);
     color: var(--on-accent);
   }
@@ -184,10 +195,14 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       display: none;
     }
 
+    .links__sources {
+      grid-auto-rows: auto;
+      gap: var(--box-gap);
+    }
+
     .links__source {
-      height: auto;
-      padding: var(--space-3) 0;
-      border-bottom: 1px solid var(--rule);
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
     }
 
     .links__source::after {
@@ -196,7 +211,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 
     .links__arrow {
       display: block;
-      color: var(--accent-text);
+      color: var(--on-node);
       font-size: 0.875rem;
       order: 2;
     }

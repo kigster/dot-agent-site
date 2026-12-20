@@ -32,6 +32,9 @@ dota refresh                        # pull skill and plugin sources again, updat
 - Dark theme: [000814-001d3d-003566-ffc300-ffd60a](https://coolors.co/palette/000814-001d3d-003566-ffc300-ffd60a). `#000814` is the page background.
 - Light theme: [cb997e-ddbea9-ffe8d6-b7b7a4-a5a58d-6b705c](https://coolors.co/palette/cb997e-ddbea9-ffe8d6-b7b7a4-a5a58d-6b705c). `#FFE8D6` is the page background.
 - Every palette colour is used, as solid fills: the site is meant to be colourful.
+- The dark palette has only blues and yellows, so dark mode adds two derived colours: light blue `#9AC8FD` (from `#003566`) and orange `#FE7802` (from `#FFC300`). Both carry black text.
+- Dark colour-coding tones, in order: light blue, amber `#FFC300`, orange, blue `#003566`.
+- The hero's instruction files sit in rounded boxes, 10px apart, each centred on its wire: orange in dark mode, raised cream in light mode.
 - Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems.
 - Sections alternate between the background and a band colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).

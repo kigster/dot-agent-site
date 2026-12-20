@@ -44,6 +44,10 @@ export interface Theme {
   /** The footer band. */
   footer: string;
   onFooter: string;
+  /** The instruction-file boxes in the hero diagram, their text and their secondary text. */
+  node: string;
+  onNode: string;
+  onNodeMuted: string;
 }
 
 export const darkTheme: Theme = {
@@ -59,16 +63,19 @@ export const darkTheme: Theme = {
   onAccent: "#000814",
   muted: "#003566",
   band: "#001D3D",
-  tone1: "#003566",
-  onTone1: "#E8EEF6", // derived
+  tone1: "#9AC8FD", // derived: light blue from #003566
+  onTone1: "#000814",
   tone2: "#FFC300",
   onTone2: "#000814",
-  tone3: "#FFD60A",
+  tone3: "#FE7802", // derived: orange from #FFC300
   onTone3: "#000814",
-  tone4: "#000814",
+  tone4: "#003566",
   onTone4: "#E8EEF6", // derived
-  footer: "#FFC300",
+  footer: "#FFD60A",
   onFooter: "#000814",
+  node: "#FE7802", // derived: orange from #FFC300
+  onNode: "#000814",
+  onNodeMuted: "#000814",
 };
 
 export const lightTheme: Theme = {
@@ -94,6 +101,9 @@ export const lightTheme: Theme = {
   onTone4: "#2B2D24", // derived
   footer: "#6B705C",
   onFooter: "#FFFFFF",
+  node: "#FFF3E8", // derived
+  onNode: "#2B2D24", // derived
+  onNodeMuted: "#4E5243", // derived
 };
 
 export type ThemeToken = keyof Theme;
@@ -119,6 +129,8 @@ export const textPairs: Array<{ foreground: ThemeToken; background: ThemeToken; 
     { foreground: "onTone3", background: "tone3", minimum: 4.5 },
     { foreground: "onTone4", background: "tone4", minimum: 4.5 },
     { foreground: "onFooter", background: "footer", minimum: 4.5 },
+    { foreground: "onNode", background: "node", minimum: 4.5 },
+    { foreground: "onNodeMuted", background: "node", minimum: 4.5 },
   ];
 
 /** Every colour of both Coolors palettes; tests check that each theme uses all of them. */
