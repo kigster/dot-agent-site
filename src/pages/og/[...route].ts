@@ -13,7 +13,7 @@ const fontFile = (path: string) => `./node_modules/@fontsource/${path}`;
 
 const pages = {
   index: {
-    title: "One profile sets up every coding agent on every machine.",
+    title: "One private profile sets up every coding agent on every machine.",
     description: `${site.name}  ·  gem install ${site.gemName}`,
   },
 };

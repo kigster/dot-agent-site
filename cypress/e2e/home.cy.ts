@@ -2,7 +2,7 @@ describe("the home page", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
 
   it("says what dota does and how to install it", () => {
-    cy.get("h1").should("contain.text", "One profile sets up every coding agent");
+    cy.get("h1").should("contain.text", "One private profile sets up every coding agent");
     cy.get(".hero").should("contain.text", "gem install dot-agent");
     cy.get(".hero__status").should("contain.text", "Under construction");
   });

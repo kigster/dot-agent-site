@@ -5,7 +5,7 @@
 export const pipelineStages = [
   {
     step: 0,
-    title: "Your profile",
+    title: "Your private profile",
     place: "config/configuration.yml",
     items: ["agents:", "executables:", "sources:"],
   },

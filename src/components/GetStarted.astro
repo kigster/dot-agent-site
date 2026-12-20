@@ -16,7 +16,7 @@ import {
 <section class="section" id="get-started" aria-labelledby="get-started-title">
   <div class="wrap">
     <SectionHead id="get-started" title="Get started">
-      Your profile is a private git repository in <code>{profileLocation}</code>: the configuration,
+      Your private profile is a git repository in <code>{profileLocation}</code>: the configuration,
       your own instructions and context, and any skills you write. <code>dota generate</code>{" "}
       creates it and pushes it to your GitHub account; <code>dota checkout</code> brings it to every
       other machine.
@@ -41,7 +41,10 @@ import {
 
     <div class="start__lower">
       <div>
-        <h3>What a profile holds</h3>
+        <h3>What a private profile holds</h3>
+        <p class="profile__location">
+          <code>{profileLocation}</code>
+        </p>
         <table class="profile">
           <tbody>
             {profileLayout.map((entry) => (
@@ -98,6 +101,15 @@ import {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: var(--space-7);
     margin-top: var(--space-8);
+  }
+
+  /* Where the private profile lives, right under the heading. */
+  .profile__location {
+    margin-top: var(--space-2);
+  }
+
+  .profile__location code {
+    color: var(--accent-text);
   }
 
   .profile {

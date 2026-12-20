@@ -48,6 +48,6 @@ export const configurationLists = [
   {
     key: "sources:",
     meaning:
-      "where skills and plugins come from: a repository, a command, a framework, the gem's own skills, or your profile's src/",
+      "where skills and plugins come from: a repository, a command, a framework, the gem's own skills, or your private profile's src/",
   },
 ] as const;

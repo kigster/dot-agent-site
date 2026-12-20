@@ -3,11 +3,12 @@ export const commands = [
   {
     command: "dota generate NAME [REMOTE]",
     meaning:
-      "Create your profile in `~/.config/dot-agent/profile` as a git repository and push it to your GitHub account, or to REMOTE",
+      "Create your private profile in `~/.config/dot-agent/profile` as a git repository and push it to your GitHub account, or to REMOTE",
   },
   {
     command: "dota checkout NAME",
-    meaning: "Pull your profile repository into `~/.config/dot-agent/profile` on another machine",
+    meaning:
+      "Pull your private profile repository into `~/.config/dot-agent/profile` on another machine",
   },
   {
     command: "dota configure --with EDITOR",
