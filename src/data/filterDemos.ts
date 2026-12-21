@@ -12,8 +12,7 @@ const demos = [
     path: "skills/cloud",
     filterKey: "include_skills" as const,
     filters: {
-      include:
-        "/\\A(bigquery-|dbt-|datalineage-|cloud-databases-onboarding\\z|google-cicd-pipeline-design\\z)/",
+      include: "/\\A(bigquery-|dbt-|cloud-databases-onboarding\\z)/",
     },
     agents: "every agent",
     candidates: [

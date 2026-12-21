@@ -7,8 +7,7 @@ import {
 } from "../src/lib/skillFilter";
 import { filterDemos } from "../src/data/filterDemos";
 
-const googleInclude =
-  "/\\A(bigquery-|dbt-|datalineage-|cloud-databases-onboarding\\z|google-cicd-pipeline-design\\z)/";
+const googleInclude = "/\\A(bigquery-|dbt-|cloud-databases-onboarding\\z)/";
 
 describe("rubyRegexToJs", () => {
   test("turns \\A and \\z into ^ and $", () => {
@@ -52,7 +51,7 @@ describe("matchingAlternative", () => {
   });
 
   test("honours \\z inside an alternative", () => {
-    expect(matchingAlternative(googleInclude, "cloud-databases-onboarding")).toBe(3);
+    expect(matchingAlternative(googleInclude, "cloud-databases-onboarding")).toBe(2);
     expect(matchingAlternative(googleInclude, "cloud-databases-onboarding-legacy")).toBe(-1);
   });
 

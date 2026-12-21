@@ -15,9 +15,9 @@ export const configurationBlocks = [
       "    type: skills",
       "    repo: https://github.com/google/skills",
       "    path: skills/cloud",
-      "    include_skills: /\\A(bigquery-|dbt-|datalineage-|cloud-databases-onboarding\\z|google-cicd-pipeline-design\\z)/",
+      "    include_skills: /\\A(bigquery-|dbt-|cloud-databases-onboarding\\z)/",
     ],
-    note: "Three families of skills and two single skills from Google's repository. Filters are Ruby regular expressions matched against each name; `\\A` and `\\z` anchor a whole name.",
+    note: "Two families of skills and one single skill from Google's repository. Filters are Ruby regular expressions matched against each name; `\\A` and `\\z` anchor a whole name.",
   },
   {
     code: [
