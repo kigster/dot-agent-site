@@ -1,9 +1,5 @@
 /** The hero headline, one sentence per line. */
-export const headline = [
-  "Your coding agents, skills, plugins, tools.",
-  "Exactly how you like them.",
-  "Everywhere.",
-];
+export const headline = ["Your coding agents.", "Exactly how you like them.", "Everywhere."];
 
 export const site = {
   name: "dota.gent",
@@ -11,7 +7,7 @@ export const site = {
   executable: "dota",
   title: `dot-agent: ${headline.join(" ")}`,
   description:
-    "dota installs your coding agents, the skills and plugins you chose, and links every agent's instructions to one AGENTS.md. Clone your private profile on the next machine and it matches.",
+    "Keep your coding agents, skills, plugins, and instructions in sync across machines with one private Git repository.",
   repositoryUrl: "https://github.com/kigster/dot-agent",
   readmeUrl: "https://github.com/kigster/dot-agent#readme",
   configurationDocsUrl: "https://github.com/kigster/dot-agent/blob/main/CONFIGURATION.md",
@@ -28,3 +24,50 @@ export const navigation = [
   { label: "Install", href: "#get-started" },
   { label: "Commands", href: "#commands" },
 ] as const;
+
+export const hero = {
+  kicker: "Dotfiles for coding agents",
+  lead: "DotAgent helps you create a private Git repo for your setup. Pick your agents, skills, and plugins, add your own instructions, then install the same setup on every machine.",
+  guide: "Explore the setup",
+  linksTitle: "Write your instructions once.",
+  linksLead:
+    "Add your preferences to config/AGENTS.md in your profile. DotAgent merges them with its defaults and links each agent’s instructions to the same file.",
+  start: "Installation guide",
+  sample: "Example profile",
+  steps: [
+    {
+      label: "Generate",
+      command: "dota generate my-agents",
+      title: "Create your private repo",
+      details: "Start with a working profile that you can edit and version in Git.",
+      rows: ["config/configuration.yml", "config/AGENTS.md", "context/"],
+    },
+    {
+      label: "Configure",
+      command: "dota configure --with vscode",
+      title: "Make it yours",
+      details: "Choose the tools you use in your editor. Add your own rules to AGENTS.md.",
+      rows: [
+        "Agents · Claude Code, Codex",
+        "Skills · code review",
+        "Instructions · Run tests before committing",
+      ],
+    },
+    {
+      label: "Install",
+      command: "dota install",
+      title: "Set up this machine",
+      details: "Install your selections and give your agents a shared set of instructions.",
+      rows: ["~/.agents/skills", "~/.agents/plugins", "~/.agents/AGENTS.md"],
+    },
+    {
+      label: "Reuse",
+      command: "dota checkout my-agents\ndota install",
+      title: "Bring it to another machine",
+      details: "With the gem installed, check out your profile and apply it again.",
+      rows: ["Same agents and tools", "Same skills and plugins", "Same instructions"],
+    },
+  ],
+};
+
+export const demo = { title: "DotAgent in action", label: "Download the terminal recording" };

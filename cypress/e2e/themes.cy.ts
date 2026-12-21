@@ -4,7 +4,7 @@ describe("themes", () => {
   it("toggles between dark and light and remembers the choice", () => {
     cy.visitInTheme("/", "dark");
     cy.get("html").should("have.attr", "data-theme", "dark");
-    cy.get("body").should("have.css", "background-color", "rgb(0, 8, 20)");
+    cy.get("body").should("have.css", "background-color", "rgb(23, 23, 20)");
     cy.get("[data-theme-toggle]").click();
     cy.get("html").should("have.attr", "data-theme", "light");
     cy.get("body").should("have.css", "background-color", "rgb(255, 232, 214)");

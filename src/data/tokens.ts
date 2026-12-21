@@ -3,7 +3,7 @@
  * palettes; colours marked "derived" are darker or lighter shades of those
  * hues, added where a palette colour fails WCAG AA as text.
  *
- * Dark:  https://coolors.co/palette/000814-001d3d-003566-ffc300-ffd60a
+ * Dark:  https://coolors.co/palette/171714-22221e-393a32-ffb87d-ffd278
  * Light: https://coolors.co/palette/cb997e-ddbea9-ffe8d6-b7b7a4-a5a58d-6b705c
  *
  * The base layout turns these into CSS custom properties; tests/contrast.test.ts
@@ -62,38 +62,38 @@ export interface Theme {
 }
 
 export const darkTheme: Theme = {
-  bg: "#000814",
-  bgRaised: "#001D3D",
-  surface: "#003566",
-  rule: "#003566",
-  text: "#E8EEF6", // derived
-  textMuted: "#A3B3C9", // derived
-  accent: "#FFC300",
-  accentText: "#FFC300",
-  highlight: "#FFD60A",
-  onAccent: "#000814",
-  muted: "#003566",
-  band: "#001D3D",
-  tone1: "#9AC8FD", // derived: light blue from #003566
-  onTone1: "#000814",
-  tone2: "#FFC300",
-  onTone2: "#000814",
-  tone3: "#FE7802", // derived: orange from #FFC300
-  onTone3: "#000814",
-  tone4: "#003566",
-  onTone4: "#E8EEF6", // derived
-  footer: "#FFD60A",
-  onFooter: "#000814",
-  node: "#FE7802", // derived: orange from #FFC300
-  onNode: "#000814",
-  onNodeMuted: "#000814",
-  profileNode: "#9AC8FD", // derived: light blue from #003566, as tone1
-  onProfileNode: "#000814",
-  nav: "#000000", // derived: darker than the page
-  onNav: "#E8EEF6", // derived
-  navHover: "#FFD60A",
-  onNavHover: "#000814",
-  headlineAccent: "#FFD60A",
+  bg: "#171714",
+  bgRaised: "#22221E",
+  surface: "#393A32",
+  rule: "#393A32",
+  text: "#FBF4E7", // derived
+  textMuted: "#CDC8BB", // derived
+  accent: "#FFB87D",
+  accentText: "#FFB87D",
+  highlight: "#FFD278",
+  onAccent: "#171714",
+  muted: "#393A32",
+  band: "#22221E",
+  tone1: "#C0CDA4", // derived: sage
+  onTone1: "#171714",
+  tone2: "#FFB87D",
+  onTone2: "#171714",
+  tone3: "#EF9868", // derived: orange from #FFB87D
+  onTone3: "#171714",
+  tone4: "#393A32",
+  onTone4: "#FBF4E7", // derived
+  footer: "#FFD278",
+  onFooter: "#171714",
+  node: "#EF9868", // derived: orange from #FFB87D
+  onNode: "#171714",
+  onNodeMuted: "#171714",
+  profileNode: "#C0CDA4", // derived: sage, as tone1
+  onProfileNode: "#171714",
+  nav: "#11110F", // derived: darker than the page
+  onNav: "#FBF4E7", // derived
+  navHover: "#FFD278",
+  onNavHover: "#171714",
+  headlineAccent: "#FFD278",
 };
 
 export const lightTheme: Theme = {
@@ -126,7 +126,7 @@ export const lightTheme: Theme = {
   onProfileNode: "#2B2D24", // derived
   nav: "#2B2D24", // derived: darker than the page
   onNav: "#FFF3E8", // derived
-  navHover: "#FFD60A", // the dark palette's yellow
+  navHover: "#FFD278", // the dark palette's yellow
   onNavHover: "#2B2D24", // derived
   headlineAccent: "#A17A00", // derived: a gold that reads on cream
 };
@@ -165,7 +165,7 @@ export const textPairs: Array<{ foreground: ThemeToken; background: ThemeToken; 
 
 /** Every colour of both Coolors palettes; tests check that each theme uses all of them. */
 export const paletteColours = {
-  dark: ["#000814", "#001D3D", "#003566", "#FFC300", "#FFD60A"],
+  dark: ["#171714", "#22221E", "#393A32", "#FFB87D", "#FFD278"],
   light: ["#CB997E", "#DDBEA9", "#FFE8D6", "#B7B7A4", "#A5A58D", "#6B705C"],
 } as const;
 
