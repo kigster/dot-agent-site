@@ -52,6 +52,8 @@ export interface Theme {
   nav: string;
   onNav: string;
   navHover: string;
+  /** Text on a hovered navigation pill. */
+  onNavHover: string;
   /** The last line of the hero headline ("Everywhere."): large text only. */
   headlineAccent: string;
 }
@@ -85,6 +87,7 @@ export const darkTheme: Theme = {
   nav: "#000000", // derived: darker than the page
   onNav: "#E8EEF6", // derived
   navHover: "#FFD60A",
+  onNavHover: "#000814",
   headlineAccent: "#FFD60A",
 };
 
@@ -117,6 +120,7 @@ export const lightTheme: Theme = {
   nav: "#2B2D24", // derived: darker than the page
   onNav: "#FFF3E8", // derived
   navHover: "#FFD60A", // the dark palette's yellow
+  onNavHover: "#2B2D24", // derived
   headlineAccent: "#A17A00", // derived: a gold that reads on cream
 };
 
@@ -147,6 +151,7 @@ export const textPairs: Array<{ foreground: ThemeToken; background: ThemeToken; 
     { foreground: "onNodeMuted", background: "node", minimum: 4.5 },
     { foreground: "onNav", background: "nav", minimum: 4.5 },
     { foreground: "navHover", background: "nav", minimum: 4.5 },
+    { foreground: "onNavHover", background: "navHover", minimum: 4.5 },
     { foreground: "headlineAccent", background: "bg", minimum: 3 },
   ];
 
