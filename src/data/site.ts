@@ -1,5 +1,9 @@
 /** The hero headline, one sentence per line. */
-export const headline = ["Your coding agents.", "Exactly how you like them.", "Everywhere."];
+export const headline = [
+  "Your coding agents, skills, plugins, tools.",
+  "Exactly how you like them.",
+  "Everywhere.",
+];
 
 export const site = {
   name: "dota.gent",

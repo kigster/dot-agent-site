@@ -4,7 +4,7 @@ describe("the home page", () => {
   it("says what dota does and how to install it", () => {
     cy.get("h1").should(
       "contain.text",
-      "Your coding agents. Exactly how you like them. Everywhere.",
+      "Your coding agents, skills, plugins, tools. Exactly how you like them. Everywhere.",
     );
     cy.get(".hero").should("contain.text", "gem install dot-agent");
     cy.get(".hero__status").should("contain.text", "Under construction");

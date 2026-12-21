@@ -45,17 +45,29 @@ import { headline, site } from "../data/site";
     padding-bottom: var(--space-9);
   }
 
+  /* The headline sizes itself against this block's width. */
   .hero__body {
+    container-type: inline-size;
     padding-top: var(--space-7);
   }
 
-  /* One sentence per line. */
+  /* One sentence per line; the last one ("Everywhere.") in yellow. */
   .hero__title span {
     display: block;
   }
 
+  .hero__title span:last-child {
+    color: var(--headline-accent);
+  }
+
+  /*
+   * The longest line ("Your coding agents, skills, plugins, tools.") is
+   * 13.9em wide in Barlow Condensed 600, so 1/14 of the width makes it span
+   * the full width. On narrow screens a 2.5rem floor wins and lines wrap.
+   */
   .hero__title {
-    font-size: var(--step-display);
+    width: 100%;
+    font-size: max(2.5rem, 100cqi / 14);
     line-height: 0.95;
     letter-spacing: -0.01em;
     color: var(--text);
