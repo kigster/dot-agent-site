@@ -38,6 +38,25 @@ describe("the home page", () => {
     });
   }
 
+  for (const width of [920, 1024, 1440]) {
+    it(`fits the profile path and groups the install stages at ${width}px`, () => {
+      cy.viewport(width, 900);
+      cy.document().then((doc) => doc.fonts.ready);
+      cy.get(".pipeline__stage").should(($stages) => {
+        const [profile, first, second, third, links] = $stages
+          .toArray()
+          .map((stage) => stage.getBoundingClientRect());
+        expect(profile.top).to.equal(links.top);
+        expect(profile.width).to.be.greaterThan(first.width);
+        expect(first.top).to.be.greaterThan(profile.bottom);
+        expect(first.top).to.equal(second.top).and.equal(third.top);
+        const path = $stages[0].querySelector(".pipeline__place code")!;
+        expect(path.getClientRects()).to.have.length(1);
+        expect(path.getBoundingClientRect().right).to.be.lessThan(profile.right);
+      });
+    });
+  }
+
   it("has a section for each navigation link", () => {
     cy.get(".site-header nav a[href^='#']").each((link) => {
       cy.get(link.attr("href") as string).should("exist");
