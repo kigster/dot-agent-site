@@ -2,7 +2,7 @@
 export const firstMachine = [
   "gem install dot-agent                 # Ruby 4.0 or newer",
   "",
-  "dota generate my-dot-agent-config     # create your private profile repository and push it to GitHub",
+  "dota generate my-agents               # create your private profile repository and push it to GitHub",
   "dota configure --with vscode          # or cursor, vim, emacs, jetbrains",
   "dota install --dry-run                # see what it would install",
   "dota install                          # install it",
@@ -11,7 +11,7 @@ export const firstMachine = [
 /** Every machine after the first checks the same profile out. */
 export const nextMachine = [
   "gem install dot-agent",
-  "dota checkout my-dot-agent-config     # pull your private profile into ~/.config/dot-agent/profile",
+  "dota checkout my-agents               # pull your private profile into ~/.config/dot-agent/profile",
   "dota install",
 ] as const;
 
