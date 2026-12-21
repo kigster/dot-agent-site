@@ -1,6 +1,6 @@
 import { profileRepository } from "./machines";
 
-/** One command in a card, and what running it does. */
+/** One step in a card: a command, or a few lines run together, and what it does. */
 export interface LifecycleStep {
   /** A line ending in a backslash continues on the next, so each fits its card. */
   command: string;
@@ -20,18 +20,17 @@ export interface LifecycleCard {
 }
 
 /** A wire between a card and the repository, labelled with what crosses it. */
-export interface LifecycleRoute {
-  place: Exclude<LifecyclePlace, "sources">;
-  direction: "toRepository" | "fromRepository";
-  label: string;
-}
+export type LifecycleRoute = { label: string } & (
+  | { place: "first" | "configuration"; direction: "toRepository" }
+  | { place: "next" | "last"; direction: "fromRepository" }
+);
 
 export interface Lifecycle {
   cards: readonly LifecycleCard[];
   routes: readonly LifecycleRoute[];
 }
 
-/** The private repository every card reads from or writes to. */
+/** The private repository in the middle, which the wires lead to and from. */
 export const lifecycleRepository = {
   title: "Your private repository",
   url: profileRepository.url,
@@ -112,7 +111,7 @@ export const lifecycle: Lifecycle = {
         },
         {
           command: "dota install",
-          effect: "Installs what you added and removes what you dropped.",
+          effect: "Installs what you added and removes the skills and plugins you dropped.",
         },
       ],
     },

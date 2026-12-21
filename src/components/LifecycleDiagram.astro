@@ -77,7 +77,7 @@ const { flow } = Astro.props;
     const cards = [...root.querySelectorAll<HTMLElement>(".lifecycle__card")];
     const stepsOf = (card: HTMLElement) => [...card.querySelectorAll<HTMLElement>("li")];
 
-    /** Sends the packet along a card's wire; phones hide the wires that would cross other cards. */
+    /** Sends the packet along a card's wire; a stacked layout hides the wires that would cross other cards. */
     const follow = async (card: HTMLElement, direction: string) => {
       const wire = grid.querySelector<HTMLElement>(
         `[data-route="${card.dataset.place}"][data-direction="${direction}"]`,
@@ -130,7 +130,7 @@ const { flow } = Astro.props;
   }
 
   /*
-   * On phones the cards stack in the order a person meets them, with the
+   * Without room for two rows the cards stack in the order a person meets them, with the
    * repository between the two set-up cards and a wire on each side of it.
    */
   .lifecycle__grid {
