@@ -5,7 +5,11 @@ describe("the animated diagrams", () => {
     cy.get("[data-filter-diagram]").scrollIntoView();
     cy.get("#filter-panel-google-cloud-data .filter__candidates .filter__chip:last-child", {
       timeout: 25000,
-    }).should("have.attr", "data-state", "kept");
+    }).should("have.attr", "data-state", "dropped");
+    cy.get("#filter-panel-google-cloud-data .filter__candidates [data-state='kept']").should(
+      "have.length",
+      3,
+    );
     cy.get("#filter-panel-google-cloud-data .filter__installed .filter__chip").each((chip) => {
       cy.wrap(chip).should("have.css", "opacity", "1");
     });
