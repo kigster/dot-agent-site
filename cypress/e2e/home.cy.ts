@@ -28,7 +28,7 @@ describe("the home page", () => {
         .each(($prompt) => {
           const prompt = $prompt[0];
           expect(prompt.scrollWidth).to.be.at.most(prompt.clientWidth);
-          expect(prompt.querySelectorAll("code")).to.have.length(2);
+          expect(prompt.querySelectorAll("code")).to.have.length(3);
           for (const line of prompt.querySelectorAll("code")) {
             expect(line.offsetHeight).to.be.at.most(
               Math.ceil(parseFloat(getComputedStyle(line).lineHeight)),
@@ -78,7 +78,7 @@ describe("the home page", () => {
     cy.get("#get-started .copy-button").first().click();
     cy.get("@writeText").should(
       "have.been.calledWith",
-      "gem install dot-agent\ndota generate my-agents\ndota configure --with vscode\ndota install --dry-run\ndota install",
+      "gem install dot-agent\ndota generate my-agents\ndota configure\ndota install --dry-run\ndota install",
     );
     cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
   });

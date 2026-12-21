@@ -1,5 +1,5 @@
 /**
- * The configuration extract from the README, split into blocks so each
+ * The configuration extract from the README, its longest filter shortened, split into blocks so each
  * source can carry a margin note.
  */
 export const configurationPath = "config/configuration.yml";

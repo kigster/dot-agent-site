@@ -27,11 +27,13 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
           {machine.name} <span>{machine.system}</span>
         </p>
         <p class="machine__prompt">
-          {machineCommands.map((command) => (
-            <code>
-              $ <span class="machine__command">{command}</span>
-            </code>
-          ))}
+          {machineCommands.map((command) =>
+            command.split("\n").map((line, lineIndex) => (
+              <code>
+                {lineIndex === 0 ? "$" : " "} <span class="machine__command">{line}</span>
+              </code>
+            )),
+          )}
         </p>
         <ul class="machine__results">
           {machineResults.map((result) => (
@@ -47,8 +49,8 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
 
   <div class="machines__foot">
     <figcaption id="machines-caption">
-      Every machine checks out the same private profile and runs the same <code>dota install</code>,
-      so they match.
+      Every machine clones the same private profile and runs the same <code>dota install</code>, so
+      they match.
     </figcaption>
     <ReplayButton />
   </div>
@@ -258,7 +260,7 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
 
   .machine__prompt code {
     display: block;
-    white-space: nowrap;
+    white-space: pre;
     padding: 0;
     background: none;
     font-size: 0.8rem;

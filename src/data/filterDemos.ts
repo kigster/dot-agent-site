@@ -2,8 +2,8 @@ import { filterSkills, regexParts, type SkillFilters } from "../lib/skillFilter"
 
 /**
  * The three sources from the configuration extract, each with a list of
- * skill names the source might offer. The names are illustrative; the
- * filters are the README's, and they run for real at build time.
+ * skill names the source might offer. The bundled names are the gem's own,
+ * the others are illustrative; the filters are those of the extract, and they run for real at build time.
  */
 const demos = [
   {
@@ -44,8 +44,8 @@ const demos = [
     filters: { exclude: "/\\Apython-conventions\\z/" },
     agents: "every agent",
     candidates: [
-      "agent-lock",
-      "openlanes",
+      "cleanup-worktrees",
+      "multi-agent-work",
       "ruby-conventions",
       "python-conventions",
       "markdown-conventions",

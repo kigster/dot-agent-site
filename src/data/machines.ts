@@ -11,8 +11,14 @@ export const machines = [
   { name: "build box", system: "Linux" },
 ] as const;
 
-/** The commands each machine runs, typed out in turn by the animation. */
-export const machineCommands = ["dota checkout my-agents", "dota install"] as const;
+/**
+ * The commands each machine runs, typed out in turn by the animation. A line
+ * ending in a backslash continues on the next, so each fits its card.
+ */
+export const machineCommands = [
+  "dota checkout \\\n  git@github.com:you/my-agents",
+  "dota install",
+] as const;
 
 /** What each machine has once `dota install` finishes. */
 export const machineResults = [

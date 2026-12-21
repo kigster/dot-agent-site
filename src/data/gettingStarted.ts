@@ -2,20 +2,24 @@
 export const firstMachine = [
   "gem install dot-agent                 # Ruby 4.0 or newer",
   "",
-  "dota generate my-agents               # create your private profile repository and push it to GitHub",
-  "dota configure --with vscode          # or cursor, vim, emacs, jetbrains",
+  "dota generate my-agents               # create your profile and publish it as a private GitHub repository",
+  "dota configure                        # choose what it installs, block by block",
   "dota install --dry-run                # see what it would install",
-  "dota install                          # install it",
+  "dota install                          # install it, then say yes to commit and push your profile",
 ] as const;
 
-/** Every machine after the first checks the same profile out. */
+/** What `dota generate` needs before it can publish. */
+export const firstMachineNote =
+  "`dota generate` creates the GitHub repository through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. To publish somewhere else, give it the address of an empty repository instead of a name.";
+
+/** Every machine after the first clones the same profile, by its git address. */
 export const nextMachine = [
   "gem install dot-agent",
-  "dota checkout my-agents               # pull your private profile into ~/.config/dot-agent/profile",
+  "dota checkout git@github.com:you/my-agents   # clone your private profile",
   "dota install",
 ] as const;
 
-/** Keeping every machine current. */
+/** Bringing skills and plugins up to date with their sources. */
 export const keepCurrent = [
   "dota refresh     # pull every skill and plugin source again, update what dota installed",
 ] as const;

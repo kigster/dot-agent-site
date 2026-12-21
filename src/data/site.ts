@@ -39,18 +39,19 @@ export const hero = {
       label: "Generate",
       command: "dota generate my-agents",
       title: "Create your private repo",
-      details: "Start with a working profile that you can edit and version in Git.",
-      rows: ["config/configuration.yml", "config/AGENTS.md", "context/"],
+      details: "DotAgent creates your profile and publishes it as a private GitHub repository.",
+      rows: ["config/AGENTS.md", "context/", "src/skills"],
     },
     {
       label: "Configure",
-      command: "dota configure --with vscode",
+      command: "dota configure",
       title: "Make it yours",
-      details: "Choose the tools you use in your editor. Add your own rules to AGENTS.md.",
+      details:
+        "Keep or drop each block of the configuration DotAgent ships, then pick your agents.",
       rows: [
         "Agents · Claude Code, Codex",
-        "Skills · code review",
-        "Instructions · Run tests before committing",
+        "Skills · ruby-conventions, postgres-schema",
+        "Executables · openlanes, agent-lock",
       ],
     },
     {
@@ -62,9 +63,9 @@ export const hero = {
     },
     {
       label: "Reuse",
-      command: "dota checkout my-agents\ndota install",
+      command: "dota checkout git@github.com:you/my-agents\ndota install",
       title: "Bring it to another machine",
-      details: "With the gem installed, check out your profile and apply it again.",
+      details: "With the gem installed, clone your profile and install it again.",
       rows: ["Same agents and tools", "Same skills and plugins", "Same instructions"],
     },
   ],
