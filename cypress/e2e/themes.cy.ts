@@ -1,4 +1,11 @@
-const sections = ["#drift", "#configuration", "#install-steps", "#get-started", "#commands"];
+const sections = [
+  "#drift",
+  "#configuration",
+  "#install-steps",
+  "#get-started",
+  "#lifecycle",
+  "#commands",
+];
 
 describe("themes", () => {
   it("toggles between dark and light and remembers the choice", () => {

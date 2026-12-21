@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { installSteps } from "../src/data/installSteps";
 import { pipelineStages } from "../src/data/pipeline";
 import { commandGroups } from "../src/data/commands";
+import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
 import { hero, navigation } from "../src/data/site";
 import { machineCommands, machines, machineResults } from "../src/data/machines";
@@ -49,8 +50,15 @@ describe("site content", () => {
       ...firstMachine,
       ...nextMachine,
       ...keepCurrent,
+      ...lifecycle.cards.flatMap((card) => card.steps.map((step) => step.command)),
     ].flatMap((text) => [...text.matchAll(/^dota (\S+)/gm)].map((match) => match[1]));
     expect(shown.length).toBeGreaterThan(0);
     for (const name of shown) expect(known).toContain(name);
+  });
+
+  test("every wire in the lifecycle leads to a card, and no card repeats a place", () => {
+    const places = lifecycle.cards.map((card) => card.place);
+    expect(new Set(places).size).toBe(places.length);
+    for (const route of lifecycle.routes) expect(places).toContain(route.place);
   });
 });

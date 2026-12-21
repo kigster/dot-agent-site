@@ -1,0 +1,16 @@
+---
+import SectionHead from "./SectionHead.astro";
+import LifecycleDiagram from "./LifecycleDiagram.astro";
+import { lifecycle } from "../data/lifecycle";
+---
+
+<section class="section" id="lifecycle" aria-labelledby="lifecycle-title">
+  <div class="wrap">
+    <SectionHead id="lifecycle" title="Which command to run, and when">
+      Set up one machine and push your profile. Clone it on the others. After that you run a command
+      only when a skill changes at its source or you want a different setup.
+    </SectionHead>
+
+    <LifecycleDiagram flow={lifecycle} />
+  </div>
+</section>

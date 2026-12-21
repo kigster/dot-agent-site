@@ -1,0 +1,484 @@
+---
+import ReplayButton from "./ReplayButton.astro";
+import Prose from "./Prose.astro";
+import { lifecycleRepository, type Lifecycle } from "../data/lifecycle";
+
+interface Props {
+  flow: Lifecycle;
+}
+
+const { flow } = Astro.props;
+---
+
+<figure class="lifecycle" data-lifecycle-diagram aria-labelledby="lifecycle-caption">
+  <div class="lifecycle__grid">
+    <span class="lifecycle__packet" aria-hidden="true"></span>
+
+    <div class="lifecycle__repository">
+      <h3>{lifecycleRepository.title}</h3>
+      <p>
+        <code>{lifecycleRepository.url}</code>
+      </p>
+      <ul>
+        {lifecycleRepository.files.map((file) => (
+          <li>
+            <code>{file}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    {flow.cards.map((card) => (
+      <div class="lifecycle__card" data-place={card.place} data-tone={card.tone} data-state="done">
+        <h3 class="lifecycle__title">{card.title}</h3>
+        <ol class="lifecycle__steps">
+          {card.steps.map((step) => (
+            <li>
+              <code class="lifecycle__command">{step.command}</code>
+              <span class="lifecycle__effect">
+                <Prose text={step.effect} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+
+    {flow.routes.map((route) => (
+      <div
+        class="lifecycle__wire"
+        data-route={route.place}
+        data-direction={route.direction}
+        aria-hidden="true"
+      >
+        <span class="lifecycle__end" data-end="repository" />
+        <span class="lifecycle__label">{route.label}</span>
+        {route.place === "last" && <span class="lifecycle__corner" data-corner />}
+        <span class="lifecycle__end" data-end="card" />
+      </div>
+    ))}
+  </div>
+
+  <div class="lifecycle__foot">
+    <figcaption id="lifecycle-caption">
+      Your profile travels between machines only through your private repository.
+    </figcaption>
+    <ReplayButton />
+  </div>
+</figure>
+
+<script>
+  import { animate, stagger } from "motion";
+  import { pause, playWhenVisible, travel } from "../scripts/motionKit";
+
+  document.querySelectorAll<HTMLElement>("[data-lifecycle-diagram]").forEach((root) => {
+    const grid = root.querySelector<HTMLElement>(".lifecycle__grid")!;
+    const packet = root.querySelector<HTMLElement>(".lifecycle__packet")!;
+    const cards = [...root.querySelectorAll<HTMLElement>(".lifecycle__card")];
+    const stepsOf = (card: HTMLElement) => [...card.querySelectorAll<HTMLElement>("li")];
+
+    /** Sends the packet along a card's wire; phones hide the wires that would cross other cards. */
+    const follow = async (card: HTMLElement, direction: string) => {
+      const wire = grid.querySelector<HTMLElement>(
+        `[data-route="${card.dataset.place}"][data-direction="${direction}"]`,
+      );
+      if (!wire || wire.offsetParent === null) return;
+      const stops = [
+        wire.querySelector("[data-end='repository']")!,
+        ...wire.querySelectorAll("[data-corner]"),
+        wire.querySelector("[data-end='card']")!,
+      ];
+      if (direction === "toRepository") stops.reverse();
+      for (let index = 1; index < stops.length; index += 1) {
+        await travel(packet, stops[index - 1], stops[index], grid, 0.5);
+      }
+    };
+
+    playWhenVisible(root, {
+      rewind() {
+        cards.forEach((card) => {
+          card.dataset.state = "waiting";
+          stepsOf(card).forEach((step) => (step.style.opacity = "0"));
+        });
+      },
+      async play(isCurrent) {
+        for (const card of cards) {
+          await follow(card, "fromRepository");
+          if (!isCurrent()) return;
+          card.dataset.state = "active";
+          await animate(
+            stepsOf(card),
+            { opacity: [0, 1], y: [6, 0] },
+            { delay: stagger(0.3), duration: 0.3 },
+          ).finished;
+          if (!isCurrent()) return;
+          await follow(card, "toRepository");
+          if (!isCurrent()) return;
+          card.dataset.state = "done";
+          await pause(150);
+          if (!isCurrent()) return;
+        }
+      },
+    });
+  });
+</script>
+
+<style>
+  .lifecycle {
+    container-type: inline-size;
+    margin: 0;
+  }
+
+  /*
+   * On phones the cards stack in the order a person meets them, with the
+   * repository between the two set-up cards and a wire on each side of it.
+   */
+  .lifecycle__grid {
+    --wire-length: 3.5rem;
+    /* How far down a card its horizontal wire meets it. */
+    --wire-drop: 5rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "first"
+      "push"
+      "repository"
+      "clone"
+      "next"
+      "sources"
+      "configuration"
+      "last";
+  }
+
+  .lifecycle__packet {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--highlight);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 30%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .lifecycle__repository {
+    grid-area: repository;
+    display: grid;
+    align-content: center;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .lifecycle__repository h3 {
+    font-size: var(--step-2);
+  }
+
+  .lifecycle__repository code {
+    padding: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .lifecycle__repository p code {
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  .lifecycle__repository ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.5;
+  }
+
+  .lifecycle__card {
+    display: grid;
+    align-content: start;
+    border: 1px solid var(--tone);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    transition:
+      border-color 250ms,
+      opacity 250ms;
+  }
+
+  .lifecycle__card[data-place="first"] {
+    grid-area: first;
+  }
+
+  .lifecycle__card[data-place="next"] {
+    grid-area: next;
+  }
+
+  .lifecycle__card[data-place="sources"] {
+    grid-area: sources;
+    margin-top: var(--space-6);
+  }
+
+  .lifecycle__card[data-place="configuration"] {
+    grid-area: configuration;
+    margin-top: var(--space-5);
+  }
+
+  .lifecycle__card[data-place="last"] {
+    grid-area: last;
+    margin-top: var(--space-5);
+  }
+
+  .lifecycle__card[data-state="waiting"] {
+    opacity: 0.55;
+  }
+
+  .lifecycle__card[data-state="active"] {
+    border-color: var(--highlight);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 25%, transparent);
+  }
+
+  .lifecycle__title {
+    padding: var(--space-3) var(--space-4);
+    background: var(--tone);
+    color: var(--on-tone);
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+
+  .lifecycle__steps {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-4);
+    list-style: none;
+  }
+
+  /* A dot per command, joined by a line: run them in this order. */
+  .lifecycle__steps li {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding-left: 1.4rem;
+  }
+
+  .lifecycle__steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .lifecycle__steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.3rem - 1px);
+    top: 0.65rem;
+    bottom: calc(-1 * var(--space-4) - 0.65rem);
+    border-left: 2px solid var(--accent);
+  }
+
+  .lifecycle__command {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .lifecycle__effect {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .lifecycle__wire {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--wire-length);
+  }
+
+  .lifecycle__wire[data-route="first"] {
+    grid-area: push;
+    flex-direction: column-reverse;
+  }
+
+  .lifecycle__wire[data-route="next"] {
+    grid-area: clone;
+  }
+
+  .lifecycle__wire[data-route="configuration"],
+  .lifecycle__wire[data-route="last"] {
+    display: none;
+  }
+
+  /* The wire itself, behind its label. */
+  .lifecycle__wire::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(50% - 1px);
+    border-left: 2px solid var(--accent);
+  }
+
+  .lifecycle__label {
+    position: relative;
+    padding: 0 var(--space-2);
+    background: var(--band);
+    color: var(--text);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .lifecycle__end {
+    position: relative;
+    width: 0;
+    height: 0;
+  }
+
+  /* An arrowhead on the end the profile travels to. */
+  .lifecycle__wire[data-direction="toRepository"] [data-end="repository"]::after,
+  .lifecycle__wire[data-direction="fromRepository"] [data-end="card"]::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    bottom: 0;
+    border: 6px solid transparent;
+    border-top: 9px solid var(--accent);
+    border-bottom: 0;
+  }
+
+  .lifecycle__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  /*
+   * With room, the repository sits between the machines. What happens later
+   * fills the second row, and the change you push goes up to the repository
+   * and out to the machine on the right.
+   */
+  @container (width >= 60rem) {
+    .lifecycle__grid {
+      grid-template-columns:
+        minmax(0, 1.2fr) 5rem minmax(0, 1fr)
+        5rem minmax(0, 1.2fr);
+      grid-template-areas:
+        "first push repository clone next"
+        ". . up branch ."
+        "sources . configuration pull last";
+    }
+
+    .lifecycle__card[data-place="sources"],
+    .lifecycle__card[data-place="configuration"],
+    .lifecycle__card[data-place="last"] {
+      margin-top: 0;
+    }
+
+    .lifecycle__wire[data-route="first"],
+    .lifecycle__wire[data-route="next"] {
+      flex-direction: row-reverse;
+      height: 0;
+      margin-top: var(--wire-drop);
+    }
+
+    .lifecycle__wire[data-route="next"] {
+      flex-direction: row;
+    }
+
+    .lifecycle__wire[data-route="first"]::before,
+    .lifecycle__wire[data-route="next"]::before {
+      inset: -1px 0 auto;
+      border-left: 0;
+      border-top: 2px solid var(--accent);
+    }
+
+    /* Horizontal wires carry their label above the line. */
+    .lifecycle__wire[data-route="first"] .lifecycle__label,
+    .lifecycle__wire[data-route="next"] .lifecycle__label {
+      transform: translateY(-0.9rem);
+      background: none;
+    }
+
+    .lifecycle__wire[data-route="first"] [data-end="repository"]::after,
+    .lifecycle__wire[data-route="next"] [data-end="card"]::after,
+    .lifecycle__wire[data-route="last"] [data-end="card"]::after {
+      left: auto;
+      right: 0;
+      bottom: -6px;
+      border: 6px solid transparent;
+      border-left: 9px solid var(--accent);
+      border-right: 0;
+    }
+
+    .lifecycle__wire[data-route="configuration"] {
+      grid-area: up;
+      display: flex;
+    }
+
+    .lifecycle__wire[data-route="configuration"] [data-end="repository"]::after {
+      top: 0;
+      bottom: auto;
+      border: 6px solid transparent;
+      border-bottom: 9px solid var(--accent);
+      border-top: 0;
+    }
+
+    /* An elbow: down from the clone wire, then right into the last card's title. */
+    .lifecycle__wire[data-route="last"] {
+      --below: calc(-1 * var(--space-5));
+      grid-row: 1 / 3;
+      grid-column: 4;
+      display: block;
+      height: auto;
+      margin-top: var(--wire-drop);
+    }
+
+    .lifecycle__wire[data-route="last"]::before {
+      inset: 0 0 var(--below) calc(50% - 1px);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .lifecycle__wire[data-route="last"] .lifecycle__label {
+      position: absolute;
+      bottom: var(--space-4);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .lifecycle__wire[data-route="last"] [data-end="repository"],
+    .lifecycle__wire[data-route="last"] .lifecycle__corner {
+      position: absolute;
+      left: 50%;
+    }
+
+    .lifecycle__wire[data-route="last"] .lifecycle__corner {
+      bottom: var(--below);
+    }
+
+    .lifecycle__wire[data-route="last"] [data-end="card"] {
+      position: absolute;
+      right: 0;
+      bottom: calc(var(--below) + 1px);
+    }
+  }
+</style>

@@ -45,10 +45,37 @@ describe("the animated diagrams", () => {
     cy.get(".machine[data-state='done']", { timeout: 20000 }).should("have.length", 3);
   });
 
+  it("plays the lifecycle from the first machine to the last", () => {
+    cy.get("[data-lifecycle-diagram]").scrollIntoView();
+    cy.get(".lifecycle__card[data-state='done']", { timeout: 30000 }).should("have.length", 5);
+    cy.get(".lifecycle__steps li").each((step) => {
+      cy.wrap(step).should("have.css", "opacity", "1");
+    });
+  });
+
+  for (const [width, wires] of [
+    [375, 2],
+    [768, 2],
+    [1440, 4],
+  ]) {
+    it(`draws ${wires} lifecycle wires and fits every command at ${width}px`, () => {
+      cy.viewport(width, 900);
+      // A horizontal wire has no height, which `:visible` takes for hidden.
+      cy.get(".lifecycle__wire")
+        .filter((_index, wire) => getComputedStyle(wire).display !== "none")
+        .should("have.length", wires);
+      cy.get(".lifecycle__command").each(($command) => {
+        const card = $command[0].closest(".lifecycle__card")!.getBoundingClientRect();
+        expect($command[0].getBoundingClientRect().right).to.be.at.most(card.right);
+      });
+    });
+  }
+
   it("shows every diagram in its final state when motion is reduced", () => {
     cy.visitInTheme("/", "dark", { reducedMotion: true });
     cy.get("[data-replay]").should("not.be.visible");
     cy.get(".machine[data-state='done']").should("have.length", 3);
     cy.get(".pipeline__stage[data-state='waiting']").should("not.exist");
+    cy.get(".lifecycle__card[data-state='done']").should("have.length", 5);
   });
 });
