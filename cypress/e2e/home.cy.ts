@@ -1,3 +1,5 @@
+import { upcomingCommands } from "../../src/data/upcoming";
+
 describe("the home page", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
 
@@ -86,6 +88,13 @@ describe("the home page", () => {
   it("lists the commands in groups", () => {
     cy.get("#commands [scope='rowgroup']").should("have.length", 4);
     cy.get("#commands tbody [scope='row']").should("have.length", 12);
+  });
+
+  it("names no command the gem has not merged", () => {
+    cy.get("body").then(($body) => {
+      const text = $body[0].textContent!.replace(/\s+/g, " ");
+      for (const command of upcomingCommands) expect(text).not.to.contain(command);
+    });
   });
 
   it("serves social preview metadata", () => {

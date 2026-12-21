@@ -56,6 +56,20 @@ describe("site content", () => {
     for (const name of shown) expect(known).toContain(name);
   });
 
+  test("dota checkout is always given a git address, never a bare name", () => {
+    const text = JSON.stringify([hero, machineCommands, nextMachine, lifecycle]);
+    const addresses = [...text.matchAll(/dota checkout (?:\\\\\\n\s*)?([^\s"\\]+)/g)].map(
+      (match) => match[1],
+    );
+    expect(addresses.length).toBe(4);
+    for (const address of addresses) expect(address).toStartWith("git@");
+  });
+
+  test("every lifecycle step says what it does", () => {
+    for (const card of lifecycle.cards)
+      for (const step of card.steps) expect(step.effect.trim()).not.toBe("");
+  });
+
   test("every wire in the lifecycle leads to a card, and no card repeats a place", () => {
     const places = lifecycle.cards.map((card) => card.place);
     expect(new Set(places).size).toBe(places.length);
