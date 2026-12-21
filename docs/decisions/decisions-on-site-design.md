@@ -9,7 +9,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The site goes live only when the gem is published as version 1.0.0, so it describes a released gem and carries no under-construction notice.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota checkout` is always shown with a git address: it does not accept the bare name `generate` takes.
-- The commands section groups commands by job, with the headings `dota --help` is moving to.
+- The commands section groups commands by job, under four headings: Create and share your profile, Manage agentic environment, Configuration, and Other.
 
 ## Audience and job
 
@@ -24,7 +24,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Dark mode adds two derived colours: sage `#C0CDA4` and orange `#EF9868` (from `#FFB87D`). Both carry near-black text.
 - Dark colour-coding tones, in order: sage, `#FFB87D`, orange, `#393A32`.
 - The hero's instruction files sit in rounded boxes, 10px apart, each centred on its wire: orange in dark mode, raised cream in light mode.
-- Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems. In the lifecycle, tones 1 and 2 are the first and the other machines, and tones 3 and 4 are what happens later.
+- Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems. In the lifecycle, tones 1 and 2 are the first and the other machines, and tone 3 is what happens later.
 - Sections alternate between the background and a band colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).
 - The navigation bar is fixed to the top, darker than the page at 90% opacity (black in dark mode, `#2B2D24` in light), with links as rounded pills: a yellow `#FFD278` border, filled yellow with dark text on hover.
