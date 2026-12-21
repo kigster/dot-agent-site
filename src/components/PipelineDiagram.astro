@@ -8,6 +8,12 @@ import { pipelineStages } from "../data/pipeline";
     <span class="pipeline__packet" aria-hidden="true"></span>
     {pipelineStages.map((stage) => (
       <div class="pipeline__stage" data-stage={stage.step} data-tone={stage.step || undefined}>
+        {stage.step > 0 && (
+          <span class="pipeline__wire" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        )}
         <p class="pipeline__title">
           {stage.step > 0 && <span class="pipeline__number">{stage.step}</span>}
           {stage.title}
@@ -63,7 +69,8 @@ import { pipelineStages } from "../data/pipeline";
         for (let index = 1; index < stages.length; index += 1) {
           if (!isCurrent()) return;
           const stage = stages[index];
-          await travel(packet, stages[index - 1], stage, track, 0.6);
+          const wire = stage.querySelector<HTMLElement>(".pipeline__wire")!;
+          await travel(packet, wire.children[0], wire.children[1], track, 0.6);
           if (!isCurrent()) return;
           stage.dataset.state = "active";
           markStep(index);
@@ -84,13 +91,14 @@ import { pipelineStages } from "../data/pipeline";
 
 <style>
   .pipeline {
+    container-type: inline-size;
     margin: 0 0 var(--space-7);
   }
 
   .pipeline__track {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
 
@@ -122,14 +130,21 @@ import { pipelineStages } from "../data/pipeline";
       opacity 250ms;
   }
 
-  /* The connector to the next stage. */
-  .pipeline__stage:not(:last-child)::after {
-    content: "";
+  /* The packet follows the two ends of each wire, in reading order on phones. */
+  .pipeline__wire {
     position: absolute;
-    top: 2.1rem;
-    right: calc(-1 * var(--space-5) - 1px);
-    width: var(--space-5);
-    border-top: 2px solid var(--accent);
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    left: 2rem;
+    bottom: calc(100% + 1px);
+    width: 2px;
+    height: var(--space-5);
+    background: var(--accent);
+  }
+
+  .pipeline__wire span {
+    flex: none;
   }
 
   .pipeline__stage[data-state="waiting"] {
@@ -211,21 +226,46 @@ import { pipelineStages } from "../data/pipeline";
     font-size: var(--step--1);
   }
 
-  @media (max-width: 64rem) {
+  /* Profile → down to 1 → 2 → 3 → up to Links. Keep the DOM in step order. */
+  @container (min-width: 49rem) {
     .pipeline__track {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
-    .pipeline__stage:not(:last-child)::after {
-      top: auto;
-      bottom: calc(-1 * var(--space-5) - 1px);
-      left: 2rem;
-      right: auto;
-      width: 0;
-      height: var(--space-5);
-      border-top: 0;
-      border-left: 2px solid var(--accent);
+    .pipeline__stage {
+      grid-column: span 2;
+      grid-row: 2;
+    }
+
+    [data-stage="0"],
+    [data-stage="4"] {
+      grid-column: span 3;
+      grid-row: 1;
+    }
+
+    [data-stage="0"] .pipeline__place code {
+      white-space: nowrap;
+    }
+
+    [data-stage="1"] .pipeline__wire {
+      left: calc(50% - 1px);
+    }
+
+    [data-stage="2"] .pipeline__wire,
+    [data-stage="3"] .pipeline__wire {
+      flex-direction: row;
+      top: 1.5rem;
+      left: auto;
+      right: calc(100% + 1px);
+      width: var(--space-5);
+      height: 2px;
+    }
+
+    [data-stage="4"] .pipeline__wire {
+      flex-direction: column-reverse;
+      top: calc(100% + 1px);
+      bottom: auto;
+      left: calc((200% + var(--space-5)) / 3 - 1px);
     }
   }
 </style>

@@ -112,6 +112,7 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
 
 <style>
   .machines {
+    container-type: inline-size;
     position: relative;
     margin: 0 0 var(--space-8);
   }
@@ -200,11 +201,13 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   }
 
   .machine {
+    --inset: clamp(1rem, 2cqi, 1.5rem);
+    grid-template-columns: minmax(0, 1fr);
     position: relative;
     display: grid;
     align-content: start;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--inset);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -235,8 +238,8 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   }
 
   .machine__name {
-    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) 0;
-    padding: var(--space-3) var(--space-5);
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--inset)) 0;
+    padding: var(--space-3) var(--inset);
     background: var(--tone);
     color: var(--on-tone);
     font: 600 var(--step-2) / 1 var(--font-heading);
@@ -248,16 +251,17 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   }
 
   .machine__prompt {
-    display: grid;
-    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    padding: var(--space-2);
     background: var(--bg);
   }
 
   .machine__prompt code {
+    display: block;
+    white-space: nowrap;
     padding: 0;
     background: none;
     font-size: 0.8rem;
-    overflow-wrap: anywhere;
   }
 
   .machine__command {
@@ -300,9 +304,9 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
     font-size: var(--step--1);
   }
 
-  @media (max-width: 47.5rem) {
+  @container (width < 52rem) {
     .machines__row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .machines__row::before {

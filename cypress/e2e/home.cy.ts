@@ -19,6 +19,44 @@ describe("the home page", () => {
     cy.get(".stage:visible").should("contain.text", "dota install");
   });
 
+  for (const width of [375, 768, 920, 1024, 1440]) {
+    it(`keeps each machine command on one line at ${width}px`, () => {
+      cy.viewport(width, 900);
+      cy.document().then((doc) => doc.fonts.ready);
+      cy.get(".machine__prompt")
+        .should("have.length", 3)
+        .each(($prompt) => {
+          const prompt = $prompt[0];
+          expect(prompt.scrollWidth).to.be.at.most(prompt.clientWidth);
+          expect(prompt.querySelectorAll("code")).to.have.length(2);
+          for (const line of prompt.querySelectorAll("code")) {
+            expect(line.offsetHeight).to.be.at.most(
+              Math.ceil(parseFloat(getComputedStyle(line).lineHeight)),
+            );
+          }
+        });
+    });
+  }
+
+  for (const width of [920, 1024, 1440]) {
+    it(`fits the profile path and groups the install stages at ${width}px`, () => {
+      cy.viewport(width, 900);
+      cy.document().then((doc) => doc.fonts.ready);
+      cy.get(".pipeline__stage").should(($stages) => {
+        const [profile, first, second, third, links] = $stages
+          .toArray()
+          .map((stage) => stage.getBoundingClientRect());
+        expect(profile.top).to.equal(links.top);
+        expect(profile.width).to.be.greaterThan(first.width);
+        expect(first.top).to.be.greaterThan(profile.bottom);
+        expect(first.top).to.equal(second.top).and.equal(third.top);
+        const path = $stages[0].querySelector(".pipeline__place code")!;
+        expect(path.getClientRects()).to.have.length(1);
+        expect(path.getBoundingClientRect().right).to.be.lessThan(profile.right);
+      });
+    });
+  }
+
   it("has a section for each navigation link", () => {
     cy.get(".site-header nav a[href^='#']").each((link) => {
       cy.get(link.attr("href") as string).should("exist");
@@ -40,7 +78,7 @@ describe("the home page", () => {
     cy.get("#get-started .copy-button").first().click();
     cy.get("@writeText").should(
       "have.been.calledWith",
-      "gem install dot-agent\ndota generate my-dot-agent-config\ndota configure --with vscode\ndota install --dry-run\ndota install",
+      "gem install dot-agent\ndota generate my-agents\ndota configure --with vscode\ndota install --dry-run\ndota install",
     );
     cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
   });
