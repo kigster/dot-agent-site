@@ -110,9 +110,15 @@ import { headline, hero } from "../data/site";
     text-transform: uppercase;
     color: var(--accent-text);
   }
+  .eyebrow {
+    align-items: flex-start;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
   .eyebrow:before {
     content: "";
-    width: 2rem;
+    flex: 0 0 2rem;
+    margin-top: calc(0.75em - 1px);
     height: 2px;
     background: currentColor;
   }

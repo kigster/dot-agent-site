@@ -26,7 +26,7 @@ export const navigation = [
 ] as const;
 
 export const hero = {
-  kicker: "Dotfiles for coding agents",
+  kicker: "Pick and choose coding agents, skills, plugins for your agentic needs",
   lead: "DotAgent helps you create a private Git repo for your setup. Pick your agents, skills, and plugins, add your own instructions, then install the same setup on every machine.",
   guide: "Explore the setup",
   linksTitle: "Write your instructions once.",
