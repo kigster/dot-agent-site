@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { installSteps } from "../src/data/installSteps";
 import { pipelineStages } from "../src/data/pipeline";
-import { commands } from "../src/data/commands";
+import { commandGroups } from "../src/data/commands";
 import { family } from "../src/data/family";
-import { navigation } from "../src/data/site";
-import { machines, machineResults } from "../src/data/machines";
+import { hero, navigation } from "../src/data/site";
+import { machineCommands, machines, machineResults } from "../src/data/machines";
+import { firstMachine, keepCurrent, nextMachine } from "../src/data/gettingStarted";
 import { configurationBlocks } from "../src/data/configuration";
 
 describe("site content", () => {
@@ -16,7 +17,9 @@ describe("site content", () => {
   });
 
   test("every command starts with the executable", () => {
-    for (const row of commands) expect(row.command).toStartWith("dota ");
+    const rows = commandGroups.flatMap((group) => group.commands);
+    for (const row of rows) expect(row.command).toStartWith("dota ");
+    expect(new Set(rows.map((row) => row.command)).size).toBe(rows.length);
   });
 
   test("exactly one gem in the family is this site's", () => {
@@ -34,5 +37,20 @@ describe("site content", () => {
 
   test("the configuration extract starts with sources:", () => {
     expect(configurationBlocks[0].code).toEqual(["sources:"]);
+  });
+
+  test("every dota command shown in a walkthrough is in the command list", () => {
+    const known = commandGroups.flatMap((group) =>
+      group.commands.map((row) => row.command.split(" ")[1]),
+    );
+    const shown = [
+      ...hero.steps.map((step) => step.command),
+      ...machineCommands,
+      ...firstMachine,
+      ...nextMachine,
+      ...keepCurrent,
+    ].flatMap((text) => [...text.matchAll(/^dota (\S+)/gm)].map((match) => match[1]));
+    expect(shown.length).toBeGreaterThan(0);
+    for (const name of shown) expect(known).toContain(name);
   });
 });

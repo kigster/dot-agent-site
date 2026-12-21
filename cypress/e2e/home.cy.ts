@@ -83,6 +83,11 @@ describe("the home page", () => {
     cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
   });
 
+  it("lists the commands in groups", () => {
+    cy.get("#commands [scope='rowgroup']").should("have.length", 4);
+    cy.get("#commands tbody [scope='row']").should("have.length", 12);
+  });
+
   it("serves social preview metadata", () => {
     cy.get('meta[property="og:image"]').should(
       "have.attr",
