@@ -20,6 +20,8 @@ describe("the home page", () => {
     cy.get(".links__source").should("have.length", 6);
     cy.get(".links__wire").should("have.length", 6);
     cy.get(".links__target").should("contain.text", "~/.agents/AGENTS.md");
+    cy.get(".links__profile").should("contain.text", "~/.config/dot-agent/profile");
+    cy.get(".links__merge").should("be.visible").and("have.text", "merge");
   });
 
   it("copies commands without their comments", () => {

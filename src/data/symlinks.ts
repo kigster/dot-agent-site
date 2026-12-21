@@ -6,6 +6,8 @@ export const instructionsTarget = "~/.agents/AGENTS.md";
 export const instructionsProfile = {
   path: "~/.config/dot-agent/profile",
   note: "Your custom AGENTS.md is appended.",
+  /** The label on the line from the profile into the target. */
+  action: "merge",
 };
 
 /** Every agent's global instructions file, each a relative symlink to one AGENTS.md. */

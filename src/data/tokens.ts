@@ -87,7 +87,7 @@ export const darkTheme: Theme = {
   node: "#FE7802", // derived: orange from #FFC300
   onNode: "#000814",
   onNodeMuted: "#000814",
-  profileNode: "#FFB891", // derived: a lighter #FE7802
+  profileNode: "#9AC8FD", // derived: light blue from #003566, as tone1
   onProfileNode: "#000814",
   nav: "#000000", // derived: darker than the page
   onNav: "#E8EEF6", // derived
@@ -122,7 +122,7 @@ export const lightTheme: Theme = {
   node: "#FFF3E8", // derived
   onNode: "#2B2D24", // derived
   onNodeMuted: "#4E5243", // derived
-  profileNode: "#DDBEA9",
+  profileNode: "#CB997E", // as tone1
   onProfileNode: "#2B2D24", // derived
   nav: "#2B2D24", // derived: darker than the page
   onNav: "#FFF3E8", // derived

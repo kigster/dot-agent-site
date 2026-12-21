@@ -39,10 +39,13 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       ))}
     </svg>
     <div class="links__column">
-      <svg class="links__drop" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
-        <path class="links__drop-wire" d="M5 0 V100" pathLength="1" />
-        <path class="links__drop-pulse" d="M5 0 V100" pathLength="1" />
-      </svg>
+      <div class="links__drop-cell">
+        <svg class="links__drop" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="links__drop-wire" d="M5 0 V100" pathLength="1" />
+          <path class="links__drop-pulse" d="M5 0 V100" pathLength="1" />
+        </svg>
+        <span class="links__merge">{instructionsProfile.action}</span>
+      </div>
       <div class="links__target">
         <code>{instructionsTarget}</code>
         <span>the gem's generic instructions, then yours</span>
@@ -117,11 +120,30 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     grid-template-rows: 1fr auto 1fr;
   }
 
+  /* The profile's line, with its "merge" label centred on it. */
+  .links__drop-cell {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
   .links__drop {
-    justify-self: center;
     width: 10px;
     height: 100%;
     overflow: visible;
+  }
+
+  .links__merge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0.1rem 0.6rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--accent-text);
+    font: 500 0.8125rem / 1.4 var(--font-code);
   }
 
   .links__drop path {
@@ -286,7 +308,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     }
 
     .links__wires,
-    .links__drop {
+    .links__drop-cell {
       display: none;
     }
 
@@ -360,6 +382,11 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     const figure = wires.closest(".links")!;
     const dropWire = figure.querySelector<SVGPathElement>(".links__drop-wire");
     const dropPulse = figure.querySelector<SVGPathElement>(".links__drop-pulse");
+    // "merge" appears once the line has drawn into the target.
+    const mergeLabel = figure.querySelector<HTMLElement>(".links__merge");
+    if (mergeLabel) {
+      animate(mergeLabel, { opacity: [0, 1], scale: [0.85, 1] }, { duration: 0.35, delay: 1.5 });
+    }
     if (dropWire) {
       animate(
         dropWire,
