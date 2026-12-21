@@ -38,6 +38,7 @@ dota refresh                        # pull skill and plugin sources again, updat
 - Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems.
 - Sections alternate between the background and a band colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).
+- The navigation bar is fixed to the top, darker than the page at 90% opacity (black in dark mode, `#2B2D24` in light), with bulleted links that turn yellow `#FFD60A` on hover.
 - Dark is the default. The system preference picks light; a header toggle overrides and is remembered.
 
 ## Type

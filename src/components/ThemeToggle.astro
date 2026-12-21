@@ -30,15 +30,19 @@ import { Icon } from "astro-icon/components";
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--rule);
+    border: 1px solid color-mix(in srgb, var(--on-nav) 35%, transparent);
     border-radius: 50%;
     background: transparent;
-    color: var(--text);
+    color: var(--on-nav);
     cursor: pointer;
+    transition:
+      color 150ms,
+      border-color 150ms;
   }
 
   .theme-toggle:hover {
-    border-color: var(--accent);
+    border-color: var(--nav-hover);
+    color: var(--nav-hover);
   }
 
   .theme-toggle :global(svg) {

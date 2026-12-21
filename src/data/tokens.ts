@@ -48,6 +48,10 @@ export interface Theme {
   node: string;
   onNode: string;
   onNodeMuted: string;
+  /** The fixed navigation bar (drawn at 90% opacity), its text, and its hover colour. */
+  nav: string;
+  onNav: string;
+  navHover: string;
 }
 
 export const darkTheme: Theme = {
@@ -76,6 +80,9 @@ export const darkTheme: Theme = {
   node: "#FE7802", // derived: orange from #FFC300
   onNode: "#000814",
   onNodeMuted: "#000814",
+  nav: "#000000", // derived: darker than the page
+  onNav: "#E8EEF6", // derived
+  navHover: "#FFD60A",
 };
 
 export const lightTheme: Theme = {
@@ -104,6 +111,9 @@ export const lightTheme: Theme = {
   node: "#FFF3E8", // derived
   onNode: "#2B2D24", // derived
   onNodeMuted: "#4E5243", // derived
+  nav: "#2B2D24", // derived: darker than the page
+  onNav: "#FFF3E8", // derived
+  navHover: "#FFD60A", // the dark palette's yellow
 };
 
 export type ThemeToken = keyof Theme;
@@ -131,6 +141,8 @@ export const textPairs: Array<{ foreground: ThemeToken; background: ThemeToken; 
     { foreground: "onFooter", background: "footer", minimum: 4.5 },
     { foreground: "onNode", background: "node", minimum: 4.5 },
     { foreground: "onNodeMuted", background: "node", minimum: 4.5 },
+    { foreground: "onNav", background: "nav", minimum: 4.5 },
+    { foreground: "navHover", background: "nav", minimum: 4.5 },
   ];
 
 /** Every colour of both Coolors palettes; tests check that each theme uses all of them. */

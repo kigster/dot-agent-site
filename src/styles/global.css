@@ -3,6 +3,9 @@
  * base layout as custom properties); type, space and radius tokens live here.
  */
 :root {
+  /* Height of the fixed navigation bar; the page starts below it. */
+  --header-height: 4.5rem;
+
   --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   --font-code: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -54,7 +57,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--space-6);
+  /* Anchored sections stop below the fixed navigation bar. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,6 +69,7 @@ html {
 
 body {
   margin: 0;
+  padding-top: var(--header-height);
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);

@@ -5,46 +5,57 @@ import { navigation, site } from "../data/site";
 ---
 
 <div class="site-header">
-  <a class="wordmark" href="/" aria-label="dota.gent home">
-    <span>dota</span>
-    <span class="wordmark__dot" aria-hidden="true"></span>
-    <span>gent</span>
-  </a>
-  <nav aria-label="Sections">
-    <ul class="site-header__links">
-      {navigation.map((item) => (
-        <li class="site-header__section">
-          <a href={item.href}>{item.label}</a>
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="/" aria-label="dota.gent home">
+      <span>dota</span>
+      <span class="wordmark__dot" aria-hidden="true"></span>
+      <span>gent</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="site-header__links">
+        {navigation.map((item) => (
+          <li class="site-header__section">
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+        <li>
+          <a class="site-header__github" href={site.repositoryUrl}>
+            <Icon name="simple-icons:github" aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
         </li>
-      ))}
-      <li>
-        <a class="site-header__github" href={site.repositoryUrl}>
-          <Icon name="simple-icons:github" aria-hidden="true" />
-          <span>GitHub</span>
-        </a>
-      </li>
-      <li>
-        <ThemeToggle />
-      </li>
-    </ul>
-  </nav>
+        <li>
+          <ThemeToggle />
+        </li>
+      </ul>
+    </nav>
+  </div>
 </div>
 
 <style>
+  /* Fixed to the top, darker than the page, at 90% opacity. */
   .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: color-mix(in srgb, var(--nav) 90%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--on-nav);
+  }
+
+  .site-header__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-5);
-    flex-wrap: wrap;
-    padding-block: var(--space-5);
+    min-height: var(--header-height);
   }
 
   .wordmark {
     display: inline-flex;
     align-items: baseline;
     font: 600 1.75rem / 1 var(--font-heading);
-    color: var(--text);
+    color: var(--on-nav);
     text-decoration: none;
     letter-spacing: 0.01em;
   }
@@ -59,6 +70,7 @@ import { navigation, site } from "../data/site";
   .site-header__links {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-1) var(--space-5);
     margin: 0;
     padding: 0;
@@ -70,13 +82,29 @@ import { navigation, site } from "../data/site";
     align-items: center;
     gap: var(--space-2);
     min-height: 2.75rem;
-    color: var(--text);
+    color: var(--on-nav);
     text-decoration: none;
     font-size: var(--step--1);
+    transition: color 150ms;
   }
 
-  .site-header__links a:hover {
-    color: var(--accent-text);
+  /* Each section link is a bullet; link and bullet turn yellow on hover. */
+  .site-header__section a::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .site-header__links a:hover,
+  .site-header__links a:focus-visible {
+    color: var(--nav-hover);
+  }
+
+  .site-header__links a:hover::before {
+    opacity: 1;
   }
 
   .site-header__github :global(svg) {
