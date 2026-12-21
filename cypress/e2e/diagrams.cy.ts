@@ -46,16 +46,30 @@ describe("the animated diagrams", () => {
   });
 
   it("plays the lifecycle from the first machine to the last", () => {
+    cy.get(".lifecycle__card[data-state='waiting']").should("have.length", 5);
     cy.get("[data-lifecycle-diagram]").scrollIntoView();
     cy.get(".lifecycle__card[data-state='done']", { timeout: 30000 }).should("have.length", 5);
     cy.get(".lifecycle__steps li").each((step) => {
       cy.wrap(step).should("have.css", "opacity", "1");
     });
+    cy.get("[data-lifecycle-diagram] [data-replay]").click();
+    cy.get(".lifecycle__card[data-state='done']").should("have.length.lessThan", 5);
+  });
+
+  it("plays figures taller than a phone held sideways", () => {
+    cy.viewport(667, 375);
+    for (const figure of ["machines", "lifecycle"]) {
+      cy.get(`[data-${figure}-diagram]`).scrollIntoView();
+      cy.get(`[data-${figure}-diagram] [data-state='waiting']`, { timeout: 30000 }).should(
+        "not.exist",
+      );
+    }
   });
 
   for (const [width, wires] of [
     [375, 2],
     [768, 2],
+    [1100, 4],
     [1440, 4],
   ]) {
     it(`draws ${wires} lifecycle wires and fits every command at ${width}px`, () => {
@@ -65,8 +79,10 @@ describe("the animated diagrams", () => {
         .filter((_index, wire) => getComputedStyle(wire).display !== "none")
         .should("have.length", wires);
       cy.get(".lifecycle__command").each(($command) => {
-        const card = $command[0].closest(".lifecycle__card")!.getBoundingClientRect();
-        expect($command[0].getBoundingClientRect().right).to.be.at.most(card.right);
+        const range = document.createRange();
+        range.selectNodeContents($command[0]);
+        const rows = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+        expect(rows.size).to.equal($command[0].textContent!.split("\n").length);
       });
     });
   }

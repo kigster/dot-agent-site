@@ -90,7 +90,9 @@ export function playWhenVisible(root: HTMLElement, diagram: Playable): { restart
       void run();
       stop();
     },
-    { amount: 0.35 },
+    // Once its top is a third of the way up the screen, however tall it is: a
+    // share of the figure itself may never fit on a short screen.
+    { margin: "0px 0px -35% 0px" },
   );
   replay?.addEventListener("click", () => void run());
   return { restart: () => void run() };
