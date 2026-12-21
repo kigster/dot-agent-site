@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  label?: string;
+}
+
+const { label = "Replay" } = Astro.props;
+---
+
+<button class="replay" type="button" data-replay>
+  <Icon name="lucide:rotate-ccw" aria-hidden="true" />
+  <span>{label}</span>
+</button>
+
+<style>
+  .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font: 500 var(--step--1) / 1 var(--font-code);
+    cursor: pointer;
+  }
+
+  .replay[hidden] {
+    display: none;
+  }
+
+  .replay:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .replay :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  :global([data-playing]) .replay {
+    opacity: 0.6;
+  }
+</style>

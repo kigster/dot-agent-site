@@ -1,0 +1,24 @@
+# build output
+dist/
+.astro/
+.vercel/
+
+# dependencies
+node_modules/
+
+# tests
+coverage/
+cypress/screenshots/
+cypress/videos/
+
+# logs and env
+/log/*
+.env
+.env.*
+!.env.encrypted
+
+# OS
+.DS_Store
+
+# local browser automation artifacts
+.playwright-mcp/

@@ -1,0 +1,74 @@
+---
+import { Icon } from "astro-icon/components";
+import { site } from "../data/site";
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>
+      &copy; {site.copyrightYear} <a href={site.authorUrl}>{site.author}</a>. MIT License.
+    </p>
+    <ul class="footer__links">
+      <li>
+        <a href={site.repositoryUrl}>
+          <Icon name="simple-icons:github" aria-hidden="true" /> GitHub
+        </a>
+      </li>
+      <li>
+        <a href={site.rubygemsUrl}>
+          <Icon name="simple-icons:rubygems" aria-hidden="true" /> RubyGems
+        </a>
+      </li>
+      <li>
+        <a href={site.issuesUrl}>Report an issue</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--footer);
+    color: var(--on-footer);
+    font-size: var(--step--1);
+    padding-block: var(--space-7);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .footer a {
+    color: var(--on-footer);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .footer__links a:hover {
+    text-decoration: underline;
+  }
+
+  .footer__links :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>

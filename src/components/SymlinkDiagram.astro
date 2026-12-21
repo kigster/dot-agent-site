@@ -1,0 +1,427 @@
+---
+import { convergingLinks } from "../lib/diagram";
+import { instructionLinks, instructionsProfile, instructionsTarget } from "../data/symlinks";
+
+const ROW_HEIGHT = 58;
+const WIRE_WIDTH = 88;
+const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH);
+---
+
+<figure
+  class="links"
+  aria-labelledby="links-caption"
+  style={`--row-height: ${ROW_HEIGHT}px; --wire-width: ${WIRE_WIDTH}px`}
+>
+  <div class="links__grid">
+    <div class="links__profile">
+      <code>{instructionsProfile.path}</code>
+      <span>{instructionsProfile.note}</span>
+    </div>
+    <ul class="links__sources">
+      {instructionLinks.map((link) => (
+        <li class="links__source">
+          <code class="links__path">{link.path}</code>
+          <span class="links__reader">{link.reader}</span>
+          <code class="links__arrow">-&gt; {link.target}</code>
+        </li>
+      ))}
+    </ul>
+    <svg
+      class="links__wires"
+      viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+      aria-hidden="true"
+    >
+      {geometry.paths.map((d) => (
+        <path class="links__wire" d={d} pathLength="1" />
+      ))}
+      {geometry.paths.map((d) => (
+        <path class="links__pulse" d={d} pathLength="1" />
+      ))}
+    </svg>
+    <div class="links__column">
+      <div class="links__drop-cell">
+        <svg class="links__drop" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="links__drop-wire" d="M5 0 V100" pathLength="1" />
+          <path class="links__drop-pulse" d="M5 0 V100" pathLength="1" />
+        </svg>
+        <span class="links__merge">{instructionsProfile.action}</span>
+      </div>
+      <div class="links__target">
+        <code>{instructionsTarget}</code>
+        <span>the gem's generic instructions, then yours</span>
+      </div>
+    </div>
+  </div>
+  <figcaption id="links-caption" class="links__caption">
+    Each agent reads its instructions through a relative symlink to one file.
+  </figcaption>
+</figure>
+
+<style>
+  .links {
+    /* Space between neighbouring file boxes. */
+    --box-gap: 10px;
+    --box-radius: 10px;
+    margin: 0;
+  }
+
+  /*
+   * Row 1: the private profile, above the target. Row 2: the six files, their
+   * wires, and the target, centred where the wires meet, with the profile's
+   * line dropping into it from above.
+   */
+  .links__grid {
+    display: grid;
+    grid-template-columns: max-content var(--wire-width) max-content;
+    grid-template-rows: auto auto;
+    align-items: center;
+  }
+
+  .links__profile {
+    grid-column: 3;
+    grid-row: 1;
+    /* As wide as the path; the note wraps under it. */
+    width: min-content;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--box-radius);
+    background: var(--profile-node);
+    color: var(--on-profile-node);
+    /* The same faint halo the target box gets, in the box's own colour. */
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--profile-node) 18%, transparent);
+  }
+
+  .links__profile code {
+    white-space: nowrap;
+    color: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .links__profile span {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .links__sources {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .links__wires {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .links__column {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+  }
+
+  /* The profile's line, with its "merge" label centred on it. */
+  .links__drop-cell {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  .links__drop {
+    width: 10px;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .links__merge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0.1rem 0.6rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--accent-text);
+    font: 500 0.8125rem / 1.4 var(--font-code);
+  }
+
+  .links__drop path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .links__drop-wire {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .links__drop-pulse {
+    stroke: var(--highlight);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.12 2;
+    stroke-dashoffset: 0.12;
+  }
+
+  .links__target {
+    grid-row: 2;
+  }
+
+  /* One grid row per wire, so each box stays centred on its wire's end. */
+  .links__sources {
+    display: grid;
+    grid-auto-rows: var(--row-height);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each instruction file sits in its own box, one per wire row. */
+  .links__source {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-block: calc(var(--box-gap) / 2);
+    padding: 0 var(--space-4);
+    border-radius: var(--box-radius);
+    background: var(--node);
+    color: var(--on-node);
+  }
+
+  .links__source::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    background: var(--accent);
+  }
+
+  .links code {
+    padding: 0;
+    background: none;
+  }
+
+  .links__path {
+    color: var(--on-node);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .links__reader {
+    color: var(--on-node-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .links__arrow {
+    display: none;
+  }
+
+  .links__wires {
+    width: var(--wire-width);
+    height: calc(var(--row-height) * 6);
+    overflow: visible;
+  }
+
+  .links__wires path {
+    fill: none;
+  }
+
+  .links__wire {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .links__pulse {
+    stroke: var(--highlight);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.08 2;
+    stroke-dashoffset: 0.08;
+  }
+
+  .links__target {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 15rem;
+    padding: var(--space-4) var(--space-5);
+    border: 2px solid var(--accent);
+    border-radius: var(--box-radius);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .links__target code {
+    white-space: nowrap;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .links__target span {
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .links__caption {
+    margin-top: var(--space-5);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .links__target {
+      animation: target-arrive 600ms ease-out 1.35s both;
+    }
+  }
+
+  @keyframes target-arrive {
+    from {
+      border-color: var(--rule);
+      background: var(--bg-raised);
+      color: var(--text);
+      box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+  }
+
+  /* Narrow screens: the diagram becomes an `ls -l` listing. */
+  @media (max-width: 47.5rem) {
+    .links__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .links__wires,
+    .links__drop-cell {
+      display: none;
+    }
+
+    .links__profile,
+    .links__sources,
+    .links__column {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .links__profile {
+      max-width: none;
+      width: auto;
+    }
+
+    .links__column {
+      display: block;
+    }
+
+    .links__sources {
+      grid-auto-rows: auto;
+      gap: var(--box-gap);
+    }
+
+    .links__source {
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .links__source::after {
+      display: none;
+    }
+
+    .links__arrow {
+      display: block;
+      color: var(--on-node);
+      font-size: 0.875rem;
+      order: 2;
+    }
+
+    .links__reader {
+      order: 3;
+    }
+
+    .links__target {
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+  import { prefersReducedMotion } from "../scripts/motionKit";
+
+  /**
+   * The wires draw in once, then pulses travel down each symlink into
+   * AGENTS.md for as long as the diagram is on screen.
+   */
+  document.querySelectorAll<SVGElement>(".links__wires").forEach((wires) => {
+    if (prefersReducedMotion()) return;
+    const wireLines = [...wires.querySelectorAll<SVGPathElement>(".links__wire")];
+    const pulses = [...wires.querySelectorAll<SVGPathElement>(".links__pulse")];
+
+    animate(
+      wireLines,
+      { strokeDashoffset: [1, 0] },
+      { duration: 0.9, delay: stagger(0.12, { startDelay: 0.25 }), ease: [0.65, 0, 0.25, 1] },
+    );
+
+    // The profile's line draws down into the target, then pulses with the rest.
+    const figure = wires.closest(".links")!;
+    const dropWire = figure.querySelector<SVGPathElement>(".links__drop-wire");
+    const dropPulse = figure.querySelector<SVGPathElement>(".links__drop-pulse");
+    // "merge" appears once the line has drawn into the target.
+    const mergeLabel = figure.querySelector<HTMLElement>(".links__merge");
+    if (mergeLabel) {
+      animate(mergeLabel, { opacity: [0, 1], scale: [0.85, 1] }, { duration: 0.35, delay: 1.5 });
+    }
+    if (dropWire) {
+      animate(
+        dropWire,
+        { strokeDashoffset: [1, 0] },
+        { duration: 0.6, delay: 0.25, ease: "easeOut" },
+      );
+    }
+
+    const loops = pulses.map((pulse, index) =>
+      animate(
+        pulse,
+        { strokeDashoffset: [0.08, -1] },
+        {
+          duration: 1.4,
+          ease: "easeIn",
+          delay: 1.6 + index * 0.35,
+          repeat: Infinity,
+          repeatDelay: 1.4,
+        },
+      ),
+    );
+    if (dropPulse) {
+      loops.push(
+        animate(
+          dropPulse,
+          { strokeDashoffset: [0.12, -1] },
+          { duration: 1.1, ease: "easeIn", delay: 1.2, repeat: Infinity, repeatDelay: 2.2 },
+        ),
+      );
+    }
+    inView(wires, () => {
+      loops.forEach((loop) => loop.play());
+      return () => loops.forEach((loop) => loop.pause());
+    });
+  });
+</script>

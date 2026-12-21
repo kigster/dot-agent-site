@@ -1,0 +1,316 @@
+---
+import { Icon } from "astro-icon/components";
+import ReplayButton from "./ReplayButton.astro";
+import { machineCommands, machineResults, machines, profileRepository } from "../data/machines";
+---
+
+<figure class="machines" data-machines-diagram aria-labelledby="machines-caption">
+  <span class="machines__packet" aria-hidden="true"></span>
+  <div class="machines__profile">
+    <p class="machines__repo">
+      <code>{profileRepository.url}</code>
+      <span>{profileRepository.visibility} git repository</span>
+    </p>
+    <ul class="machines__files">
+      {profileRepository.files.map((file) => (
+        <li>
+          <code>{file}</code>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <ul class="machines__row">
+    {machines.map((machine, index) => (
+      <li class="machine" data-state="done" data-tone={index + 1}>
+        <p class="machine__name">
+          {machine.name} <span>{machine.system}</span>
+        </p>
+        <p class="machine__prompt">
+          {machineCommands.map((command) => (
+            <code>
+              $ <span class="machine__command">{command}</span>
+            </code>
+          ))}
+        </p>
+        <ul class="machine__results">
+          {machineResults.map((result) => (
+            <li>
+              <Icon name="lucide:check" aria-hidden="true" />
+              <span>{result}</span>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+
+  <div class="machines__foot">
+    <figcaption id="machines-caption">
+      Every machine checks out the same private profile and runs the same <code>dota install</code>,
+      so they match.
+    </figcaption>
+    <ReplayButton />
+  </div>
+</figure>
+
+<script>
+  import { animate, stagger } from "motion";
+  import { pause, playWhenVisible, travel } from "../scripts/motionKit";
+
+  document.querySelectorAll<HTMLElement>("[data-machines-diagram]").forEach((root) => {
+    const packet = root.querySelector<HTMLElement>(".machines__packet")!;
+    const profile = root.querySelector<HTMLElement>(".machines__profile")!;
+    const machineCards = [...root.querySelectorAll<HTMLElement>(".machine")];
+
+    const partsOf = (machine: HTMLElement) => ({
+      commands: [...machine.querySelectorAll<HTMLElement>(".machine__command")],
+      results: [...machine.querySelectorAll<HTMLElement>(".machine__results li")],
+    });
+
+    playWhenVisible(root, {
+      rewind() {
+        machineCards.forEach((machine) => {
+          machine.dataset.state = "waiting";
+          const { commands, results } = partsOf(machine);
+          commands.forEach((command) => (command.style.clipPath = "inset(0 100% 0 0)"));
+          results.forEach((result) => (result.style.opacity = "0"));
+        });
+      },
+      async play(isCurrent) {
+        await Promise.all(
+          machineCards.map(async (machine, index) => {
+            await pause(index * 450);
+            if (!isCurrent()) return;
+            const ownPacket = packet.cloneNode() as HTMLElement;
+            root.append(ownPacket);
+            await travel(ownPacket, profile, machine, root, 0.6);
+            ownPacket.remove();
+            if (!isCurrent()) return;
+            machine.dataset.state = "active";
+            const { commands, results } = partsOf(machine);
+            for (const command of commands) {
+              await animate(
+                command,
+                { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+                { duration: 0.6, ease: "linear" },
+              ).finished;
+              if (!isCurrent()) return;
+            }
+            await animate(
+              results,
+              { opacity: [0, 1], x: [-8, 0] },
+              { delay: stagger(0.2), duration: 0.3 },
+            ).finished;
+            machine.dataset.state = "done";
+          }),
+        );
+      },
+    });
+  });
+</script>
+
+<style>
+  .machines {
+    position: relative;
+    margin: 0 0 var(--space-8);
+  }
+
+  .machines__packet {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--highlight);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 30%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .machines__profile {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding: var(--space-4) var(--space-5);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  /* The trunk from the profile down to the machines. */
+  .machines__profile::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--space-6) - 2px);
+    height: var(--space-6);
+    border-left: 2px solid var(--accent);
+  }
+
+  .machines__repo {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .machines__repo code {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  .machines__repo span {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .machines__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+  }
+
+  .machines__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-6) 0 0;
+    padding: var(--space-6) 0 0;
+    list-style: none;
+  }
+
+  /* The bus the machines hang from. */
+  .machines__row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc((100% - 2 * var(--space-5)) / 6);
+    right: calc((100% - 2 * var(--space-5)) / 6);
+    border-top: 2px solid var(--accent);
+  }
+
+  .machine {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    transition:
+      border-color 250ms,
+      opacity 250ms;
+  }
+
+  .machine::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--space-6) - 1px);
+    left: 50%;
+    height: var(--space-6);
+    border-left: 2px solid var(--accent);
+  }
+
+  .machine[data-state="waiting"] {
+    opacity: 0.55;
+  }
+
+  .machine[data-state="active"] {
+    border-color: var(--highlight);
+  }
+
+  .machine[data-state="done"] {
+    border-color: var(--tone);
+  }
+
+  .machine__name {
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) 0;
+    padding: var(--space-3) var(--space-5);
+    background: var(--tone);
+    color: var(--on-tone);
+    font: 600 var(--step-2) / 1 var(--font-heading);
+  }
+
+  .machine__name span {
+    color: inherit;
+    font: 400 var(--step--1) / 1 var(--font-body);
+  }
+
+  .machine__prompt {
+    display: grid;
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg);
+  }
+
+  .machine__prompt code {
+    padding: 0;
+    background: none;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .machine__command {
+    display: inline-block;
+    color: var(--accent-text);
+  }
+
+  .machine__results {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .machine__results li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .machine__results :global(svg) {
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--accent-text);
+    transform: translateY(0.12rem);
+  }
+
+  .machines__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 47.5rem) {
+    .machines__row {
+      grid-template-columns: 1fr;
+    }
+
+    .machines__row::before {
+      display: none;
+    }
+
+    .machine::before {
+      left: 2rem;
+    }
+  }
+</style>

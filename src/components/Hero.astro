@@ -1,0 +1,101 @@
+---
+import SiteHeader from "./SiteHeader.astro";
+import SymlinkDiagram from "./SymlinkDiagram.astro";
+import CodeBlock from "./CodeBlock.astro";
+import { headline } from "../data/site";
+---
+
+<header class="hero">
+  <div class="wrap">
+    <SiteHeader />
+    <div class="hero__body">
+      <h1 class="hero__title">
+        {headline.map((sentence, index) => (
+          <>
+            {index > 0 && " "}
+            <span>{sentence}</span>
+          </>
+        ))}
+      </h1>
+      <div class="hero__columns">
+        <div class="hero__copy">
+          <p class="hero__lead">
+            <code>dota generate</code> walks you through creating your own private Git repository,
+            tailored to the coding agents, skills, plugins, and instructions you choose. Customize
+            it to your heart’s content, then run <code>dota install</code> to bring it all together.
+            On your next machine, clone your profile and run the same command.
+          </p>
+          <CodeBlock code="gem install dot-agent" lang="shell" label="Ruby 4.0 or newer" copy />
+        </div>
+        <SymlinkDiagram />
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: var(--space-9);
+  }
+
+  /* The headline sizes itself against this block's width. */
+  .hero__body {
+    container-type: inline-size;
+    padding-top: var(--space-7);
+  }
+
+  /* One sentence per line; the last one ("Everywhere.") in yellow. */
+  .hero__title span {
+    display: block;
+  }
+
+  .hero__title span:last-child {
+    color: var(--headline-accent);
+  }
+
+  /*
+   * The longest line ("Your coding agents, skills, plugins, tools.") is
+   * 13.9em wide in Barlow Condensed 600, so 1/14 of the width makes it span
+   * the full width. On narrow screens a 2.5rem floor wins and lines wrap.
+   */
+  .hero__title {
+    width: 100%;
+    font-size: max(2.5rem, 100cqi / 14);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .hero__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    align-items: start;
+    margin-top: var(--space-7);
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 34rem;
+  }
+
+  .hero__lead {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .hero__lead :global(code) {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 64rem) {
+    .hero__columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

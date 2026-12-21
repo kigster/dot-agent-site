@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: "*.{astro,ts,mjs,js,json,md,css,yml}"
+      # CLAUDE.md is a symlink to AGENTS.md; Prettier refuses symlinks named explicitly.
+      exclude: "CLAUDE.md"
+      run: bunx prettier --check {staged_files}
+    unit:
+      run: bun test tests

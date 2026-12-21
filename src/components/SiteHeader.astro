@@ -1,0 +1,113 @@
+---
+import { Icon } from "astro-icon/components";
+import ThemeToggle from "./ThemeToggle.astro";
+import { navigation, site } from "../data/site";
+---
+
+<div class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="/" aria-label="dota.gent home">
+      <span>dota</span>
+      <span class="wordmark__dot" aria-hidden="true"></span>
+      <span>gent</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="site-header__links">
+        {navigation.map((item) => (
+          <li class="site-header__section">
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+        <li>
+          <a class="site-header__github" href={site.repositoryUrl}>
+            <Icon name="simple-icons:github" aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
+        </li>
+        <li>
+          <ThemeToggle />
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<style>
+  /* Fixed to the top, darker than the page, at 90% opacity. */
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: color-mix(in srgb, var(--nav) 90%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--on-nav);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    min-height: var(--header-height);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font: 600 1.75rem / 1 var(--font-heading);
+    color: var(--on-nav);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+
+  .wordmark__dot {
+    width: 0.32em;
+    height: 0.32em;
+    margin-inline: 0.08em;
+    background: var(--accent);
+  }
+
+  .site-header__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each link is a pill with a yellow border that fills yellow on hover. */
+  .site-header__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--nav-hover);
+    border-radius: 999px;
+    color: var(--on-nav);
+    text-decoration: none;
+    font-size: var(--step--1);
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+
+  .site-header__links a:hover,
+  .site-header__links a:focus-visible {
+    background: var(--nav-hover);
+    color: var(--on-nav-hover);
+  }
+
+  .site-header__github :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  @media (max-width: 40rem) {
+    .site-header__links li.site-header__section {
+      display: none;
+    }
+  }
+</style>

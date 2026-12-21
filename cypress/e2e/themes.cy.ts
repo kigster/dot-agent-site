@@ -1,0 +1,43 @@
+const sections = ["#drift", "#configuration", "#install-steps", "#get-started", "#commands"];
+
+describe("themes", () => {
+  it("toggles between dark and light and remembers the choice", () => {
+    cy.visitInTheme("/", "dark");
+    cy.get("html").should("have.attr", "data-theme", "dark");
+    cy.get("body").should("have.css", "background-color", "rgb(0, 8, 20)");
+    cy.get("[data-theme-toggle]").click();
+    cy.get("html").should("have.attr", "data-theme", "light");
+    cy.get("body").should("have.css", "background-color", "rgb(255, 232, 214)");
+    cy.reload();
+    cy.get("html").should("have.attr", "data-theme", "light");
+  });
+
+  (["dark", "light"] as const).forEach((theme) => {
+    it(`passes axe in the ${theme} theme`, () => {
+      cy.visitInTheme("/", theme, { reducedMotion: true });
+      cy.injectAxe();
+      cy.checkA11y(
+        undefined,
+        { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } },
+        (violations) => cy.task("logViolations", violations),
+      );
+    });
+  });
+
+  it("keeps every section readable on a phone without sideways scrolling", () => {
+    cy.viewport(375, 812);
+    cy.visitInTheme("/", "light");
+    sections.forEach((section) => cy.get(section).should("be.visible"));
+    cy.document().then((document) => {
+      expect(document.documentElement.scrollWidth).to.be.at.most(375);
+    });
+  });
+});
+
+describe("the 404 page", () => {
+  it("explains the missing page and links home", () => {
+    cy.visit("/no-such-page", { failOnStatusCode: false });
+    cy.get("h1").should("contain.text", "No such file or directory");
+    cy.contains("a", "Go to the dota.gent home page").should("have.attr", "href", "/");
+  });
+});

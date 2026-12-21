@@ -1,0 +1,63 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+  <Icon name="lucide:sun" class="theme-toggle__sun" aria-hidden="true" />
+  <Icon name="lucide:moon" class="theme-toggle__moon" aria-hidden="true" />
+</button>
+
+<script>
+  import { applyTheme, currentTheme } from "../scripts/theme";
+
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
+    const label = () =>
+      button.setAttribute(
+        "aria-label",
+        currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme",
+      );
+    label();
+    button.addEventListener("click", () => {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+      label();
+    });
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--nav-hover);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--on-nav);
+    cursor: pointer;
+    transition:
+      color 150ms,
+      border-color 150ms;
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
+    background: var(--nav-hover);
+    color: var(--on-nav-hover);
+  }
+
+  .theme-toggle :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  /* Show the sun in dark mode (it switches to light), the moon in light mode. */
+  .theme-toggle :global(.theme-toggle__moon),
+  :global(:root[data-theme="light"]) .theme-toggle :global(.theme-toggle__sun) {
+    display: none;
+  }
+
+  :global(:root[data-theme="light"]) .theme-toggle :global(.theme-toggle__moon) {
+    display: block;
+  }
+</style>
