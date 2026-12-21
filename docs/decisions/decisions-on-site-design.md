@@ -48,12 +48,12 @@ dota refresh                        # pull skill and plugin sources again, updat
 
 ## Diagrams
 
-| Diagram       | Section           | Shows                                                                   |
-| :------------ | :---------------- | :---------------------------------------------------------------------- |
-| Wiring        | Hero              | Six instruction files, each a relative symlink to `~/.agents/AGENTS.md` |
-| Filtering     | Configuration     | Skill names running through `include_skills` / `exclude_skills`         |
-| Installing    | What install does | Profile → installs → assembles → copies → links, in step with the list  |
-| Every machine | Get started       | One profile checked out and installed on three machines                 |
+| Diagram       | Section           | Shows                                                                                                                                     |
+| :------------ | :---------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| Wiring        | Hero              | Six instruction files, each a relative symlink to `~/.agents/AGENTS.md`, with the private profile's AGENTS.md appended into it from above |
+| Filtering     | Configuration     | Skill names running through `include_skills` / `exclude_skills`                                                                           |
+| Installing    | What install does | Profile → installs → assembles → copies → links, in step with the list                                                                    |
+| Every machine | Get started       | One profile checked out and installed on three machines                                                                                   |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
 - Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.

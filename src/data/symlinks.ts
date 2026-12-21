@@ -2,6 +2,12 @@ import { relativeSymlinkTarget } from "../lib/symlinks";
 
 export const instructionsTarget = "~/.agents/AGENTS.md";
 
+/** The private profile whose AGENTS.md is appended to the gem's generic instructions. */
+export const instructionsProfile = {
+  path: "~/.config/dot-agent/profile",
+  note: "Your custom AGENTS.md is appended.",
+};
+
 /** Every agent's global instructions file, each a relative symlink to one AGENTS.md. */
 const links = [
   { path: "~/AGENTS.md", reader: "the agents.md convention" },

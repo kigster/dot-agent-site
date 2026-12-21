@@ -1,14 +1,22 @@
 ---
 import { convergingLinks } from "../lib/diagram";
-import { instructionLinks, instructionsTarget } from "../data/symlinks";
+import { instructionLinks, instructionsProfile, instructionsTarget } from "../data/symlinks";
 
 const ROW_HEIGHT = 58;
-const WIRE_WIDTH = 128;
+const WIRE_WIDTH = 88;
 const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH);
 ---
 
-<figure class="links" aria-labelledby="links-caption" style={`--row-height: ${ROW_HEIGHT}px`}>
+<figure
+  class="links"
+  aria-labelledby="links-caption"
+  style={`--row-height: ${ROW_HEIGHT}px; --wire-width: ${WIRE_WIDTH}px`}
+>
   <div class="links__grid">
+    <div class="links__profile">
+      <code>{instructionsProfile.path}</code>
+      <span>{instructionsProfile.note}</span>
+    </div>
     <ul class="links__sources">
       {instructionLinks.map((link) => (
         <li class="links__source">
@@ -30,9 +38,15 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
         <path class="links__pulse" d={d} pathLength="1" />
       ))}
     </svg>
-    <div class="links__target">
-      <code>{instructionsTarget}</code>
-      <span>the gem's generic instructions, then yours</span>
+    <div class="links__column">
+      <svg class="links__drop" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="links__drop-wire" d="M5 0 V100" pathLength="1" />
+        <path class="links__drop-pulse" d="M5 0 V100" pathLength="1" />
+      </svg>
+      <div class="links__target">
+        <code>{instructionsTarget}</code>
+        <span>the gem's generic instructions, then yours</span>
+      </div>
     </div>
   </div>
   <figcaption id="links-caption" class="links__caption">
@@ -48,10 +62,90 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     margin: 0;
   }
 
+  /*
+   * Row 1: the private profile, above the target. Row 2: the six files, their
+   * wires, and the target, centred where the wires meet, with the profile's
+   * line dropping into it from above.
+   */
   .links__grid {
     display: grid;
-    grid-template-columns: max-content 8rem max-content;
+    grid-template-columns: max-content var(--wire-width) max-content;
+    grid-template-rows: auto auto;
     align-items: center;
+  }
+
+  .links__profile {
+    grid-column: 3;
+    grid-row: 1;
+    /* As wide as the path; the note wraps under it. */
+    width: min-content;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--box-radius);
+    background: var(--profile-node);
+    color: var(--on-profile-node);
+  }
+
+  .links__profile code {
+    white-space: nowrap;
+    color: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .links__profile span {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .links__sources {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .links__wires {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .links__column {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+  }
+
+  .links__drop {
+    justify-self: center;
+    width: 10px;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .links__drop path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .links__drop-wire {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .links__drop-pulse {
+    stroke: var(--highlight);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.12 2;
+    stroke-dashoffset: 0.12;
+  }
+
+  .links__target {
+    grid-row: 2;
   }
 
   /* One grid row per wire, so each box stays centred on its wire's end. */
@@ -109,7 +203,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
   }
 
   .links__wires {
-    width: 8rem;
+    width: var(--wire-width);
     height: calc(var(--row-height) * 6);
     overflow: visible;
   }
@@ -191,8 +285,25 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       gap: var(--space-5);
     }
 
-    .links__wires {
+    .links__wires,
+    .links__drop {
       display: none;
+    }
+
+    .links__profile,
+    .links__sources,
+    .links__column {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .links__profile {
+      max-width: none;
+      width: auto;
+    }
+
+    .links__column {
+      display: block;
     }
 
     .links__sources {
@@ -245,6 +356,18 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       { duration: 0.9, delay: stagger(0.12, { startDelay: 0.25 }), ease: [0.65, 0, 0.25, 1] },
     );
 
+    // The profile's line draws down into the target, then pulses with the rest.
+    const figure = wires.closest(".links")!;
+    const dropWire = figure.querySelector<SVGPathElement>(".links__drop-wire");
+    const dropPulse = figure.querySelector<SVGPathElement>(".links__drop-pulse");
+    if (dropWire) {
+      animate(
+        dropWire,
+        { strokeDashoffset: [1, 0] },
+        { duration: 0.6, delay: 0.25, ease: "easeOut" },
+      );
+    }
+
     const loops = pulses.map((pulse, index) =>
       animate(
         pulse,
@@ -258,6 +381,15 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
         },
       ),
     );
+    if (dropPulse) {
+      loops.push(
+        animate(
+          dropPulse,
+          { strokeDashoffset: [0.12, -1] },
+          { duration: 1.1, ease: "easeIn", delay: 1.2, repeat: Infinity, repeatDelay: 2.2 },
+        ),
+      );
+    }
     inView(wires, () => {
       loops.forEach((loop) => loop.play());
       return () => loops.forEach((loop) => loop.pause());
