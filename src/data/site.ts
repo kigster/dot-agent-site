@@ -20,11 +20,6 @@ export const site = {
   author: "Konstantin Gredeskoul",
   authorUrl: "https://kig.re/",
   copyrightYear: 2026,
-  status: {
-    version: "0.0.1",
-    summary:
-      "dot-agent is under construction. Version 0.0.1 only reserves the name; this page describes the gem it is being built into.",
-  },
 } as const;
 
 export const navigation = [

@@ -5,7 +5,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 ## Content
 
 - The gem's [README](https://github.com/kigster/dot-agent#readme) is the source of truth, with one exception: the CLI flow below, which the gem is moving to.
-- The gem is under construction (0.0.1 reserves the name). The hero says so.
+- The site goes live only when the gem is published as version 1.0.0, so it describes a released gem and carries no under-construction notice.
 - Skill names in the filter diagram are illustrative; the filters are the README's and run for real at build time.
 
 ### CLI flow

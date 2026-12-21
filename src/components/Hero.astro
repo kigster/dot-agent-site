@@ -2,7 +2,7 @@
 import SiteHeader from "./SiteHeader.astro";
 import SymlinkDiagram from "./SymlinkDiagram.astro";
 import CodeBlock from "./CodeBlock.astro";
-import { headline, site } from "../data/site";
+import { headline } from "../data/site";
 ---
 
 <header class="hero">
@@ -26,11 +26,6 @@ import { headline, site } from "../data/site";
             next machine, run <code>dota install</code>, and that machine matches.
           </p>
           <CodeBlock code="gem install dot-agent" lang="shell" label="Ruby 4.0 or newer" copy />
-          <p class="hero__status">
-            <strong>Under construction.</strong> Version {site.status.version} only reserves the
-            name. This page describes the gem it is being built into;{" "}
-            <a href={site.readmeUrl}>the README</a> is the spec.
-          </p>
         </div>
         <SymlinkDiagram />
       </div>
@@ -90,22 +85,6 @@ import { headline, site } from "../data/site";
   .hero__lead {
     font-size: var(--step-1);
     line-height: 1.5;
-  }
-
-  .hero__status {
-    color: var(--text-muted);
-    font-size: var(--step--1);
-    padding-left: var(--space-4);
-    border-left: 2px solid var(--accent);
-  }
-
-  .hero__status strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .hero a {
-    color: var(--accent-text);
   }
 
   .hero__lead :global(code) {

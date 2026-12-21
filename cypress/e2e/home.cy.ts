@@ -7,7 +7,7 @@ describe("the home page", () => {
       "Your coding agents, skills, plugins, tools. Exactly how you like them. Everywhere.",
     );
     cy.get(".hero").should("contain.text", "gem install dot-agent");
-    cy.get(".hero__status").should("contain.text", "Under construction");
+    cy.contains("Under construction").should("not.exist");
   });
 
   it("has a section for each navigation link", () => {
