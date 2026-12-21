@@ -88,6 +88,8 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     border-radius: var(--box-radius);
     background: var(--profile-node);
     color: var(--on-profile-node);
+    /* The same faint halo the target box gets, in the box's own colour. */
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--profile-node) 18%, transparent);
   }
 
   .links__profile code {
