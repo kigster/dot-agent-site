@@ -14,7 +14,7 @@ describe.each([
 
 describe("the dark theme", () => {
   test("uses the darkest palette colour as the page background", () => {
-    expect(darkTheme.bg).toBe("#000814");
+    expect(darkTheme.bg).toBe("#171714");
   });
 });
 
@@ -28,7 +28,7 @@ describe("themesAsCss", () => {
   });
 
   test("writes every token as a kebab-case custom property", () => {
-    expect(css).toContain("--bg-raised: #001D3D;");
+    expect(css).toContain("--bg-raised: #22221E;");
     expect(css).toContain("--accent-text: #6A3E26;");
   });
 });
@@ -43,7 +43,7 @@ describe("palette coverage", () => {
   });
 
   test("tones are written as --tone-1 and --on-tone-1", () => {
-    expect(themesAsCss()).toContain("--tone-1: #9AC8FD;");
-    expect(themesAsCss()).toContain("--on-tone-1: #000814;");
+    expect(themesAsCss()).toContain("--tone-1: #C0CDA4;");
+    expect(themesAsCss()).toContain("--on-tone-1: #171714;");
   });
 });

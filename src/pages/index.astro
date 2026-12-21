@@ -1,4 +1,7 @@
 ---
+import { existsSync } from "node:fs";
+import { demo } from "../data/site";
+import SectionHead from "../components/SectionHead.astro";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Drift from "../components/Drift.astro";
@@ -8,11 +11,35 @@ import GetStarted from "../components/GetStarted.astro";
 import Commands from "../components/Commands.astro";
 import Family from "../components/Family.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+// Self-host the standalone asciinema player alongside the recording.
+const hasDemo = ["setup.cast", "asciinema-player.min.js", "asciinema-player.css"].every((file) =>
+  existsSync("public/demo/" + file),
+);
 ---
 
 <Base>
   <Hero />
   <main id="main">
+    {hasDemo && (
+      <section class="section" id="demo" aria-labelledby="demo-title">
+        <div class="wrap">
+          <SectionHead id="demo" title={demo.title} />
+          <link rel="stylesheet" href="/demo/asciinema-player.css" />
+          <div id="setup-player"></div>
+          <a href="/demo/setup.cast" download>
+            {demo.label}
+          </a>
+          <script is:inline src="/demo/asciinema-player.min.js"></script>
+          <script is:inline>
+            window.AsciinemaPlayer?.create(
+              "/demo/setup.cast",
+              document.getElementById("setup-player"),
+              { autoPlay: false },
+            );
+          </script>
+        </div>
+      </section>
+    )}
     <Drift />
     <Configuration />
     <InstallSteps />

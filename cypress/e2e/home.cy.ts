@@ -4,10 +4,19 @@ describe("the home page", () => {
   it("says what dota does and how to install it", () => {
     cy.get("h1").should(
       "contain.text",
-      "Your coding agents, skills, plugins, tools. Exactly how you like them. Everywhere.",
+      "Your coding agents. Exactly how you like them. Everywhere.",
     );
     cy.get(".hero").should("contain.text", "gem install dot-agent");
     cy.contains("Under construction").should("not.exist");
+  });
+
+  it("explores the setup without running commands", () => {
+    cy.get(".stage:visible").should("contain.text", "dota generate");
+    cy.get(".step label").last().click();
+    cy.get(".stage:visible").should("contain.text", "dota checkout");
+    cy.get(".step input").last().focus();
+    cy.press(Cypress.Keyboard.Keys.LEFT);
+    cy.get(".stage:visible").should("contain.text", "dota install");
   });
 
   it("has a section for each navigation link", () => {
