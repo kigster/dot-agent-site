@@ -1,8 +1,11 @@
+/** The hero headline, one sentence per line. */
+export const headline = ["Your coding agents.", "Exactly how you like them.", "Everywhere."];
+
 export const site = {
   name: "dota.gent",
   gemName: "dot-agent",
   executable: "dota",
-  title: "dot-agent: one private profile sets up every coding agent on every machine",
+  title: `dot-agent: ${headline.join(" ")}`,
   description:
     "dota installs your coding agents, the skills and plugins you chose, and links every agent's instructions to one AGENTS.md. Clone your private profile on the next machine and it matches.",
   repositoryUrl: "https://github.com/kigster/dot-agent",

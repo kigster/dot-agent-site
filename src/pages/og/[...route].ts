@@ -1,6 +1,6 @@
 import { OGImageRoute } from "astro-og-canvas";
 import { darkTheme } from "../../data/tokens";
-import { site } from "../../data/site";
+import { headline, site } from "../../data/site";
 
 /** Hex `#RRGGBB` to the `[r, g, b]` triple astro-og-canvas expects. */
 function rgb(hex: string): [number, number, number] {
@@ -13,7 +13,7 @@ const fontFile = (path: string) => `./node_modules/@fontsource/${path}`;
 
 const pages = {
   index: {
-    title: "One private profile sets up every coding agent on every machine.",
+    title: headline.join(" "),
     description: `${site.name}  ·  gem install ${site.gemName}`,
   },
 };

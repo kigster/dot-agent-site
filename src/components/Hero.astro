@@ -2,14 +2,21 @@
 import SiteHeader from "./SiteHeader.astro";
 import SymlinkDiagram from "./SymlinkDiagram.astro";
 import CodeBlock from "./CodeBlock.astro";
-import { site } from "../data/site";
+import { headline, site } from "../data/site";
 ---
 
 <header class="hero">
   <div class="wrap">
     <SiteHeader />
     <div class="hero__body">
-      <h1 class="hero__title">One private profile sets up every coding agent on every machine.</h1>
+      <h1 class="hero__title">
+        {headline.map((sentence, index) => (
+          <>
+            {index > 0 && " "}
+            <span>{sentence}</span>
+          </>
+        ))}
+      </h1>
       <div class="hero__columns">
         <div class="hero__copy">
           <p class="hero__lead">
@@ -42,8 +49,12 @@ import { site } from "../data/site";
     padding-top: var(--space-7);
   }
 
+  /* One sentence per line. */
+  .hero__title span {
+    display: block;
+  }
+
   .hero__title {
-    max-width: 19ch;
     font-size: var(--step-display);
     line-height: 0.95;
     letter-spacing: -0.01em;

@@ -6,7 +6,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/global.css";
 import { darkTheme, themesAsCss } from "../data/tokens";
-import { site } from "../data/site";
+import { headline, site } from "../data/site";
 
 interface Props {
   title?: string;
@@ -38,7 +38,7 @@ const ogImage = new URL(ogImagePath, Astro.site).href;
         basic: { title: "dot-agent", type: "website", image: ogImage, url: canonical },
         optional: { description, siteName: site.name, locale: "en_US" },
         image: {
-          alt: "One private profile sets up every coding agent on every machine.",
+          alt: headline.join(" "),
           width: 1200,
           height: 630,
           type: "image/png",
