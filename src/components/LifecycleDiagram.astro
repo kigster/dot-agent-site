@@ -37,7 +37,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
     </div>
 
     {places.map((place) => (
-      <LifecycleCard card={cardAt(place)} />
+      <LifecycleCard card={cardAt(place)} copy={layout === "everyday"} />
     ))}
 
     {routesOf(places).map((route) => (
@@ -61,8 +61,8 @@ const layout = places.includes("first") ? "setup" : "everyday";
 </figure>
 
 <script>
-  import { animate, stagger } from "motion";
-  import { pause, playWhenVisible, travel } from "../scripts/motionKit";
+  import { stagger } from "motion";
+  import { animate, pause, playOnRequest, travel } from "../scripts/motionKit";
 
   document.querySelectorAll<HTMLElement>("[data-lifecycle-diagram]").forEach((root) => {
     const grid = root.querySelector<HTMLElement>(".lifecycle__grid")!;
@@ -88,17 +88,16 @@ const layout = places.includes("first") ? "setup" : "everyday";
       }
     };
 
-    playWhenVisible(root, {
+    playOnRequest(root, {
       rewind() {
         cards.forEach((card) => {
           card.dataset.state = "waiting";
           stepsOf(card).forEach((step) => (step.style.opacity = "0"));
         });
       },
-      async play(isCurrent) {
+      async play() {
         for (const card of cards) {
           await follow(card, "fromRepository");
-          if (!isCurrent()) return;
           card.dataset.state = "active";
           await animate(
             stepsOf(card),
@@ -106,13 +105,10 @@ const layout = places.includes("first") ? "setup" : "everyday";
             // The end reaches below the step, where the line to the next one runs.
             { opacity: [1, 1], clipPath: ["inset(0 0 100% 0)", "inset(0 0 -2rem 0)"] },
             { delay: stagger(0.3), duration: 0.3 },
-          ).finished;
-          if (!isCurrent()) return;
+          );
           await follow(card, "toRepository");
-          if (!isCurrent()) return;
           card.dataset.state = "done";
           await pause(150);
-          if (!isCurrent()) return;
         }
       },
     });
@@ -130,7 +126,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
    * card that gets it, with a wire on each side.
    */
   .lifecycle__grid {
-    --wire-length: 2.75rem;
+    --wire-length: 2.25rem;
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -142,7 +138,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
 
   [data-layout="everyday"] .lifecycle__grid {
     grid-template-areas: "sources" "." "configuration" "wire-in" "repository" "wire-out" "pull";
-    grid-template-rows: auto var(--space-5);
+    grid-template-rows: auto var(--space-4);
   }
 
   .lifecycle__packet {
@@ -163,8 +159,8 @@ const layout = places.includes("first") ? "setup" : "everyday";
     grid-area: repository;
     display: grid;
     align-content: center;
-    gap: var(--space-3);
-    padding: var(--space-5);
+    gap: var(--space-2);
+    padding: var(--space-4);
     border: 2px solid var(--accent);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -178,7 +174,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
     padding: 0;
     background: none;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
   }
 
   .lifecycle__repository p code {
@@ -247,7 +243,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
     padding: 0 var(--space-2);
     background: var(--bg);
     color: var(--text);
-    font-size: var(--step--1);
+    font-size: 1rem;
     line-height: 1.4;
   }
 
@@ -275,21 +271,26 @@ const layout = places.includes("first") ? "setup" : "everyday";
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     color: var(--text-muted);
-    font-size: var(--step--1);
+    font-size: 1rem;
   }
 
   /* With room, the repository stands between the first machine and the others. */
   @container (width >= 48rem) {
     [data-layout="setup"] .lifecycle__grid {
-      grid-template-columns: minmax(0, 1fr) 3rem 13.6rem 3rem minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 2.7rem 13.7rem 2.7rem minmax(0, 1fr);
       grid-template-areas: "first wire-in repository wire-out next";
+    }
+
+    /* The longest command, a git address, needs the whole width. */
+    [data-layout="setup"] :global(.lifecycle__steps) {
+      padding-right: var(--space-1);
     }
 
     [data-layout="setup"] .lifecycle__repository {
       align-self: start;
-      padding: var(--space-4) var(--space-3);
+      padding: var(--space-4) var(--space-2);
     }
 
     [data-layout="setup"] .lifecycle__wire {
@@ -341,8 +342,8 @@ const layout = places.includes("first") ? "setup" : "everyday";
 
     [data-layout="everyday"] .lifecycle__repository {
       grid-template-columns: auto 1fr;
-      gap: 0 var(--space-4);
-      padding: var(--space-3) var(--space-4);
+      gap: 0 var(--space-3);
+      padding: var(--space-3);
     }
 
     [data-layout="everyday"] .lifecycle__repository h2 {

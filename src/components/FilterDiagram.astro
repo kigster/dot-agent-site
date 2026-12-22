@@ -97,8 +97,7 @@ import { filterDemos } from "../data/filterDemos";
 </figure>
 
 <script>
-  import { animate } from "motion";
-  import { arrive, pause, playWhenVisible, travel } from "../scripts/motionKit";
+  import { animate, arrive, pause, playOnRequest, travel } from "../scripts/motionKit";
 
   function filterTimeline(panel: HTMLElement) {
     const packet = panel.querySelector<HTMLElement>(".filter__packet")!;
@@ -116,12 +115,10 @@ import { filterDemos } from "../data/filterDemos";
         alternatives.forEach((alternative) => delete alternative.dataset.lit);
         delete gate.dataset.verdict;
       },
-      async play(isCurrent: () => boolean) {
+      async play() {
         for (const chip of candidates) {
-          if (!isCurrent()) return;
           chip.dataset.state = "testing";
           await travel(packet, chip, gate, panel, 0.45);
-          if (!isCurrent()) return;
           const kept = chip.dataset.kept === "true";
           const alternative = alternatives.find(
             (a) => a.dataset.index === chip.dataset.alternative,
@@ -137,7 +134,7 @@ import { filterDemos } from "../data/filterDemos";
               await arrive(target);
             }
           } else {
-            await animate(chip, { x: [0, -5, 5, -3, 0] }, { duration: 0.3 }).finished;
+            await animate(chip, { x: [0, -5, 5, -3, 0] }, { duration: 0.3 });
           }
 
           chip.dataset.state = kept ? "kept" : "dropped";
@@ -154,12 +151,13 @@ import { filterDemos } from "../data/filterDemos";
     const panels = [...root.querySelectorAll<HTMLElement>("[role=tabpanel]")];
     let active = panels[0];
 
-    const player = playWhenVisible(root, {
+    const player = playOnRequest(root, {
       rewind: () => filterTimeline(active).rewind(),
-      play: (isCurrent) => filterTimeline(active).play(isCurrent),
+      play: () => filterTimeline(active).play(),
     });
 
     const select = (index: number) => {
+      void player.finish();
       tabs.forEach((tab, tabIndex) => {
         const selected = tabIndex === index;
         tab.setAttribute("aria-selected", String(selected));
@@ -168,7 +166,6 @@ import { filterDemos } from "../data/filterDemos";
       });
       active = panels[index];
       tabs[index].focus();
-      player.restart();
     };
 
     tabs.forEach((tab, index) => {
@@ -205,7 +202,7 @@ import { filterDemos } from "../data/filterDemos";
   }
 
   .filter__tab {
-    min-height: 2.75rem;
+    min-height: 2.25rem;
     padding: 0 var(--space-4);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -213,6 +210,12 @@ import { filterDemos } from "../data/filterDemos";
     color: var(--text-muted);
     font: 500 var(--step--1) / 1 var(--font-code);
     cursor: pointer;
+  }
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .filter__tab {
+      min-height: 2.75rem;
+    }
   }
 
   .filter__tab[aria-selected="true"] {
@@ -258,7 +261,8 @@ import { filterDemos } from "../data/filterDemos";
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--rule);
-    font-size: var(--step--1);
+    font-size: 1rem;
+    line-height: 1.4;
     color: var(--text-muted);
   }
 
@@ -369,7 +373,8 @@ import { filterDemos } from "../data/filterDemos";
 
   .filter__rule {
     color: var(--text-muted);
-    font-size: var(--step--1);
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   @media (max-width: 47.5rem) {

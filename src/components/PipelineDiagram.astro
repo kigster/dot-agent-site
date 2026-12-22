@@ -41,34 +41,32 @@ import { pipelineStages } from "../data/pipeline";
 </figure>
 
 <script>
-  import { animate, stagger } from "motion";
-  import { pause, playWhenVisible, travel } from "../scripts/motionKit";
+  import { stagger } from "motion";
+  import { animate, pause, playOnRequest, travel } from "../scripts/motionKit";
 
   document.querySelectorAll<HTMLElement>("[data-pipeline-diagram]").forEach((root) => {
     const track = root.querySelector<HTMLElement>(".pipeline__track")!;
     const packet = root.querySelector<HTMLElement>(".pipeline__packet")!;
     const stages = [...root.querySelectorAll<HTMLElement>(".pipeline__stage")];
     const itemsOf = (stage: HTMLElement) => [...stage.querySelectorAll<HTMLElement>("li")];
-    playWhenVisible(root, {
+    playOnRequest(root, {
       rewind() {
         stages.forEach((stage, index) => {
           stage.dataset.state = index === 0 ? "done" : "waiting";
           if (index > 0) itemsOf(stage).forEach((item) => (item.style.opacity = "0"));
         });
       },
-      async play(isCurrent) {
+      async play() {
         for (let index = 1; index < stages.length; index += 1) {
-          if (!isCurrent()) return;
           const stage = stages[index];
           const wire = stage.querySelector<HTMLElement>(".pipeline__wire")!;
           await travel(packet, wire.children[0], wire.children[1], track, 0.6);
-          if (!isCurrent()) return;
           stage.dataset.state = "active";
           await animate(
             itemsOf(stage),
             { opacity: [0, 1], y: [6, 0] },
             { delay: stagger(0.12), duration: 0.3 },
-          ).finished;
+          );
           await pause(250);
           stage.dataset.state = "done";
         }
@@ -184,7 +182,7 @@ import { pipelineStages } from "../data/pipeline";
     padding: 0;
     background: none;
     color: var(--accent-text);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     overflow-wrap: anywhere;
   }
 
@@ -199,7 +197,7 @@ import { pipelineStages } from "../data/pipeline";
     padding: 0;
     background: none;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     overflow-wrap: anywhere;
   }
 
@@ -210,7 +208,8 @@ import { pipelineStages } from "../data/pipeline";
     gap: var(--space-4);
     margin-top: var(--space-3);
     color: var(--text-muted);
-    font-size: var(--step--1);
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   /* Profile → down to 1 → 2 → 3 → up to Links. Keep the DOM in step order. */
