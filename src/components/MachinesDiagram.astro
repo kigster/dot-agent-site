@@ -215,7 +215,7 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
     background: var(--bg-raised);
     transition:
       border-color 250ms,
-      opacity 250ms;
+      filter 250ms;
   }
 
   .machine::before {
@@ -228,7 +228,8 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   }
 
   .machine[data-state="waiting"] {
-    opacity: 0.55;
+    /* Grey, not faded: faded text has too little contrast. */
+    filter: grayscale(1);
   }
 
   .machine[data-state="active"] {

@@ -127,7 +127,7 @@ import { pipelineStages } from "../data/pipeline";
     background: var(--bg-raised);
     transition:
       border-color 250ms,
-      opacity 250ms;
+      filter 250ms;
   }
 
   /* The packet follows the two ends of each wire, in reading order on phones. */
@@ -148,7 +148,8 @@ import { pipelineStages } from "../data/pipeline";
   }
 
   .pipeline__stage[data-state="waiting"] {
-    opacity: 0.55;
+    /* Grey, not faded: faded text has too little contrast. */
+    filter: grayscale(1);
   }
 
   .pipeline__stage[data-state="active"] {

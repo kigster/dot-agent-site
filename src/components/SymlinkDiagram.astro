@@ -294,6 +294,11 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       color: var(--text);
       box-shadow: 0 0 0 0 transparent;
     }
+    /* The fill switches at once: half way between, its text is unreadable. */
+    1% {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
     to {
       border-color: var(--accent);
       background: var(--accent);
