@@ -5,7 +5,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 ## Content
 
 - The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0.
-- What 1.1.0 adds and `main` lacks is taken from its pull request and lives in `src/data/upcoming.ts`, one constant per pull request. Taking a constant out of the `upcoming` list takes its copy off every page. `tests/upcoming.test.ts` keeps those commands out of every other file.
+- What 1.1.0 adds and `main` lacks is taken from its pull request and lives in `src/data/upcoming.ts`, one constant per pull request. Taking a constant out of the `upcoming` list takes its copy off every page, and what `main` does shows again. `tests/upcoming.test.ts` keeps those commands out of every other file.
+- A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
 - The site goes live only when the gem is published as version 1.1.0, so it describes a released gem and carries no under-construction notice.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
@@ -38,13 +39,13 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Diagrams
 
-| Diagram       | Section              | Shows                                                                                                                                     |
-| :------------ | :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| Wiring        | Hero                 | Six instruction files, each a relative symlink to `~/.agents/AGENTS.md`, with the private profile's AGENTS.md appended into it from above |
-| Filtering     | Configuration        | Skill names running through `include_skills` / `exclude_skills`                                                                           |
-| Installing    | What install does    | Profile → installs → assembles → copies → links, in step with the list                                                                    |
-| Every machine | Get started          | One profile checked out and installed on three machines                                                                                   |
-| Lifecycle     | Which command to run | The private repository in the middle, the commands for each situation around it, and the push, clone and pull between them                |
+| Diagram       | Section              | Shows                                                                                                                                      |
+| :------------ | :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| Wiring        | Hero                 | Every instruction file, each a relative symlink to `~/.agents/AGENTS.md`, with the private profile's AGENTS.md appended into it from above |
+| Filtering     | Configuration        | Skill names running through `include_skills` / `exclude_skills`                                                                            |
+| Installing    | What install does    | Profile → installs → assembles → copies → links, in step with the list                                                                     |
+| Every machine | Get started          | One profile checked out and installed on three machines                                                                                    |
+| Lifecycle     | Which command to run | The private repository in the middle, the commands for each situation around it, and the push, clone and pull between them                 |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
 - Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
