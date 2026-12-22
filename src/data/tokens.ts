@@ -128,7 +128,7 @@ export const lightTheme: Theme = {
   onNav: "#FFF3E8", // derived
   navHover: "#FFD278", // the dark palette's yellow
   onNavHover: "#2B2D24", // derived
-  headlineAccent: "#A17A00", // derived: a gold that reads on cream
+  headlineAccent: "#2B2D24", // as text
 };
 
 export type ThemeToken = keyof Theme;
