@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import vercel from "../vercel.json";
-import { gitHubCard, homeMeta } from "../src/data/seo";
+import { gitHubCard, homeMeta, socialCardPath } from "../src/data/seo";
 import { socialCardPng } from "../src/lib/images/socialCard";
 import { lastModified } from "../src/lib/lastModified";
 
@@ -37,6 +37,14 @@ describe("lastModified", () => {
         throw new Error("not a repository");
       }),
     ).toBeUndefined();
+  });
+});
+
+test("links shared before the card moved still find it", () => {
+  expect(vercel.redirects).toContainEqual({
+    source: "/og/index.png",
+    destination: socialCardPath,
+    permanent: true,
   });
 });
 

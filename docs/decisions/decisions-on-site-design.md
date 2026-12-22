@@ -27,6 +27,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - One card, 1200×630, for every network: the headline set as a block, one line on what dota does, the install command, and a wire from it to each machine. It is dark, like the default theme.
 - Several apps crop it to a centred square, so every word but two machine names stays inside that square. No network needs a separate square picture.
 - The build draws it from `src/data/` with satori and sharp, as outlines, so its words cannot go stale. It stays under 300 kB: WhatsApp documents a limit of 600 kB, and older reports say 300.
+- The card was at `/og/index.png` before; that address redirects to it for good, so links already shared keep their picture.
 - The picture for the gem's GitHub repository is the same card at 1280×640, in `docs/social/`. A test fails when its words differ from the site's; `just github-card` redraws it, and the owner uploads it by hand.
 - The icon is the square of the wordmark on the page's dark ground, drawn at build time from the colour tokens.
 

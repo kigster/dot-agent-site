@@ -11,6 +11,7 @@
       "main": true
     }
   },
+  "redirects": [{ "source": "/og/index.png", "destination": "/og/card.png", "permanent": true }],
   "headers": [
     {
       "source": "/(.*)",
