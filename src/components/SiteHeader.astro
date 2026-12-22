@@ -58,6 +58,11 @@ const mark = (page: Page) => (page === current ? "page" : undefined);
           </ul>
         </li>
       ))}
+      <li>
+        <a class="pill" href={family.path} aria-current={mark(family)}>
+          {family.label}
+        </a>
+      </li>
     </ul>
   </nav>
 
@@ -280,7 +285,7 @@ const mark = (page: Page) => (page === current ? "page" : undefined);
     rotate: 180deg;
   }
 
-  @media (max-width: 56rem) {
+  @media (max-width: 62rem) {
     .bar {
       display: none;
     }

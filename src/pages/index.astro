@@ -12,8 +12,8 @@ const page = pageAt("/");
 <Base title={page.title} description={page.description} structuredData={homeStructuredData}>
   <script slot="head" is:inline define:vars={{ oldAnchors }}>
     // Links to the sections of the old one-page site lead to their pages.
-    const moved = oldAnchors[location.hash.slice(1)];
-    if (moved) location.replace(moved);
+    const section = location.hash.slice(1);
+    if (Object.hasOwn(oldAnchors, section)) location.replace(oldAnchors[section]);
   </script>
   <SiteHeader current={page} />
   <main id="main">

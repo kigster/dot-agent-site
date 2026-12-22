@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { neighbours, pages, type Page } from "../data/pages";
+import { neighbours, type Page } from "../data/pages";
 import { site } from "../data/site";
 
 interface Props {
@@ -9,7 +9,6 @@ interface Props {
 
 const { current } = Astro.props;
 const { previous, next } = current ? neighbours(current) : {};
-const family = pages.find(({ path }) => path === "/family")!;
 ---
 
 <footer class="footer">
@@ -37,9 +36,6 @@ const family = pages.find(({ path }) => path === "/family")!;
     </p>
     <ul>
       <li>
-        <a href={family.path}>{family.label}</a>
-      </li>
-      <li>
         <a href={site.repositoryUrl}>GitHub</a>
       </li>
       <li>
@@ -60,7 +56,7 @@ const family = pages.find(({ path }) => path === "/family")!;
     padding: var(--space-2) var(--gutter);
     background: var(--footer);
     color: var(--on-footer);
-    font-size: var(--step--1);
+    font-size: 1rem;
     view-transition-name: site-footer;
   }
 

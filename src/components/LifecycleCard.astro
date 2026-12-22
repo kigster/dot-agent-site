@@ -1,4 +1,5 @@
 ---
+import CopyButton from "./CopyButton.astro";
 import Prose from "./Prose.astro";
 import type { LifecycleCard } from "../data/lifecycle";
 
@@ -8,9 +9,11 @@ interface Props {
   untitled?: boolean;
   /** Larger text, for a card alone on its page. */
   roomy?: boolean;
+  /** Offer the card's commands to copy. */
+  copy?: boolean;
 }
 
-const { card, untitled = false, roomy = false } = Astro.props;
+const { card, untitled = false, roomy = false, copy = false } = Astro.props;
 ---
 
 <div
@@ -19,7 +22,14 @@ const { card, untitled = false, roomy = false } = Astro.props;
   data-tone={card.tone}
   data-state="done"
 >
-  {!untitled && <h2 class="lifecycle__title">{card.title}</h2>}
+  {!untitled && (
+    <div class="lifecycle__title">
+      <h2>{card.title}</h2>
+      {copy && (
+        <CopyButton code={card.steps.map(({ command }) => command).join("\n")} lang="shell" />
+      )}
+    </div>
+  )}
   <ol class="lifecycle__steps">
     {card.steps.map((step) => (
       <li data-kind={step.kind}>
@@ -69,18 +79,38 @@ const { card, untitled = false, roomy = false } = Astro.props;
   }
 
   .lifecycle__title {
-    padding: var(--space-3) var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     background: var(--tone);
     color: var(--on-tone);
-    font-size: var(--step-1);
-    line-height: 1.1;
+  }
+
+  .lifecycle__title h2 {
+    font-size: 1.3rem;
+    line-height: 1.05;
+  }
+
+  .lifecycle__title :global(.copy-button),
+  .lifecycle__title :global(.copy-button[data-copied] svg) {
+    flex: none;
+    border-color: color-mix(in srgb, var(--on-tone) 50%, transparent);
+    color: inherit;
+  }
+
+  .lifecycle__title :global(.copy-button) {
+    margin: 0;
+    padding-inline: var(--space-2);
   }
 
   .lifecycle__steps {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin: 0;
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-3);
     list-style: none;
   }
 
@@ -122,7 +152,7 @@ const { card, untitled = false, roomy = false } = Astro.props;
     position: absolute;
     left: calc(0.3rem - 1px);
     top: 0.65rem;
-    bottom: calc(-1 * var(--space-4) - 0.65rem);
+    bottom: calc(-1 * var(--space-3) - 0.65rem);
     border-left: 2px solid var(--accent);
   }
 
@@ -130,7 +160,7 @@ const { card, untitled = false, roomy = false } = Astro.props;
     padding: 0;
     background: none;
     color: var(--accent-text);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 500;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -138,8 +168,8 @@ const { card, untitled = false, roomy = false } = Astro.props;
 
   .lifecycle__effect {
     color: var(--text-muted);
-    font-size: var(--step--1);
-    line-height: 1.4;
+    font-size: 1rem;
+    line-height: 1.35;
   }
 
   .lifecycle__warning {
@@ -147,8 +177,8 @@ const { card, untitled = false, roomy = false } = Astro.props;
     padding: var(--space-3);
     border: 2px solid var(--text);
     border-radius: var(--radius);
-    font-size: var(--step--1);
-    line-height: 1.4;
+    font-size: 1rem;
+    line-height: 1.35;
   }
 
   .lifecycle__warning ul {
@@ -169,6 +199,10 @@ const { card, untitled = false, roomy = false } = Astro.props;
     max-width: var(--measure);
     font-size: var(--step-0);
     line-height: 1.5;
+  }
+
+  .roomy .lifecycle__steps li:not(:last-child)::after {
+    bottom: calc(-1 * var(--space-5) - 0.65rem);
   }
 
   .roomy .lifecycle__steps li::before {

@@ -86,7 +86,7 @@ const lines = await Promise.all(
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   h1 {
@@ -149,8 +149,23 @@ const lines = await Promise.all(
     font-size: 1rem;
   }
 
+  /* The one button of the page: the first step. */
   .start {
     justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 1.25rem / 1 var(--font-heading);
+    text-decoration: none;
+  }
+
+  .start:hover {
+    background: var(--nav-hover);
+    color: var(--on-nav-hover);
   }
 
   fieldset {
