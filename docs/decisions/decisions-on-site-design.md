@@ -12,6 +12,29 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
 
+## Address and search
+
+- The main address is `https://dota.gent`. It is written once, as `site.url` in `src/data/site.ts`; canonical links, Open Graph tags, the sitemap, `robots.txt` and the structured data derive from it. No built file names `www` or a `*.vercel.app` address.
+- `www.dota.gent` redirects to it. That is a domain setting in Vercel, not a rule in `vercel.json`, where it could loop with the setting.
+- The `*.vercel.app` copies answer `X-Robots-Tag: noindex`. The 404 page is `noindex`, with no canonical link and no card.
+- Search titles and descriptions live in `src/data/seo.ts`, apart from the visible words. Compact link previews show the title and about 25 characters of the description, so both start with the point.
+- The structured data describes the website, the software (`SoftwareApplication`) and the author, with facts the page states. It has no price, rating or version. Google shows a rich result for software only with a rating, so none is expected.
+- The sitemap dates the home page by its last commit, and gives no date when a shallow clone hides it.
+- `llms.txt` is a short map for coding agents. Search engines do not use it.
+
+## Social card and icons
+
+- One card, 1200×630, for every network: the headline set as a block, one line on what dota does, the install command, and a wire from it to each machine. It is dark, like the default theme.
+- Several apps crop it to a centred square, so every word but two machine names stays inside that square. No network needs a separate square picture.
+- The build draws it from `src/data/` with satori and sharp, as outlines, so its words cannot go stale. It stays under 300 kB: WhatsApp documents a limit of 600 kB, and older reports say 300.
+- The picture for the gem's GitHub repository is the same card at 1280×640, in `docs/social/`. A test fails when its words differ from the site's; `just github-card` redraws it, and the owner uploads it by hand.
+- The icon is the square of the wordmark on the page's dark ground, drawn at build time from the colour tokens.
+
+## Speed
+
+- The styles are inside the page: one page is all most visitors read, and they no longer delay its first paint.
+- The heading and body fonts are preloaded, so the page does not shift when they arrive.
+
 ## Audience and job
 
 - Developers who run more than one coding agent on more than one machine.
@@ -48,6 +71,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
 - Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
+- A step that waits for its turn is grey, not faded: faded text has too little contrast.
 - Under reduced motion nothing animates and Replay buttons are hidden.
 - The lifecycle shows the flow of `dota concept show`. Its marks tell the same three kinds of command apart, by shape as well as colour.
 - The lifecycle component takes its flow as a property, so a new flow is new data. Where it has no room for three columns it stacks the cards and draws only the wires between neighbours.
@@ -56,6 +80,6 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 ## Stack
 
 - Astro 7, static output. Shiki (through Astro's `<Code>`) highlights code with a CSS-variables theme.
-- Libraries over hand-written code: Motion, d3-shape, culori, marked, shell-quote, astro-seo, astro-icon, astro-og-canvas, @astrojs/sitemap, astro-robots-txt.
+- Libraries over hand-written code: Motion, d3-shape, culori, marked, shell-quote, astro-seo, astro-icon, satori, sharp, @astrojs/sitemap, astro-robots-txt.
 - bun unit tests, Prettier, `astro check`, Cypress with cypress-axe, GitHub Actions CI.
 - Vercel builds `main` on every push; pull requests get preview deployments.

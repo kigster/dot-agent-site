@@ -1,12 +1,10 @@
 ---
-import SiteHeader from "./SiteHeader.astro";
 import SymlinkDiagram from "./SymlinkDiagram.astro";
 import CodeBlock from "./CodeBlock.astro";
-import { headline, hero } from "../data/site";
+import { headline, hero, site } from "../data/site";
 ---
 
-<header class="hero">
-  <SiteHeader />
+<div class="hero">
   <div class="wrap split">
     <div class="intro">
       <p class="eyebrow">{hero.kicker}</p>
@@ -19,7 +17,7 @@ import { headline, hero } from "../data/site";
         ))}
       </h1>
       <p class="lead">{hero.lead}</p>
-      <CodeBlock code="gem install dot-agent" lang="shell" label="Ruby 4.0 or newer" copy />
+      <CodeBlock code={site.installCommand} lang="shell" label="Ruby 4.0 or newer" copy />
       <a href="#get-started">
         {hero.start} <span aria-hidden="true">↓</span>
       </a>
@@ -69,7 +67,7 @@ import { headline, hero } from "../data/site";
     </div>
     <SymlinkDiagram />
   </div>
-</header>
+</div>
 <style>
   .hero {
     background:

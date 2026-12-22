@@ -16,6 +16,9 @@
     "lint": "astro check && prettier --check .",
     "test": "bun test tests",
     "test:coverage": "bun test tests --coverage --coverage-reporter=text --coverage-reporter=lcov",
+    "test:built": "bun test checks",
+    "github-card": "bun scripts/githubCard.ts",
+    "check:live": "bun scripts/checkLive.ts",
     "e2e": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress run'",
     "e2e:open": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress open'",
     "prepare": "lefthook install || true"
@@ -32,13 +35,15 @@
     "@iconify-json/simple-icons": "1.2.107",
     "astro": "7.5.2",
     "astro-icon": "1.2.0",
-    "astro-og-canvas": "0.13.3",
     "astro-robots-txt": "1.0.0",
     "astro-seo": "1.2.0",
     "culori": "4.0.2",
     "d3-shape": "3.2.1",
     "marked": "18.4.2",
     "motion": "15.0.3",
+    "png-to-ico": "3.0.2",
+    "satori": "0.67.1",
+    "sharp": "0.35.6",
     "shell-quote": "1.12.0"
   },
   "devDependencies": {
@@ -51,8 +56,10 @@
     "cypress": "16.6.0",
     "cypress-axe": "1.7.0",
     "lefthook": "2.3.3",
+    "node-html-parser": "9.0.22",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "schema-dts": "2.1.0",
     "serve": "14.2.8",
     "start-server-and-test": "3.0.13",
     "typescript": "6.0.3"

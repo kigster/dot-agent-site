@@ -16,9 +16,12 @@ describe("themes", () => {
     cy.get("body").should("have.css", "background-color", "rgb(23, 23, 20)");
     cy.get("[data-theme-toggle]").click();
     cy.get("html").should("have.attr", "data-theme", "light");
+    cy.get("[data-theme-color='light']").should("have.attr", "media", "all");
+    cy.get("[data-theme-color='dark']").should("have.attr", "media", "not all");
     cy.get("body").should("have.css", "background-color", "rgb(255, 232, 214)");
     cy.reload();
     cy.get("html").should("have.attr", "data-theme", "light");
+    cy.get("[data-theme-color='light']").should("have.attr", "media", "all");
   });
 
   (["dark", "light"] as const).forEach((theme) => {

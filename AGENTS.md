@@ -10,6 +10,7 @@ Instructions for coding agents working on the dota.gent site.
 ## Rules
 
 - Content lives in `src/data/*.ts`; components only render it. Change copy there.
+- The site's address is `site.url` in `src/data/site.ts`; never write it anywhere else. Search titles, descriptions and structured data live in `src/data/seo.ts` and claim only what the page says.
 - Colours come only from `src/data/tokens.ts`. Every theme must use every colour of its palette, and every text pairing must pass WCAG AA; `tests/contrast.test.ts` enforces both.
 - Headings use Barlow Condensed 600 from `@fontsource`, never a CDN.
 - Prefer an established library to hand-written code (Shiki, Motion, d3-shape, culori, marked, shell-quote).
@@ -18,7 +19,7 @@ Instructions for coding agents working on the dota.gent site.
 ## Before you push
 
 ```bash
-just lint && just test && just e2e
+just lint && just test && just test-built && just e2e
 ```
 
 Pushing to `main` deploys to production on Vercel. Work on a branch and open a pull request.

@@ -1,9 +1,11 @@
+import { site } from "./site";
+
 /** The three gems that work together. */
 export const family = [
   {
     name: "dot-agent",
     role: "Installs and syncs the agents, skills and plugins on each machine.",
-    siteUrl: "https://dota.gent",
+    siteUrl: site.url,
     repositoryUrl: "https://github.com/kigster/dot-agent",
     current: true,
   },

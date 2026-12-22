@@ -31,9 +31,21 @@ lint: setup
 test: setup
     @bun run test:coverage
 
+# Check the built pages: tags, addresses, pictures, structured data, sitemap
+test-built: build
+    @bun run test:built
+
+# Check the deployed site as search engines and link previews see it
+check-live: setup
+    @bun run check:live
+
+# Redraw the picture GitHub shows for the gem's repository
+github-card: setup
+    @bun run github-card
+
 # Cypress end-to-end and accessibility tests against a fresh build
 e2e: build
     @bun run e2e
 
 # Everything CI runs
-ci: lint test e2e
+ci: lint test test-built e2e

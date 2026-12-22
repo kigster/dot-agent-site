@@ -233,7 +233,7 @@ const { flow } = Astro.props;
     background: var(--bg-raised);
     transition:
       border-color 250ms,
-      opacity 250ms;
+      filter 250ms;
   }
 
   .lifecycle__card[data-place="first"] {
@@ -275,7 +275,8 @@ const { flow } = Astro.props;
   }
 
   .lifecycle__card[data-state="waiting"] {
-    opacity: 0.55;
+    /* Grey, not faded: faded text has too little contrast. */
+    filter: grayscale(1);
   }
 
   .lifecycle__card[data-state="active"] {
