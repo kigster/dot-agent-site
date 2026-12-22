@@ -15,14 +15,16 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 ## Pages
 
 - The site is separate pages, never one that scrolls. Each has one job, its own address and its own title, description, breadcrumb and sitemap entry. `src/data/pages.ts` lists them in reading order, and the menus, the previous and next links and the sitemap follow it.
-- Every page fits a laptop screen, 1280×720 and 1440×900, without scrolling. A page that does not fit is shortened, laid out side by side, or split. Its text is not shrunk and nothing is hidden. Its height is a minimum, so it grows when a reader zooms in.
+- Every page fits a laptop screen, 1280×720 and 1440×900, without scrolling. A page that does not fit is shortened, laid out side by side, or split: stopping with dota and starting clean are two pages. Its text is not shrunk and nothing is hidden. Its height is a minimum, so it grows when a reader zooms in.
 - On a phone a page may scroll, up to about two screens.
 - The commands are divided by the groups of `dota --help`. The longest group takes two pages.
 - A page is a coloured panel, which names it and says what it is about, beside the space that shows it. The panel has the colour of the page's menu, and the menu carries a square of that colour, so the colour tells where you are.
-- The navigation bar is fixed. Its pills are 28px high, 44px for fingers. Why is a link; Your profile, Install, When to run what and Commands are dropdowns that open on a click. The bar at the end of a page leads to the previous and the next one. On a phone the bar folds into one menu.
+- The navigation bar is fixed. Its pills are 28px high, 44px for fingers. Why and Three gems are links; Your profile, Install, When to run what and Commands are dropdowns that open on a click. The bar at the end of a page leads to the previous and the next one. On a phone the bar folds into one menu.
 - The dropdowns are the browser's own popovers, so Escape, a click elsewhere and the focus work without a script. A small script adds the arrow keys.
 - From page to page the old one fades out for 200ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
-- Nothing else moves in on arrival, except the diagrams, which play when their page is shown.
+- Nothing else moves on arrival. A page shows all it has to say at once, its diagram included.
+- The home page has one button, to the installation guide: the first step.
+- When something changes, `/everyday`, holds the later commands: the drawing, a Copy button on each card, and the warning about `dota refresh`. No other page repeats them.
 - The home page sends the anchors of the one-page site (`/#commands`, `/#get-started`) to their pages.
 
 ## Address and search
@@ -73,7 +75,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 - Barlow Condensed 600 for headings, Source Serif 4 for body, IBM Plex Mono for code, all bundled from `@fontsource`.
 - The hero's headline is a block in one colour: each line is as large as it takes to fill the same width, as on the social card. No word has a colour of its own, and no label stands above it. The card keeps its yellow last line.
-- 1.25 scale; body text is 16px or more; measure at most 68ch.
+- 1.25 scale; every sentence is 16px or more, in diagrams, notes and warnings too, and code is 13.3px or more. Only the labels of the navigation bar and of buttons are smaller, at 14px, because the bar is meant to be small. A Cypress test measures every page; measure at most 68ch.
 
 ## Diagrams
 
@@ -86,7 +88,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 | Lifecycle     | `/lifecycle`, `/everyday` | The private repository, the commands around it, and the push, clone and pull between them                                                  |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
-- Static HTML is the final state; JavaScript rewinds and plays it when its page is shown, or on a phone when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
+- Static HTML is the final state, and it is what a visitor sees when the page opens, also after Back. A diagram plays only when the visitor presses Replay, so nobody waits for text. Every diagram has that button.
+- A play ends with the exact HTML it began from. A newer play, a tab switch or leaving the page ends it at once.
 - A step that waits for its turn is grey, not faded: faded text has too little contrast.
 - Under reduced motion nothing animates and Replay buttons are hidden.
 - The lifecycle shows the flow of `dota concept show`. Its marks tell the same three kinds of command apart, by shape as well as colour.
