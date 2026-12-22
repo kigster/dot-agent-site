@@ -47,6 +47,13 @@
   --code-token-link: var(--accent-text);
 }
 
+/* A small laptop with the browser's own bars leaves less height. */
+@media (max-height: 44rem) {
+  :root {
+    --page-top: 1rem;
+  }
+}
+
 *,
 *::before,
 *::after {

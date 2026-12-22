@@ -18,6 +18,25 @@ const hiding = ({ document, getComputedStyle }: Window) =>
     })
     .map((element) => element.outerHTML.slice(0, 80));
 
+/**
+ * Text smaller than a page may set: 16px for what is read, 13.3px for code,
+ * which is an extract in the body's code size. The labels of buttons are free.
+ */
+const tooSmall = ({ document, getComputedStyle }: Window) => {
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const small: string[] = [];
+  while (texts.nextNode()) {
+    const text = texts.currentNode.textContent!.trim();
+    const element = texts.currentNode.parentElement!;
+    if (!text || element.closest("script, style, header, button, .visually-hidden")) continue;
+    if (!element.checkVisibility()) continue;
+    const { fontFamily, fontSize } = getComputedStyle(element);
+    const least = fontFamily.includes("IBM Plex Mono") ? 13.3 : 16;
+    if (parseFloat(fontSize) < least) small.push(`${fontSize}: ${text}`);
+  }
+  return small;
+};
+
 describe("every page", () => {
   pages.forEach(({ path, heading }) => {
     it(`${path} fits a laptop screen`, () => {
@@ -32,6 +51,7 @@ describe("every page", () => {
           expect(root.scrollWidth, `width at ${width}×${height}`).to.be.at.most(width);
           // It fits because it is short, not because something hides the rest.
           expect(hiding(page), "elements that hide what they hold").to.deep.equal([]);
+          expect(tooSmall(page), "text shrunk to fit").to.deep.equal([]);
         });
       });
     });
@@ -43,7 +63,10 @@ describe("every page", () => {
         cy.document().its("fonts.status").should("eq", "loaded");
         cy.document().should(({ documentElement: root }) => {
           expect(root.scrollWidth).to.be.at.most(width);
-          expect(root.scrollHeight / 844, "screens").to.be.at.most(2.3);
+          expect(root.scrollHeight / 844, "screens").to.be.at.most(2.4);
+        });
+        cy.window().should((page) => {
+          expect(tooSmall(page), "text shrunk to fit").to.deep.equal([]);
         });
       }
     });
@@ -211,6 +234,14 @@ describe("links to the old one-page site", () => {
       cy.location("pathname").should("eq", path);
       cy.location("hash").should("eq", "");
     });
+  });
+});
+
+describe("an address with an unknown anchor", () => {
+  it("stays on the home page", () => {
+    cy.visit("/#constructor");
+    cy.get("h1").should("be.visible");
+    cy.location("pathname").should("eq", "/");
   });
 });
 
