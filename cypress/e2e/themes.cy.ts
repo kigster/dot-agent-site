@@ -24,6 +24,14 @@ describe("themes", () => {
   (["dark", "light"] as const).forEach((theme) => {
     it(`passes axe in the ${theme} theme`, () => {
       cy.visitInTheme("/", theme, { reducedMotion: true });
+      // The hero fades in with CSS, which the stub does not reach; half faded, its
+      // text has too little contrast. The scroll-driven animations never finish.
+      cy.document().should((document) => {
+        const entrances = document
+          .getAnimations()
+          .filter(({ timeline }) => timeline === document.timeline);
+        expect(entrances.filter(({ playState }) => playState === "running")).to.have.length(0);
+      });
       cy.injectAxe();
       cy.checkA11y(
         undefined,
