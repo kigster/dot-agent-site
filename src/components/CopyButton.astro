@@ -6,21 +6,24 @@ interface Props {
   code: string;
   /** Shell commands are copied without their comments. */
   lang: "shell" | "yaml";
+  /** Only the icon, with the code as its spoken name, beside a single command. */
+  compact?: boolean;
 }
 
-const { code, lang } = Astro.props;
+const { code, lang, compact = false } = Astro.props;
 ---
 
 <button
-  class="copy-button"
+  class:list={["copy-button", { "copy-button--compact": compact }]}
   type="button"
   data-copy={lang === "shell" ? copyableCommands(code) : code}
 >
   <Icon name="lucide:copy" class="copy-button__icon copy-button__icon--idle" aria-hidden="true" />
   <Icon name="lucide:check" class="copy-button__icon copy-button__icon--done" aria-hidden="true" />
-  <span class="copy-button__text" aria-live="polite">
+  <span class:list={["copy-button__text", { "visually-hidden": compact }]} aria-live="polite">
     Copy
   </span>
+  {compact && <span class="visually-hidden">{code}</span>}
 </button>
 
 <script>
@@ -42,6 +45,12 @@ const { code, lang } = Astro.props;
     color: var(--text);
     font: 500 var(--step--1) / 1 var(--font-code);
     cursor: pointer;
+  }
+
+  .copy-button--compact {
+    justify-content: center;
+    min-width: 2rem;
+    padding: 0;
   }
 
   .copy-button:hover {
@@ -71,6 +80,10 @@ const { code, lang } = Astro.props;
   @media (pointer: coarse), (max-width: 40rem) {
     .copy-button {
       min-height: 2.75rem;
+    }
+
+    .copy-button--compact {
+      min-width: 2.75rem;
     }
   }
 </style>

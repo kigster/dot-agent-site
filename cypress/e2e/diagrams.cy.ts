@@ -117,6 +117,16 @@ describe("the diagrams", () => {
     }
   });
 
+  it("offers the command after a refresh elsewhere to copy by itself", () => {
+    cy.visitInTheme("/everyday", "dark");
+    cy.get("[data-place='pull'] .copy-button").then(($buttons) => {
+      expect([...$buttons].map((button) => button.dataset.copy)).to.deep.equal([
+        "dota local pull\ndota install",
+        "dota install --overwrite",
+      ]);
+    });
+  });
+
   it("never scrolls sideways when the window narrows after a play", () => {
     cy.visitInTheme("/install-steps", "dark");
     cy.get("[data-pipeline-diagram] [data-replay]").click();

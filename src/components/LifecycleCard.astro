@@ -14,6 +14,8 @@ interface Props {
 }
 
 const { card, untitled = false, roomy = false, copy = false } = Astro.props;
+
+const inOrder = card.steps.filter(({ instead }) => !instead);
 ---
 
 <div
@@ -25,15 +27,14 @@ const { card, untitled = false, roomy = false, copy = false } = Astro.props;
   {!untitled && (
     <div class="lifecycle__title">
       <h2>{card.title}</h2>
-      {copy && (
-        <CopyButton code={card.steps.map(({ command }) => command).join("\n")} lang="shell" />
-      )}
+      {copy && <CopyButton code={inOrder.map(({ command }) => command).join("\n")} lang="shell" />}
     </div>
   )}
   <ol class="lifecycle__steps">
     {card.steps.map((step) => (
-      <li data-kind={step.kind}>
+      <li data-kind={step.kind} data-instead={step.instead}>
         <code class="lifecycle__command">{step.command}</code>
+        {copy && step.instead && <CopyButton code={step.command} lang="shell" compact />}
         <span class="lifecycle__effect">
           <Prose text={step.effect} />
         </span>
@@ -154,6 +155,43 @@ const { card, untitled = false, roomy = false, copy = false } = Astro.props;
     top: 0.65rem;
     bottom: calc(-1 * var(--space-3) - 0.65rem);
     border-left: 2px solid var(--accent);
+  }
+
+  .lifecycle__steps li:has(+ [data-instead])::after {
+    display: none;
+  }
+
+  .lifecycle__steps :global(.copy-button) {
+    position: absolute;
+    top: 0.65rem;
+    right: calc(-1 * var(--space-1));
+    translate: 0 -50%;
+  }
+
+  /* A button for fingers takes a row of its own height, beside the command. */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .lifecycle__title {
+      padding-block: 0;
+    }
+
+    .lifecycle__steps li:has(> :global(.copy-button)) {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      row-gap: 0;
+    }
+
+    .lifecycle__steps li:has(> :global(.copy-button))::before {
+      top: 1.075rem;
+    }
+
+    .lifecycle__steps :global(.copy-button) {
+      position: static;
+      translate: none;
+    }
+
+    .lifecycle__steps :global(.copy-button) + .lifecycle__effect {
+      grid-column: 1 / -1;
+    }
   }
 
   .lifecycle__command {

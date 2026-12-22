@@ -13,6 +13,8 @@ export interface LifecycleStep {
   command: string;
   kind: keyof typeof stepKinds;
   effect: string;
+  /** Run in place of the step before it, so it is copied by itself. */
+  instead?: true;
 }
 
 /** Where a card sits around the repository. The names are grid areas. */
@@ -163,8 +165,14 @@ const cards: readonly LifecycleCard[] = [
       {
         command: "dota install",
         kind: "dota",
+        effect: "Installs what you added and removes the skills and plugins you dropped.",
+      },
+      {
+        command: "dota install --overwrite",
+        kind: "dota",
+        instead: true,
         effect:
-          "Installs what you added and removes the skills and plugins you dropped. After a `dota refresh` elsewhere, run it with `--overwrite` to get the same versions; copies you edited are saved first.",
+          "Instead, after a `dota refresh` elsewhere, to get the same versions. Copies you edited are saved first.",
       },
     ],
   },
