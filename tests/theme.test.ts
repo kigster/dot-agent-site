@@ -32,7 +32,12 @@ describe("storedTheme", () => {
 });
 
 describe("currentTheme and applyTheme", () => {
-  const fakeRoot = () => ({ dataset: {} as Record<string, string> }) as unknown as HTMLElement;
+  const fakeRoot = () =>
+    ({
+      dataset: {} as Record<string, string>,
+      querySelectorAll: () => metas,
+    }) as unknown as HTMLElement;
+  const metas = ["dark", "light"].map((themeColor) => ({ media: "", dataset: { themeColor } }));
 
   test("an explicit data-theme wins over the system", () => {
     const root = fakeRoot();
@@ -56,5 +61,10 @@ describe("currentTheme and applyTheme", () => {
     applyTheme("dark", true, root, storage);
     expect(root.dataset.theme).toBe("dark");
     expect(saved[THEME_STORAGE_KEY]).toBe("dark");
+  });
+
+  test("applyTheme picks the browser colour of the chosen theme", () => {
+    applyTheme("light", false, fakeRoot(), { setItem: () => undefined });
+    expect(metas.map(({ media }) => media)).toEqual(["not all", "all"]);
   });
 });

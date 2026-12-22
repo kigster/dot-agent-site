@@ -1,8 +1,10 @@
 ---
 import { existsSync } from "node:fs";
+import { homeMeta, structuredData } from "../data/seo";
 import { demo } from "../data/site";
 import SectionHead from "../components/SectionHead.astro";
 import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import Hero from "../components/Hero.astro";
 import Drift from "../components/Drift.astro";
 import Configuration from "../components/Configuration.astro";
@@ -20,9 +22,10 @@ const hasDemo = ["setup.cast", "asciinema-player.min.js", "asciinema-player.css"
 );
 ---
 
-<Base>
-  <Hero />
+<Base {...homeMeta} structuredData={structuredData}>
+  <SiteHeader />
   <main id="main">
+    <Hero />
     {hasDemo && (
       <section class="section" id="demo" aria-labelledby="demo-title">
         <div class="wrap">

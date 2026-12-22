@@ -1,4 +1,6 @@
 import { commandGroups } from "../../src/data/commands";
+import { socialCardPath } from "../../src/data/seo";
+import { site } from "../../src/data/site";
 
 describe("the home page", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
@@ -103,8 +105,8 @@ describe("the home page", () => {
     cy.get('meta[property="og:image"]').should(
       "have.attr",
       "content",
-      "https://dota.gent/og/index.png",
+      `${site.url}${socialCardPath}`,
     );
-    cy.request("/og/index.png").its("headers.content-type").should("eq", "image/png");
+    cy.request(socialCardPath).its("headers.content-type").should("eq", "image/png");
   });
 });

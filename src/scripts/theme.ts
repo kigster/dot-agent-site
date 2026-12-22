@@ -35,4 +35,8 @@ export function applyTheme(
 ): void {
   root.dataset.theme = theme;
   if (remember) storage.setItem(THEME_STORAGE_KEY, theme);
+  // The browser's own bars follow the choice too, not only the system preference.
+  root.querySelectorAll<HTMLMetaElement>("[data-theme-color]").forEach((meta) => {
+    meta.media = meta.dataset.themeColor === theme ? "all" : "not all";
+  });
 }

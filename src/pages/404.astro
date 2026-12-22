@@ -2,20 +2,19 @@
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { notFoundMeta } from "../data/seo";
 ---
 
-<Base title="Page not found · dota.gent" description="This page does not exist on dota.gent.">
-  <header class="not-found">
-    <div class="wrap">
-      <SiteHeader />
-      <main id="main" class="not-found__body">
-        <h1>No such file or directory</h1>
-        <p>
-          This page does not exist. <a href="/">Go to the dota.gent home page</a>.
-        </p>
-      </main>
+<Base {...notFoundMeta} noindex>
+  <SiteHeader />
+  <main id="main" class="not-found">
+    <div class="wrap not-found__body">
+      <h1>No such file or directory</h1>
+      <p>
+        This page does not exist. <a href="/">Go to the dota.gent home page</a>.
+      </p>
     </div>
-  </header>
+  </main>
   <SiteFooter />
 </Base>
 

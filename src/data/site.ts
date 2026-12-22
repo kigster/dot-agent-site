@@ -2,12 +2,15 @@
 export const headline = ["Your coding agents.", "Exactly how you like them.", "Everywhere."];
 
 export const site = {
+  /**
+   * The site's one address. Canonical links, Open Graph tags, the sitemap,
+   * robots.txt and the structured data all derive from it. www redirects here.
+   */
+  url: "https://dota.gent",
   name: "dota.gent",
   gemName: "dot-agent",
   executable: "dota",
-  title: `dot-agent: ${headline.join(" ")}`,
-  description:
-    "Build, customize, and maintain a consistent, reproducible AI coding environment across one or many machines, from one private Git repository.",
+  installCommand: "gem install dot-agent",
   repositoryUrl: "https://github.com/kigster/dot-agent",
   readmeUrl: "https://github.com/kigster/dot-agent#readme",
   configurationDocsUrl: "https://github.com/kigster/dot-agent/blob/main/CONFIGURATION.md",
@@ -15,6 +18,7 @@ export const site = {
   rubygemsUrl: "https://rubygems.org/gems/dot-agent",
   author: "Konstantin Gredeskoul",
   authorUrl: "https://kig.re/",
+  authorGitHubUrl: "https://github.com/kigster",
   copyrightYear: 2026,
 } as const;
 
