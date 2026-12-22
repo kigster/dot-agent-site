@@ -6,7 +6,7 @@ import type { Lifecycle } from "./lifecycle";
  * command merges, check its copy against the gem's README, move it into
  * `commands.ts` or `lifecycle.ts`, and delete it here.
  */
-export const upcomingCommands = ["dota concept", "dota local", "dota hooks"] as const;
+export const upcomingCommands = ["dota local", "dota hooks"] as const;
 
 /** The lifecycle once every command above has merged. */
 export const upcomingLifecycle: Lifecycle = {

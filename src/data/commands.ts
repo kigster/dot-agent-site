@@ -11,6 +11,20 @@ export interface CommandGroup {
 /** Every command `dota` has, grouped by the job it does. */
 export const commandGroups: readonly CommandGroup[] = [
   {
+    title: "See how it fits together",
+    commands: [
+      {
+        command: "dota concept explain",
+        meaning:
+          "Explain in words what `dota` does, on the terminal. `--less` shows it in `less`; `--markdown` and `--pdf` open it in your default application",
+      },
+      {
+        command: "dota concept show",
+        meaning: "Draw how you use `dota`, from a new machine to leaving, as boxes and arrows",
+      },
+    ],
+  },
+  {
     title: "Create and share your profile",
     commands: [
       {

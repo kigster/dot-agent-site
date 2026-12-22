@@ -86,8 +86,8 @@ describe("the home page", () => {
   });
 
   it("lists the commands in groups", () => {
-    cy.get("#commands [scope='rowgroup']").should("have.length", 4);
-    cy.get("#commands tbody [scope='row']").should("have.length", 12);
+    cy.get("#commands [scope='rowgroup']").should("have.length", 5);
+    cy.get("#commands tbody [scope='row']").should("have.length", 14);
   });
 
   it("names no command the gem has not merged", () => {

@@ -9,7 +9,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The site goes live only when the gem is published as version 1.0.0, so it describes a released gem and carries no under-construction notice.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota checkout` is always shown with a git address: it does not accept the bare name `generate` takes.
-- The commands section groups commands by job, under four headings: Create and share your profile, Manage agentic environment, Configuration, and Other.
+- The commands section groups commands by job, under five headings: See how it fits together, Create and share your profile, Manage agentic environment, Configuration, and Other.
 
 ## Audience and job
 
