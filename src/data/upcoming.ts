@@ -33,51 +33,6 @@ export interface UpcomingChange {
   warnings?: readonly string[];
 }
 
-const gather: UpcomingChange = {
-  source: "kigster/dot-agent#53",
-  commands: [
-    {
-      command: "dota local gather",
-      meaning:
-        "Copy the skills and plugins you had before `dota` into your profile, so `install` puts them on every machine. `--skills` and `--except` narrow it. It names what it leaves out",
-    },
-  ],
-  cards: [
-    {
-      place: "gather",
-      title: "You already have skills",
-      tone: 4,
-      steps: [
-        {
-          command: "dota local gather",
-          kind: "dota",
-          effect:
-            "Copies them into your profile and your configuration. The originals stay. It names each file that looks like it holds a secret.",
-        },
-        {
-          command: "dota local commit",
-          kind: "git",
-          effect:
-            "Puts the copies into git. Take any secret out first: commit does not look for them.",
-        },
-        {
-          command: "dota local push",
-          kind: "git",
-          effect: "Makes them available to your other machines.",
-        },
-        {
-          command: "dota install",
-          kind: "dota",
-          effect: "Installs them. Elsewhere, run it after `dota local pull`.",
-        },
-      ],
-    },
-  ],
-  profileEntries: [
-    { path: "src/vendor/", meaning: "Skills and plugins `dota local gather` copied in" },
-  ],
-};
-
 const purge: UpcomingChange = {
   source: "kigster/dot-agent#54",
   commands: [
@@ -107,7 +62,7 @@ const purge: UpcomingChange = {
         },
       ],
       warning:
-        "Without `--backup` it deletes them for good. `dota local gather` does not save everything first. It leaves out marketplace plugins, plugins of Amp, opencode and Pi, skills that link outside themselves, and skills whose name your profile already has with other content.",
+        "Without `--backup` it deletes them for good. `dota local gather` does not save everything first. It leaves out marketplace plugins, plugins of Amp, opencode and Pi, skills that link outside themselves, and skills whose name your profile already has with other content. Of two versions of a skill it takes only the newer, and it drops a skill's git history.",
     },
   ],
   warnings: [
@@ -225,12 +180,7 @@ const sourceCommits: UpcomingChange = {
   ],
 };
 
-export const upcoming: readonly UpcomingChange[] = [
-  gather,
-  purge,
-  antigravityInstructions,
-  sourceCommits,
-];
+export const upcoming: readonly UpcomingChange[] = [purge, antigravityInstructions, sourceCommits];
 
 /** `base` with each added item in the place of the one with the same `key`, or at the end. */
 export function merge<Item>(

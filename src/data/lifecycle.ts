@@ -169,6 +169,35 @@ export const shippedCards: readonly LifecycleCard[] = [
       },
     ],
   },
+  {
+    place: "gather",
+    title: "You already have skills",
+    tone: 4,
+    steps: [
+      {
+        command: "dota local gather",
+        kind: "dota",
+        effect:
+          "Copies them into your profile and your configuration. The originals stay. It names each file that looks like it holds a secret.",
+      },
+      {
+        command: "dota local commit",
+        kind: "git",
+        effect:
+          "Puts the copies into git. It names what looks like a secret but commits it anyway, so take it out first.",
+      },
+      {
+        command: "dota local push",
+        kind: "git",
+        effect: "Makes them available to your other machines.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Installs them. Elsewhere, run it after `dota local pull`.",
+      },
+    ],
+  },
 ];
 
 export const lifecycle: Lifecycle = {

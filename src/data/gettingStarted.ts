@@ -72,6 +72,7 @@ export const profileLayout: readonly { path: string; meaning: string }[] = [
   { path: "context/", meaning: "Files every agent may read, installed at `~/.agents/context`" },
   { path: "src/skills, src/plugins", meaning: "Skills and plugins you write yourself" },
   { path: "src/hooks", meaning: "The scripts your hooks run" },
+  { path: "src/vendor/", meaning: "Skills and plugins `dota local gather` copied in" },
   {
     path: "config/file-manifest.csv",
     meaning: "Every file `install` installed, with its SHA-256 and source; written by `dota`",

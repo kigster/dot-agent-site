@@ -42,11 +42,12 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
       {
         command: "dota local commit",
         meaning:
-          "Check the configuration, then commit every change in the profile. `-m` sets the message. Alias `c`",
+          "Check the configuration, name what looks like a secret, then commit every change in the profile. `-m` sets the message. Alias `c`",
       },
       {
         command: "dota local push",
-        meaning: "Push the profile's commits to `origin`. Alias `p`",
+        meaning:
+          "Name what looks like a secret in the profile's commits, then push them to `origin`. Alias `p`",
       },
       {
         command: "dota local pull",
@@ -56,6 +57,11 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
         command: "dota local clone REPO",
         meaning:
           "Clone your profile into the profile directory. REPO is any address `git clone` accepts. Alias `l`",
+      },
+      {
+        command: "dota local gather",
+        meaning:
+          "Copy the skills and plugins you had before `dota` into your profile, so `install` puts them on every machine. `--skills` and `--except` narrow it. It names what it leaves out. The originals stay, and `dota` saves one in `~/.agents` under `~/.agents/.backups` before it replaces or removes it",
       },
       {
         command: "dota local remove",
