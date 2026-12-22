@@ -3,7 +3,7 @@
  * deploy. It only reads, sends nothing anywhere but the site, and exits 1 when
  * a check fails.
  */
-import { homeMeta } from "../src/data/seo";
+import { homeMeta, socialCardPath } from "../src/data/seo";
 import { site } from "../src/data/site";
 import { readPageTags, sitemapLocations } from "../src/lib/pageTags";
 
@@ -58,6 +58,20 @@ async function checkRedirects(): Promise<void> {
       `it answered ${answer(response)}`,
     );
   }
+}
+
+/** Links shared before the card moved still ask for its first address. */
+async function checkOldCard(): Promise<void> {
+  const old = `${site.url}/og/index.png`;
+  const response = await get(old);
+  const target = response.headers.get("location");
+  report(
+    [301, 308].includes(response.status) &&
+      target !== null &&
+      new URL(target, old).href === `${site.url}${socialCardPath}`,
+    "the card's old address redirects to the card",
+    `${old} answered ${answer(response)}`,
+  );
 }
 
 async function checkCrawler(name: string, userAgent: string): Promise<void> {
@@ -127,6 +141,7 @@ async function checkIndexing(): Promise<void> {
 
 try {
   await checkRedirects();
+  await checkOldCard();
   for (const [name, userAgent] of Object.entries(crawlers)) await checkCrawler(name, userAgent);
   await checkIndexing();
 } catch (error) {

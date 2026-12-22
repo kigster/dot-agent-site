@@ -7,7 +7,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0, and only what is on `main`.
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
-- This version of the site is merged only after every gem change it describes is on the gem's `main` and the owner has published 1.1.0 on rubygems.org. It describes a released gem, so it carries no under-construction notice.
+- The site is live and describes dota 1.1.0, so it carries no under-construction notice. The owner still has to publish 1.1.0 on rubygems.org: until then `gem install dot-agent` installs an older version without these commands.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
@@ -27,6 +27,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - One card, 1200×630, for every network: the headline set as a block, one line on what dota does, the install command, and a wire from it to each machine. It is dark, like the default theme.
 - Several apps crop it to a centred square, so every word but two machine names stays inside that square. No network needs a separate square picture.
 - The build draws it from `src/data/` with satori and sharp, as outlines, so its words cannot go stale. It stays under 300 kB: WhatsApp documents a limit of 600 kB, and older reports say 300.
+- The card was at `/og/index.png` before; that address redirects to it for good, so links already shared keep their picture.
 - The picture for the gem's GitHub repository is the same card at 1280×640, in `docs/social/`. A test fails when its words differ from the site's; `just github-card` redraws it, and the owner uploads it by hand.
 - The icon is the square of the wordmark on the page's dark ground, drawn at build time from the colour tokens.
 
