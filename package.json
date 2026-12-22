@@ -16,7 +16,9 @@
     "lint": "astro check && prettier --check .",
     "test": "bun test tests",
     "test:coverage": "bun test tests --coverage --coverage-reporter=text --coverage-reporter=lcov",
+    "test:built": "bun test checks",
     "github-card": "bun scripts/githubCard.ts",
+    "check:live": "bun scripts/checkLive.ts",
     "e2e": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress run'",
     "e2e:open": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress open'",
     "prepare": "lefthook install || true"
