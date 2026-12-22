@@ -13,7 +13,7 @@ export const pipelineStages = [
     step: 1,
     title: "Installs",
     place: "missing agents and executables",
-    items: ["claude", "codex", "opencode", "gh", "jq"],
+    items: ["claude", "codex", "opencode", "openlanes", "agent-lock"],
   },
   {
     step: 2,

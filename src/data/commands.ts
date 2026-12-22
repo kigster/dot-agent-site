@@ -1,42 +1,138 @@
-/** The commands, in the order a person meets them. */
-export const commands = [
+export interface CommandRow {
+  command: string;
+  meaning: string;
+}
+
+export interface CommandGroup {
+  title: string;
+  commands: readonly CommandRow[];
+}
+
+/** Every command `dota` has, under the headings of `dota --help`. */
+export const commandGroups: readonly CommandGroup[] = [
   {
-    command: "dota generate NAME [REMOTE]",
-    meaning:
-      "Create your private profile in `~/.config/dot-agent/profile` as a git repository and push it to your GitHub account, or to REMOTE",
+    title: "See how it fits together",
+    commands: [
+      {
+        command: "dota concept explain",
+        meaning:
+          "Explain in words what `dota` does, on the terminal. `--less` pages it, `--markdown` and `--pdf` open it in your default application, and `-o FILE` saves it instead",
+      },
+      {
+        command: "dota concept show",
+        meaning:
+          "Draw how you use `dota`, from a new machine to leaving, as boxes and arrows coloured by what each command does",
+      },
+      {
+        command: "dota concept mermaid",
+        meaning: "Open the same flowcharts in your browser, drawn by Mermaid",
+      },
+    ],
   },
   {
-    command: "dota checkout NAME",
-    meaning:
-      "Pull your private profile repository into `~/.config/dot-agent/profile` on another machine",
+    title: "Your private profile",
+    commands: [
+      {
+        command: "dota local generate [REPO]",
+        meaning:
+          "Create your profile and publish it as a private GitHub repository, `dot-agent-$USER` unless you name another. REPO can also be the address of an empty repository. Alias `g`",
+      },
+      {
+        command: "dota local commit",
+        meaning:
+          "Check the configuration, name what looks like a secret, then commit every change in the profile. `-m` sets the message. Alias `c`",
+      },
+      {
+        command: "dota local push",
+        meaning:
+          "Name what looks like a secret in the profile's commits, then push them to `origin`. Alias `p`",
+      },
+      {
+        command: "dota local pull",
+        meaning:
+          "Bring the profile up to date with `origin`. Stops for changes of yours, but not for the files `dota` writes itself, `config/file-manifest.csv` and `config/source-commits.csv`",
+      },
+      {
+        command: "dota local clone REPO",
+        meaning:
+          "Clone your profile into the profile directory. REPO is any address `git clone` accepts. Alias `l`",
+      },
+      {
+        command: "dota local gather",
+        meaning:
+          "Copy the skills and plugins you had before `dota` into your profile, so `install` puts them on every machine. `--skills` and `--except` narrow it. It names what it leaves out. The originals stay. `dota install`, `dota refresh` and `dota local remove` save one in `~/.agents` under `~/.agents/.backups` before they replace or remove it; `dota local purge` keeps one only with `--backup`",
+      },
+      {
+        command: "dota local purge",
+        meaning:
+          "Delete for good the skills and plugins `dota` did not install, in `~/.agents` and for every agent your configuration names. `-n` lists them and changes nothing. Deleting needs `--reset-my-environment` and a yes for each agent. Only `--backup` keeps a copy, and of a marketplace plugin it keeps just the command to install it again",
+      },
+      {
+        command: "dota local remove",
+        meaning:
+          "List what `dota` installed on this machine, ask, then remove it, its links, its hooks and the local profile. Keeps every file you edited, and refuses while the profile holds anything your repository does not. Alias `r`",
+      },
+    ],
   },
   {
-    command: "dota configure --with EDITOR",
-    meaning: "Open the configuration in `vscode`, `cursor`, `vim`, `emacs` or `jetbrains`",
+    title: "Manage agentic environment",
+    commands: [
+      {
+        command: "dota install",
+        meaning:
+          "Install the agents and executables, assemble skills and plugins, copy into `~/.agents`, link into `~/.claude`",
+      },
+      {
+        command: "dota refresh",
+        meaning:
+          "Move every source to its newest commit, update the skills and plugins in `~/.agents`, relink. Runs no installers",
+      },
+      {
+        command: "dota list",
+        meaning: "Show every source, its commit, how it is narrowed, and what it installed",
+      },
+      {
+        command: "dota agents [VERB] [NAME…]",
+        meaning:
+          "`list` what is here, `install` what is missing, or `update` each with its `update:` line",
+      },
+      {
+        command: "dota executables [VERB] […]",
+        meaning: "The same, for the `executables:` block",
+      },
+      {
+        command: "dota hooks [AGENT…]",
+        meaning:
+          "Install the hooks the configuration declares into each coding agent, or only the ones you name",
+      },
+    ],
   },
   {
-    command: "dota install",
-    meaning:
-      "Install the agents and executables, assemble skills and plugins, copy into `~/.agents`, link into `~/.claude`",
+    title: "Configuration",
+    commands: [
+      {
+        command: "dota configure",
+        meaning:
+          "Write the configuration from one the gem ships, or block by block. `--flow` picks one without asking; `--edit` opens yours in your editor, then validates it",
+      },
+      {
+        command: "dota config validate [FILE]",
+        meaning: "Check the configuration against the JSON schema and the installer's own checks",
+      },
+      { command: "dota examples", meaning: "Print the example configuration" },
+    ],
   },
   {
-    command: "dota refresh",
-    meaning:
-      "Pull every skill and plugin source again and update what dota installed. Runs no installers",
+    title: "Other",
+    commands: [
+      { command: "dota version", meaning: "Print the version" },
+      { command: "dota completion bash|zsh", meaning: "Print a shell completion script" },
+    ],
   },
-  { command: "dota list", meaning: "Show every source, how it is narrowed, and what it installed" },
-  {
-    command: "dota agents [VERB] [NAME…]",
-    meaning:
-      "`list` what is here, `install` what is missing, or `update` each with its `update:` line",
-  },
-  { command: "dota executables [VERB] […]", meaning: "The same, for the `executables:` block" },
-  {
-    command: "dota config validate [FILE]",
-    meaning: "Check the configuration against the JSON schema and the installer's own checks",
-  },
-  { command: "dota completion bash|zsh", meaning: "Print a shell completion script" },
-] as const;
+];
 
 export const commandFootnote =
-  "Every command that writes takes `-n` / `--dry-run`, and every command takes `--profile DIR`, `-v` and `--help`.";
+  "Every command that changes your profile, your configuration or what is installed takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
+
+export const breakingChanges =
+  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, `dota install` no longer updates the skills that are there, which `dota refresh` does, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";

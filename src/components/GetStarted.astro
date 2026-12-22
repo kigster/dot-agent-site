@@ -4,39 +4,32 @@ import SectionHead from "./SectionHead.astro";
 import CodeBlock from "./CodeBlock.astro";
 import Prose from "./Prose.astro";
 import MachinesDiagram from "./MachinesDiagram.astro";
-import {
-  firstMachine,
-  keepCurrent,
-  nextMachine,
-  profileLayout,
-  profileLocation,
-} from "../data/gettingStarted";
+import { profileLayout, profileLocation, walkthroughs, warnings } from "../data/gettingStarted";
 ---
 
 <section class="section" id="get-started" aria-labelledby="get-started-title">
   <div class="wrap">
     <SectionHead id="get-started" title="Get started">
       Your private profile is a git repository in <code>{profileLocation}</code>: the configuration,
-      your own instructions and context, and any skills you write. <code>dota generate</code>{" "}
-      creates it and pushes it to your GitHub account; <code>dota checkout</code> brings it to every
-      other machine.
+      your own instructions and context, and any skills you write. <code>dota local generate</code>{" "}
+      creates it and publishes it as a private GitHub repository. <code>dota local clone</code>{" "}
+      clones it onto every other machine.
     </SectionHead>
 
     <MachinesDiagram />
 
     <div class="start">
-      <div class="start__machine">
-        <h3>On your first machine</h3>
-        <CodeBlock code={firstMachine.join("\n")} lang="shell" copy />
-      </div>
-      <div class="start__machine">
-        <h3>On every machine after that</h3>
-        <CodeBlock code={nextMachine.join("\n")} lang="shell" copy />
-      </div>
-      <div class="start__machine">
-        <h3>Keeping every machine current</h3>
-        <CodeBlock code={keepCurrent.join("\n")} lang="shell" copy />
-      </div>
+      {walkthroughs.map((walkthrough) => (
+        <div class="start__machine">
+          <h3>{walkthrough.title}</h3>
+          <CodeBlock code={walkthrough.lines.join("\n")} lang="shell" copy />
+          {walkthrough.notes?.map((note) => (
+            <p class="start__note">
+              <Prose text={note} />
+            </p>
+          ))}
+        </div>
+      ))}
     </div>
 
     <div class="start__lower">
@@ -66,12 +59,11 @@ import {
           <Icon name="lucide:triangle-alert" aria-hidden="true" />
           Read your configuration before you install
         </h3>
-        <p>
-          <code>install</code> runs the installers your configuration lists, often{" "}
-          <code>curl … | sh</code>.<code>dota</code> never deletes anything it did not copy without
-          saving it first, but the installers may. <code>dota install --dry-run</code> shows every
-          step without taking it.
-        </p>
+        {warnings.map((warning) => (
+          <p>
+            <Prose text={warning} />
+          </p>
+        ))}
       </aside>
     </div>
   </div>
@@ -90,6 +82,12 @@ import {
     align-content: start;
     gap: var(--space-4);
     min-width: 0;
+  }
+
+  .start__note {
+    max-width: var(--measure);
+    color: var(--text-muted);
+    font-size: var(--step--1);
   }
 
   h3 {
@@ -171,8 +169,15 @@ import {
   }
 
   @media (max-width: 40rem) {
+    .profile tr,
+    .profile th,
+    .profile td {
+      display: block;
+    }
+
     .profile th {
-      white-space: normal;
+      padding-bottom: 0;
+      border-bottom: 0;
     }
   }
 </style>

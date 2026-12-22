@@ -1,0 +1,18 @@
+---
+import SectionHead from "./SectionHead.astro";
+import LifecycleDiagram from "./LifecycleDiagram.astro";
+import { lifecycle } from "../data/lifecycle";
+---
+
+<section class="section" id="lifecycle" aria-labelledby="lifecycle-title">
+  <div class="wrap">
+    <SectionHead id="lifecycle" title="Which command to run, and when">
+      Set up one machine and push your profile. Clone it on the others. After that you run a command
+      only when something changes. <code>dota concept show</code> draws this flow in your terminal,
+      and
+      <code>dota concept mermaid</code> in your browser.
+    </SectionHead>
+
+    <LifecycleDiagram flow={lifecycle} />
+  </div>
+</section>

@@ -10,19 +10,41 @@ export const installSteps = [
     verb: "Assembles",
     summary: "every source into `~/.local/share/dot-agent`, applying each source's filters.",
     detail:
-      "A fetch runs in a scratch directory and replaces the previous checkout only once it succeeds.",
+      "Each repository is taken at the commit your profile records. A fetch replaces the previous checkout only once it succeeds.",
   },
   {
     verb: "Copies",
     summary: "the result into `~/.agents` as real files, with a record of where each came from.",
     detail:
-      "A copy nobody edited is brought up to date. Anything you made or edited by hand is left alone and reported.",
+      "An installed skill stays as it is until `dota refresh` updates it. What your profile holds itself follows the profile. `--overwrite` replaces the rest, and saves a copy you edited first.",
   },
   {
     verb: "Links",
     summary:
       "every agent's instructions file to `~/.agents/AGENTS.md`, and `~/.agents` into `~/.claude`.",
     detail:
-      "A real file where a link goes is moved aside first, as `<name>.backup.on.<YYYY-MM-DD>`.",
+      "A real instructions file is moved aside first, as `<name>.backup.on.<YYYY-MM-DD>`. Anything of yours in `~/.claude` stays and is reported.",
   },
 ] as const;
+
+/** What each command does to a skill that is already installed. */
+export const skillUpdates = [
+  {
+    term: "dota install",
+    meaning:
+      "Installs what is missing, at the commits your profile records, and leaves the skills that are there. It says how many are behind",
+  },
+  {
+    term: "dota refresh",
+    meaning:
+      "Moves every source to its newest commit, records it in your profile, and updates each skill `dota` installed, unless you edited it",
+  },
+  {
+    term: "dota install --overwrite",
+    meaning:
+      "Brings the skills that are there to the recorded commits. One you edited or made yourself is saved under `~/.agents/.backups` first",
+  },
+] as const;
+
+export const installFailure =
+  "When an installer or a source fails, `install` carries on with the rest, then names what failed and exits 1. `refresh` does the same for its sources.";

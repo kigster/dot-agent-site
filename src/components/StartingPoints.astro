@@ -1,0 +1,59 @@
+---
+import SectionHead from "./SectionHead.astro";
+import ReferenceTable from "./ReferenceTable.astro";
+import { contextTemplates, startingConfigurations } from "../data/startingConfigurations";
+
+const rows = startingConfigurations.map(({ term, flow, meaning }) => ({
+  term,
+  code: `--flow ${flow}`,
+  meaning,
+}));
+---
+
+<section class="section" id="starting-points" aria-labelledby="starting-points-title">
+  <div class="wrap">
+    <SectionHead id="starting-points" title="A starting point you make your own">
+      <code>dota</code> ships with several opinionated default configurations.{" "}
+      <code>dota configure</code> asks which one to start from, or takes your answer from{" "}
+      <code>--flow</code>.
+    </SectionHead>
+
+    <ReferenceTable head={["Configuration", "What it installs"]} rows={rows} />
+
+    <div class="context">
+      <h3>Then tell your agents who you are</h3>
+      <p>
+        At a terminal, <code>dota configure</code> ends by offering to open your context files in
+        your editor, one by one. <code>install</code> gives them to every agent.
+      </p>
+      <ul>
+        {contextTemplates.map((path) => (
+          <li>
+            <code>{path}</code>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <code>dota</code> commits the ones you write in and never replaces a file you already have.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .context {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+    margin-top: var(--space-8);
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+</style>

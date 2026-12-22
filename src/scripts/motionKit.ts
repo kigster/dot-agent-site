@@ -37,6 +37,8 @@ export async function travel(
     { duration, ease: [0.65, 0, 0.35, 1] },
   );
   await animate(packet, { opacity: 0 }, { duration: 0.15 });
+  // Back to the corner: where it stopped may lie outside a window made narrower.
+  await animate(packet, { x: 0, y: 0 }, { duration: 0 });
 }
 
 /** Fades and slides an element in, the way items arrive in a diagram. */
@@ -90,7 +92,9 @@ export function playWhenVisible(root: HTMLElement, diagram: Playable): { restart
       void run();
       stop();
     },
-    { amount: 0.35 },
+    // Once its top is a third of the way up the screen, however tall it is: a
+    // share of the figure itself may never fit on a short screen.
+    { margin: "0px 0px -35% 0px" },
   );
   replay?.addEventListener("click", () => void run());
   return { restart: () => void run() };

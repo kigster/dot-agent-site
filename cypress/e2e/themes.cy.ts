@@ -1,4 +1,13 @@
-const sections = ["#drift", "#configuration", "#install-steps", "#get-started", "#commands"];
+const sections = [
+  "#drift",
+  "#configuration",
+  "#starting-points",
+  "#install-steps",
+  "#get-started",
+  "#lifecycle",
+  "#hooks",
+  "#commands",
+];
 
 describe("themes", () => {
   it("toggles between dark and light and remembers the choice", () => {
@@ -15,6 +24,14 @@ describe("themes", () => {
   (["dark", "light"] as const).forEach((theme) => {
     it(`passes axe in the ${theme} theme`, () => {
       cy.visitInTheme("/", theme, { reducedMotion: true });
+      // The hero fades in with CSS, which the stub does not reach; half faded, its
+      // text has too little contrast. The scroll-driven animations never finish.
+      cy.document().should((document) => {
+        const entrances = document
+          .getAnimations()
+          .filter(({ timeline }) => timeline === document.timeline);
+        expect(entrances.filter(({ playState }) => playState === "running")).to.have.length(0);
+      });
       cy.injectAxe();
       cy.checkA11y(
         undefined,
@@ -24,14 +41,16 @@ describe("themes", () => {
     });
   });
 
-  it("keeps every section readable on a phone without sideways scrolling", () => {
-    cy.viewport(375, 812);
-    cy.visitInTheme("/", "light");
-    sections.forEach((section) => cy.get(section).should("be.visible"));
-    cy.document().then((document) => {
-      expect(document.documentElement.scrollWidth).to.be.at.most(375);
+  for (const width of [360, 375]) {
+    it(`keeps every section readable at ${width}px without sideways scrolling`, () => {
+      cy.viewport(width, 812);
+      cy.visitInTheme("/", "light");
+      sections.forEach((section) => cy.get(section).should("be.visible"));
+      cy.document().then((document) => {
+        expect(document.documentElement.scrollWidth).to.be.at.most(width);
+      });
     });
-  });
+  }
 });
 
 describe("the 404 page", () => {

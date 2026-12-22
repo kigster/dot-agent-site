@@ -2,7 +2,8 @@
 import SectionHead from "./SectionHead.astro";
 import Prose from "./Prose.astro";
 import PipelineDiagram from "./PipelineDiagram.astro";
-import { installSteps } from "../data/installSteps";
+import ReferenceTable from "./ReferenceTable.astro";
+import { installFailure, installSteps, skillUpdates } from "../data/installSteps";
 ---
 
 <section class="section" id="install-steps" aria-labelledby="install-steps-title">
@@ -26,6 +27,15 @@ import { installSteps } from "../data/installSteps";
         </li>
       ))}
     </ol>
+
+    <p class="failure">
+      <Prose text={installFailure} />
+    </p>
+
+    <div class="updates">
+      <h3>What happens to a skill you already have</h3>
+      <ReferenceTable head={["Command", "What it does"]} rows={skillUpdates} termsAreCode />
+    </div>
   </div>
 </section>
 
@@ -72,6 +82,22 @@ import { installSteps } from "../data/installSteps";
   .step__detail {
     color: var(--text-muted);
     font-size: var(--step--1);
+  }
+
+  .failure {
+    max-width: var(--measure);
+    margin-top: var(--space-7);
+    color: var(--text-muted);
+  }
+
+  .updates {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
+
+  .updates h3 {
+    font-size: var(--step-2);
   }
 
   @media (max-width: 64rem) {

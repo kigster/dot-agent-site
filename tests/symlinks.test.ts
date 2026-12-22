@@ -25,8 +25,8 @@ describe("relativeSymlinkTarget", () => {
 });
 
 describe("instructionLinks", () => {
-  test("lists the six instruction files the README names, each with a target", () => {
-    expect(instructionLinks).toHaveLength(6);
+  test("lists the instruction files the README names, each with a target", () => {
+    expect(instructionLinks).toHaveLength(7);
     for (const link of instructionLinks) expect(link.target).toEndWith(".agents/AGENTS.md");
   });
 });

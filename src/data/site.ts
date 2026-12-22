@@ -7,7 +7,7 @@ export const site = {
   executable: "dota",
   title: `dot-agent: ${headline.join(" ")}`,
   description:
-    "Keep your coding agents, skills, plugins, and instructions in sync across machines with one private Git repository.",
+    "Build, customize, and maintain a consistent, reproducible AI coding environment across one or many machines, from one private Git repository.",
   repositoryUrl: "https://github.com/kigster/dot-agent",
   readmeUrl: "https://github.com/kigster/dot-agent#readme",
   configurationDocsUrl: "https://github.com/kigster/dot-agent/blob/main/CONFIGURATION.md",
@@ -27,30 +27,31 @@ export const navigation = [
 
 export const hero = {
   kicker: "Pick and choose coding agents, skills, plugins for your agentic needs",
-  lead: "DotAgent helps you create a private Git repo for your setup. Pick your agents, skills, and plugins, add your own instructions, then install the same setup on every machine.",
+  lead: "dota helps you build, customize, and maintain a consistent, reproducible AI coding environment across one or many machines. If you're particular about which skills, plugins, instructions, and executables are available to your coding agents, dota is for you.",
   guide: "Explore the setup",
   linksTitle: "Write your instructions once.",
   linksLead:
-    "Add your preferences to config/AGENTS.md in your profile. DotAgent merges them with its defaults and links each agent’s instructions to the same file.",
+    "Add your preferences to config/AGENTS.md in your profile. dota merges them with its defaults and links each agent’s instructions to the same file.",
   start: "Installation guide",
   sample: "Example profile",
   steps: [
     {
       label: "Generate",
-      command: "dota generate my-agents",
+      command: "dota local generate my-agents",
       title: "Create your private repo",
-      details: "Start with a working profile that you can edit and version in Git.",
-      rows: ["config/configuration.yml", "config/AGENTS.md", "context/"],
+      details: "dota creates your profile and publishes it as a private GitHub repository.",
+      rows: ["config/AGENTS.md", "context/", "src/skills"],
     },
     {
       label: "Configure",
-      command: "dota configure --with vscode",
+      command: "dota configure",
       title: "Make it yours",
-      details: "Choose the tools you use in your editor. Add your own rules to AGENTS.md.",
+      details:
+        "Start from a configuration for your language or your agent, or choose block by block.",
       rows: [
         "Agents · Claude Code, Codex",
-        "Skills · code review",
-        "Instructions · Run tests before committing",
+        "Skills · ruby-conventions, postgres-schema",
+        "Executables · openlanes, agent-lock",
       ],
     },
     {
@@ -62,12 +63,12 @@ export const hero = {
     },
     {
       label: "Reuse",
-      command: "dota checkout my-agents\ndota install",
+      command: "dota local clone git@github.com:you/my-agents\ndota install",
       title: "Bring it to another machine",
-      details: "With the gem installed, check out your profile and apply it again.",
+      details: "With the gem installed, clone your profile and install it again.",
       rows: ["Same agents and tools", "Same skills and plugins", "Same instructions"],
     },
   ],
 };
 
-export const demo = { title: "DotAgent in action", label: "Download the terminal recording" };
+export const demo = { title: "dota in action", label: "Download the terminal recording" };

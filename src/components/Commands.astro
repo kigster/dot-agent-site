@@ -1,7 +1,7 @@
 ---
 import SectionHead from "./SectionHead.astro";
 import Prose from "./Prose.astro";
-import { commandFootnote, commands } from "../data/commands";
+import { breakingChanges, commandFootnote, commandGroups } from "../data/commands";
 ---
 
 <section class="section" id="commands" aria-labelledby="commands-title">
@@ -18,21 +18,31 @@ import { commandFootnote, commands } from "../data/commands";
           <th scope="col">What it does</th>
         </tr>
       </thead>
-      <tbody>
-        {commands.map((row) => (
-          <tr>
-            <th scope="row">
-              <code>{row.command}</code>
+      {commandGroups.map((group) => (
+        <tbody>
+          <tr class="commands__group">
+            <th scope="rowgroup" colspan="2">
+              {group.title}
             </th>
-            <td>
-              <Prose text={row.meaning} />
-            </td>
           </tr>
-        ))}
-      </tbody>
+          {group.commands.map((row) => (
+            <tr>
+              <th scope="row">
+                <code>{row.command}</code>
+              </th>
+              <td>
+                <Prose text={row.meaning} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
     <p class="commands__note">
       <Prose text={commandFootnote} />
+    </p>
+    <p class="commands__note">
+      <Prose text={breakingChanges} />
     </p>
   </div>
 </section>
@@ -74,6 +84,13 @@ import { commandFootnote, commands } from "../data/commands";
     color: var(--text-muted);
   }
 
+  .commands .commands__group th {
+    padding-top: var(--space-6);
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent-text);
+    font: 600 var(--step-2) / 1.1 var(--font-heading);
+  }
+
   .commands__note {
     margin-top: var(--space-5);
     color: var(--text-muted);
@@ -91,7 +108,7 @@ import { commandFootnote, commands } from "../data/commands";
       display: block;
     }
 
-    .commands tbody th {
+    .commands tbody th[scope="row"] {
       padding-bottom: 0;
       border-bottom: 0;
       white-space: normal;

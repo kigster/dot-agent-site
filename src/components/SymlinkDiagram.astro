@@ -10,7 +10,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 <figure
   class="links"
   aria-labelledby="links-caption"
-  style={`--row-height: ${ROW_HEIGHT}px; --wire-width: ${WIRE_WIDTH}px`}
+  style={`--row-height: ${ROW_HEIGHT}px; --wire-width: ${WIRE_WIDTH}px; --row-count: ${instructionLinks.length}`}
 >
   <div class="links__grid">
     <div class="links__profile">
@@ -66,7 +66,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
   }
 
   /*
-   * Row 1: the private profile, above the target. Row 2: the six files, their
+   * Row 1: the private profile, above the target. Row 2: the files, their
    * wires, and the target, centred where the wires meet, with the profile's
    * line dropping into it from above.
    */
@@ -148,9 +148,9 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     font: 500 0.8125rem / 1.4 var(--font-code);
   }
 
+  /* The line only stretches along itself. A non-scaling stroke would cut its dash short. */
   .links__drop path {
     fill: none;
-    vector-effect: non-scaling-stroke;
   }
 
   .links__drop-wire {
@@ -228,7 +228,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 
   .links__wires {
     width: var(--wire-width);
-    height: calc(var(--row-height) * 6);
+    height: calc(var(--row-height) * var(--row-count));
     overflow: visible;
   }
 

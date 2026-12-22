@@ -1,3 +1,5 @@
+import { commandGroups } from "../../src/data/commands";
+
 describe("the home page", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
 
@@ -11,15 +13,15 @@ describe("the home page", () => {
   });
 
   it("explores the setup without running commands", () => {
-    cy.get(".stage:visible").should("contain.text", "dota generate");
+    cy.get(".stage:visible").should("contain.text", "dota local generate");
     cy.get(".step label").last().click();
-    cy.get(".stage:visible").should("contain.text", "dota checkout");
+    cy.get(".stage:visible").should("contain.text", "dota local clone");
     cy.get(".step input").last().focus();
     cy.press(Cypress.Keyboard.Keys.LEFT);
     cy.get(".stage:visible").should("contain.text", "dota install");
   });
 
-  for (const width of [375, 768, 920, 1024, 1440]) {
+  for (const width of [360, 375, 768, 920, 1024, 1440]) {
     it(`keeps each machine command on one line at ${width}px`, () => {
       cy.viewport(width, 900);
       cy.document().then((doc) => doc.fonts.ready);
@@ -28,7 +30,7 @@ describe("the home page", () => {
         .each(($prompt) => {
           const prompt = $prompt[0];
           expect(prompt.scrollWidth).to.be.at.most(prompt.clientWidth);
-          expect(prompt.querySelectorAll("code")).to.have.length(2);
+          expect(prompt.querySelectorAll("code")).to.have.length(3);
           for (const line of prompt.querySelectorAll("code")) {
             expect(line.offsetHeight).to.be.at.most(
               Math.ceil(parseFloat(getComputedStyle(line).lineHeight)),
@@ -63,9 +65,15 @@ describe("the home page", () => {
     });
   });
 
-  it("links each of the six instruction files to one AGENTS.md", () => {
-    cy.get(".links__source").should("have.length", 6);
-    cy.get(".links__wire").should("have.length", 6);
+  it("links each instruction file to one AGENTS.md", () => {
+    cy.get(".links__source").should(($files) => {
+      expect($files.length).to.equal(7);
+      expect(Cypress.$(".links__wire").length).to.equal($files.length);
+    });
+    cy.get(".links__wires").should(($wires) => {
+      const files = Cypress.$(".links__sources")[0].getBoundingClientRect();
+      expect($wires[0].getBoundingClientRect().height).to.be.closeTo(files.height, 1);
+    });
     cy.get(".links__target").should("contain.text", "~/.agents/AGENTS.md");
     cy.get(".links__profile").should("contain.text", "~/.config/dot-agent/profile");
     cy.get(".links__merge").should("be.visible").and("have.text", "merge");
@@ -78,9 +86,17 @@ describe("the home page", () => {
     cy.get("#get-started .copy-button").first().click();
     cy.get("@writeText").should(
       "have.been.calledWith",
-      "gem install dot-agent\ndota generate my-agents\ndota configure --with vscode\ndota install --dry-run\ndota install",
+      "gem install dot-agent\ndota local generate my-agents\ndota configure\ndota install --dry-run\ndota install",
     );
     cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
+  });
+
+  it("lists the commands in groups", () => {
+    cy.get("#commands [scope='rowgroup']").should("have.length", commandGroups.length);
+    cy.get("#commands tbody [scope='row']").should(
+      "have.length",
+      commandGroups.flatMap((group) => group.commands).length,
+    );
   });
 
   it("serves social preview metadata", () => {
