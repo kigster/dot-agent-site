@@ -23,11 +23,11 @@ import { profileLayout, profileLocation, walkthroughs, warnings } from "../data/
         <div class="start__machine">
           <h3>{walkthrough.title}</h3>
           <CodeBlock code={walkthrough.lines.join("\n")} lang="shell" copy />
-          {walkthrough.note && (
+          {walkthrough.notes?.map((note) => (
             <p class="start__note">
-              <Prose text={walkthrough.note} />
+              <Prose text={note} />
             </p>
-          )}
+          ))}
         </div>
       ))}
     </div>

@@ -67,7 +67,7 @@ describe("the home page", () => {
 
   it("links each instruction file to one AGENTS.md", () => {
     cy.get(".links__source").should(($files) => {
-      expect($files.length).to.be.at.least(6);
+      expect($files.length).to.equal(7);
       expect(Cypress.$(".links__wire").length).to.equal($files.length);
     });
     cy.get(".links__wires").should(($wires) => {

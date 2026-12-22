@@ -4,8 +4,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Content
 
-- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0.
-- What 1.1.0 adds and `main` lacks is taken from its pull request and lives in `src/data/upcoming.ts`, one constant per pull request. Taking a constant out of the `upcoming` list takes its copy off every page, and what `main` does shows again. `tests/upcoming.test.ts` keeps those commands out of every other file.
+- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0, and only what is on `main`.
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
 - This version of the site is merged only after every gem change it describes is on the gem's `main` and the owner has published 1.1.0 on rubygems.org. It describes a released gem, so it carries no under-construction notice.

@@ -1,5 +1,3 @@
-import { merge, upcoming } from "./upcoming";
-
 export interface StartingConfiguration {
   /** Its name in the menu. */
   term: string;
@@ -9,7 +7,7 @@ export interface StartingConfiguration {
 }
 
 /** The configurations `dota configure` offers, from the gem's README. */
-export const shippedStartingConfigurations: readonly StartingConfiguration[] = [
+export const startingConfigurations: readonly StartingConfiguration[] = [
   { term: "Ruby", flow: "ruby", meaning: "The gem's Ruby skills, and one for Active Record" },
   {
     term: "Python",
@@ -35,8 +33,7 @@ export const shippedStartingConfigurations: readonly StartingConfiguration[] = [
   {
     term: "Gemini Neon",
     flow: "gemini-neon",
-    meaning:
-      "Google's Antigravity CLI (`agy`), and a skill for the Gemini API. `agy` does not read your shared instructions",
+    meaning: "Google's Antigravity CLI (`agy`), and a skill for the Gemini API",
   },
   { term: "Minimal", flow: "minimal", meaning: "Nothing but the instructions and your context" },
   { term: "Complete", flow: "curated", meaning: "Everything in the example configuration" },
@@ -46,12 +43,6 @@ export const shippedStartingConfigurations: readonly StartingConfiguration[] = [
     meaning: "What you choose from the complete one, block by block",
   },
 ];
-
-export const startingConfigurations = merge(
-  shippedStartingConfigurations,
-  upcoming.flatMap((change) => change.startingConfigurations ?? []),
-  "flow",
-);
 
 /** The context files `dota configure` opens in the editor, one by one. */
 export const contextTemplates = [

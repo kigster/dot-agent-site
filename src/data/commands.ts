@@ -1,5 +1,3 @@
-import { addCommands, upcoming } from "./upcoming";
-
 export interface CommandRow {
   command: string;
   meaning: string;
@@ -10,8 +8,8 @@ export interface CommandGroup {
   commands: readonly CommandRow[];
 }
 
-/** The commands on the gem's main branch, under the headings of `dota --help`. */
-export const shippedCommandGroups: readonly CommandGroup[] = [
+/** Every command `dota` has, under the headings of `dota --help`. */
+export const commandGroups: readonly CommandGroup[] = [
   {
     title: "See how it fits together",
     commands: [
@@ -51,7 +49,8 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
       },
       {
         command: "dota local pull",
-        meaning: "Fast-forward the profile to `origin`. Stops when it has local changes",
+        meaning:
+          "Bring the profile up to date with `origin`. Stops for changes of yours, but not for the files `dota` writes itself, `config/file-manifest.csv` and `config/source-commits.csv`",
       },
       {
         command: "dota local clone REPO",
@@ -61,12 +60,17 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
       {
         command: "dota local gather",
         meaning:
-          "Copy the skills and plugins you had before `dota` into your profile, so `install` puts them on every machine. `--skills` and `--except` narrow it. It names what it leaves out. The originals stay, and `dota` saves one in `~/.agents` under `~/.agents/.backups` before it replaces or removes it",
+          "Copy the skills and plugins you had before `dota` into your profile, so `install` puts them on every machine. `--skills` and `--except` narrow it. It names what it leaves out. The originals stay. `dota install`, `dota refresh` and `dota local remove` save one in `~/.agents` under `~/.agents/.backups` before they replace or remove it; `dota local purge` keeps one only with `--backup`",
+      },
+      {
+        command: "dota local purge",
+        meaning:
+          "Delete for good the skills and plugins `dota` did not install, in `~/.agents` and for every agent your configuration names. `-n` lists them and changes nothing. Deleting needs `--reset-my-environment` and a yes for each agent. Only `--backup` keeps a copy, and of a marketplace plugin it keeps just the command to install it again",
       },
       {
         command: "dota local remove",
         meaning:
-          "List what `dota` installed on this machine, ask, then remove it, its links, its hooks and the local profile. Keeps every file you edited. Alias `r`",
+          "List what `dota` installed on this machine, ask, then remove it, its links, its hooks and the local profile. Keeps every file you edited, and refuses while the profile holds anything your repository does not. Alias `r`",
       },
     ],
   },
@@ -81,11 +85,11 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
       {
         command: "dota refresh",
         meaning:
-          "Pull every source, update the skills and plugins in `~/.agents`, relink. Runs no installers",
+          "Move every source to its newest commit, update the skills and plugins in `~/.agents`, relink. Runs no installers",
       },
       {
         command: "dota list",
-        meaning: "Show every source, how it is narrowed, and what it installed",
+        meaning: "Show every source, its commit, how it is narrowed, and what it installed",
       },
       {
         command: "dota agents [VERB] [NAME…]",
@@ -127,10 +131,8 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
   },
 ];
 
-export const commandGroups = addCommands(shippedCommandGroups, upcoming);
-
 export const commandFootnote =
   "Every command that changes your profile, your configuration or what is installed takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
 
 export const breakingChanges =
-  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";
+  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, `dota install` no longer updates the skills that are there, which `dota refresh` does, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";

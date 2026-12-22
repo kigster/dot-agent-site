@@ -42,9 +42,18 @@ const { flow } = Astro.props;
           ))}
         </ol>
         {card.warning && (
-          <p class="lifecycle__warning">
-            <Prose text={card.warning} />
-          </p>
+          <div class="lifecycle__warning">
+            <p>
+              <Prose text={card.warning.text} />
+            </p>
+            <ul>
+              {card.warning.items.map((item) => (
+                <li>
+                  <Prose text={item} />
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     ))}
@@ -86,7 +95,9 @@ const { flow } = Astro.props;
     const grid = root.querySelector<HTMLElement>(".lifecycle__grid")!;
     const packet = root.querySelector<HTMLElement>(".lifecycle__packet")!;
     const cards = [...root.querySelectorAll<HTMLElement>(".lifecycle__card")];
-    const stepsOf = (card: HTMLElement) => [...card.querySelectorAll<HTMLElement>("li")];
+    const stepsOf = (card: HTMLElement) => [
+      ...card.querySelectorAll<HTMLElement>(".lifecycle__steps li"),
+    ];
 
     /** Sends the packet along a card's wire; a stacked layout hides the wires that would cross other cards. */
     const follow = async (card: HTMLElement, direction: string) => {
@@ -377,6 +388,11 @@ const { flow } = Astro.props;
     border-radius: var(--radius);
     font-size: var(--step--1);
     line-height: 1.4;
+  }
+
+  .lifecycle__warning ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1em;
   }
 
   .lifecycle__wire {

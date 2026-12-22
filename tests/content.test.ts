@@ -1,7 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import { installSteps } from "../src/data/installSteps";
 import { pipelineStages } from "../src/data/pipeline";
-import { commandGroups } from "../src/data/commands";
+import { breakingChanges, commandGroups } from "../src/data/commands";
 import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
 import { hero, navigation } from "../src/data/site";
@@ -86,5 +87,27 @@ describe("site content", () => {
     const places = lifecycle.cards.map((card) => card.place);
     expect(new Set(places).size).toBe(places.length);
     for (const route of lifecycle.routes) expect(places).toContain(route.place);
+  });
+});
+
+describe("what a destructive command says", () => {
+  const purge = lifecycle.cards.find((card) => card.place === "purge")!;
+
+  test("purge lists first, offers a backup, then warns that it deletes", () => {
+    const [list, remove] = purge.steps;
+    expect(list.command).toEndWith(" -n");
+    expect(remove.command).toContain("--backup");
+    expect(purge.warning!.text).toContain("deletes them for good");
+    expect(purge.warning!.items.length).toBeGreaterThan(0);
+  });
+});
+
+describe("names the gem dropped", () => {
+  const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((path) => /\.(astro|ts)$/.test(path))
+    .map((path) => readFileSync(`src/${path}`, "utf8").replace(breakingChanges, ""));
+
+  test.each(["dota generate", "dota checkout", "--flow custom"])("%s is gone", (name) => {
+    for (const source of sources) expect(source).not.toContain(name);
   });
 });

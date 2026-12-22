@@ -1,5 +1,4 @@
 import { profileRepository } from "./machines";
-import { merge, upcoming } from "./upcoming";
 
 /** What a command does to the machine, as `dota concept show` colours it. */
 export const stepKinds = {
@@ -27,8 +26,8 @@ export interface LifecycleCard {
   /** 1 and 2 set a machine up, 3 is everyday use, 4 is leaving and what is optional. */
   tone: 1 | 2 | 3 | 4;
   steps: readonly LifecycleStep[];
-  /** What a person must know before running them. */
-  warning?: string;
+  /** What a person must know before running them, and what that covers. */
+  warning?: { text: string; items: readonly string[] };
 }
 
 /** A wire between a card and the repository, labelled with what crosses it. */
@@ -49,8 +48,8 @@ export const lifecycleRepository = {
   files: profileRepository.files,
 };
 
-/** The flow `dota concept show` draws, with the commands on the gem's main branch. */
-export const shippedCards: readonly LifecycleCard[] = [
+/** The flow `dota concept show` draws. */
+const cards: readonly LifecycleCard[] = [
   {
     place: "first",
     title: "Your first machine",
@@ -86,7 +85,8 @@ export const shippedCards: readonly LifecycleCard[] = [
       {
         command: "dota local clone \\\n  git@github.com:you/my-agents",
         kind: "git",
-        effect: "Clones the profile you pushed.",
+        effect:
+          "Clones the profile you pushed. Run `gem install dot-agent` first, with Ruby 4.0 or newer.",
       },
       {
         command: "dota install",
@@ -108,7 +108,18 @@ export const shippedCards: readonly LifecycleCard[] = [
       {
         command: "dota refresh",
         kind: "dota",
-        effect: "Pulls every source and updates your skills and plugins. Runs no installers.",
+        effect:
+          "Moves every source to its newest commit, records it, and updates your skills and plugins. Runs no installers.",
+      },
+      {
+        command: "dota local commit",
+        kind: "git",
+        effect: "Commits the new record.",
+      },
+      {
+        command: "dota local push",
+        kind: "git",
+        effect: "Shares it with your other machines.",
       },
     ],
   },
@@ -152,7 +163,8 @@ export const shippedCards: readonly LifecycleCard[] = [
       {
         command: "dota install",
         kind: "dota",
-        effect: "Installs what you added and removes the skills and plugins you dropped.",
+        effect:
+          "Installs what you added and removes the skills and plugins you dropped. After a `dota refresh` elsewhere, run it with `--overwrite` to get the same versions.",
       },
     ],
   },
@@ -184,7 +196,7 @@ export const shippedCards: readonly LifecycleCard[] = [
         command: "dota local commit",
         kind: "git",
         effect:
-          "Puts the copies into git. It names what looks like a secret but commits it anyway, so take it out first.",
+          "Puts the copies into git. It names what looks like a secret but commits it anyway, and can miss one, so look through them first.",
       },
       {
         command: "dota local push",
@@ -198,14 +210,45 @@ export const shippedCards: readonly LifecycleCard[] = [
       },
     ],
   },
+  {
+    place: "purge",
+    title: "You want to start clean",
+    tone: 4,
+    steps: [
+      {
+        command: "dota local purge -n",
+        kind: "dota",
+        effect:
+          "Lists every skill and plugin dota did not install, for all the agents your configuration names. Changes nothing.",
+      },
+      {
+        command: "dota local purge \\\n  --reset-my-environment \\\n  --backup",
+        kind: "destructive",
+        effect:
+          "Asks for each agent, then moves them into a backup. Of a marketplace plugin the backup keeps only the command to install it again, so what you changed inside it is lost.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Installs what your configuration lists.",
+      },
+    ],
+    warning: {
+      text: "Without `--backup` it deletes them for good. Even after `dota local gather` you lose:",
+      items: [
+        "marketplace plugins, and plugins for Amp, opencode or Pi alone",
+        "the older of two versions, and the skill you did not choose",
+        "a skill that differs from one of that name in your profile",
+        "a skill with a link that leads out of it",
+        "the git history of a skill",
+        "files your profile's `.gitignore` covers: they are copied, but never committed",
+      ],
+    },
+  },
 ];
 
 export const lifecycle: Lifecycle = {
-  cards: merge(
-    shippedCards,
-    upcoming.flatMap((change) => change.cards ?? []),
-    "place",
-  ),
+  cards,
   routes: [
     { place: "first", direction: "toRepository", label: "push" },
     { place: "next", direction: "fromRepository", label: "clone" },

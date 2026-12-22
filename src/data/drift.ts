@@ -3,7 +3,7 @@ export const driftRows = [
   {
     problem: "A skill is updated on one machine and stale on another.",
     answer:
-      "Every machine installs from the same private profile. `dota refresh` pulls every source and updates what it copied.",
+      "Every machine installs from the same private profile, at the commits it records. `dota refresh` moves them to the newest.",
   },
   {
     problem: "Nobody remembers which repository a skill came from.",

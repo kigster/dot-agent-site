@@ -1,6 +1,3 @@
-import type { CommandRow } from "./commands";
-import { merge, upcoming } from "./upcoming";
-
 /** What `dota install` does, in the order it does it. */
 export const installSteps = [
   {
@@ -13,7 +10,7 @@ export const installSteps = [
     verb: "Assembles",
     summary: "every source into `~/.local/share/dot-agent`, applying each source's filters.",
     detail:
-      "A fetch runs in a scratch directory and replaces the previous checkout only once it succeeds.",
+      "Each repository is taken at the commit your profile records. A fetch replaces the previous checkout only once it succeeds.",
   },
   {
     verb: "Copies",
@@ -31,28 +28,23 @@ export const installSteps = [
 ] as const;
 
 /** What each command does to a skill that is already installed. */
-export const shippedSkillUpdates: readonly CommandRow[] = [
+export const skillUpdates = [
   {
-    command: "dota install",
+    term: "dota install",
     meaning:
-      "Installs what is missing and leaves the skills that are there. It says how many updates wait for `dota refresh`",
+      "Installs what is missing, at the commits your profile records, and leaves the skills that are there. It says how many are behind",
   },
   {
-    command: "dota refresh",
-    meaning: "Pulls every source and updates each skill `dota` installed, unless you edited it",
-  },
-  {
-    command: "dota install --overwrite",
+    term: "dota refresh",
     meaning:
-      "Replaces every skill that differs from its source. A copy you edited is saved under `~/.agents/.backups` first",
+      "Moves every source to its newest commit, records it in your profile, and updates each skill `dota` installed, unless you edited it",
   },
-];
-
-export const skillUpdates = merge(
-  shippedSkillUpdates,
-  upcoming.flatMap((change) => change.skillUpdates ?? []),
-  "command",
-).map(({ command, meaning }) => ({ term: command, meaning }));
+  {
+    term: "dota install --overwrite",
+    meaning:
+      "Brings the skills that are there to the recorded commits. One you edited or made yourself is saved under `~/.agents/.backups` first",
+  },
+] as const;
 
 export const installFailure =
   "When an installer or a source fails, `install` carries on with the rest, then names what failed and exits 1. `refresh` does the same for its sources.";
