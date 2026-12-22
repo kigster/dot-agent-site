@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { relativeSymlinkTarget } from "../src/lib/symlinks";
-import { instructionLinks, instructionsTarget } from "../src/data/symlinks";
+import {
+  instructionLinks,
+  instructionsTarget,
+  shippedInstructionFiles,
+} from "../src/data/symlinks";
 
 describe("relativeSymlinkTarget", () => {
   test("a file in home links down into ~/.agents", () => {
@@ -25,8 +29,8 @@ describe("relativeSymlinkTarget", () => {
 });
 
 describe("instructionLinks", () => {
-  test("lists the six instruction files the README names, each with a target", () => {
-    expect(instructionLinks).toHaveLength(6);
+  test("lists the instruction files the README names, each with a target", () => {
+    expect(instructionLinks.length).toBeGreaterThanOrEqual(shippedInstructionFiles.length);
     for (const link of instructionLinks) expect(link.target).toEndWith(".agents/AGENTS.md");
   });
 });

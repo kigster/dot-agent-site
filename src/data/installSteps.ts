@@ -1,7 +1,8 @@
-import { latestSkillUpdates, replaceDetails, upcoming } from "./upcoming";
+import type { CommandRow } from "./commands";
+import { merge, upcoming } from "./upcoming";
 
-/** What `dota install` does on the gem's main branch, in the order it does it. */
-export const shippedInstallSteps = [
+/** What `dota install` does, in the order it does it. */
+export const installSteps = [
   {
     verb: "Installs",
     summary: "every missing entry under `agents:` and `executables:`.",
@@ -18,7 +19,7 @@ export const shippedInstallSteps = [
     verb: "Copies",
     summary: "the result into `~/.agents` as real files, with a record of where each came from.",
     detail:
-      "A copy nobody edited is brought up to date. Anything you made or edited by hand is left alone and reported.",
+      "An installed skill stays as it is until `dota refresh` updates it. What your profile holds itself follows the profile. `--overwrite` replaces the rest, and saves a copy you edited first.",
   },
   {
     verb: "Links",
@@ -29,13 +30,29 @@ export const shippedInstallSteps = [
   },
 ] as const;
 
-export const installSteps = replaceDetails(shippedInstallSteps, upcoming);
+/** What each command does to a skill that is already installed. */
+export const shippedSkillUpdates: readonly CommandRow[] = [
+  {
+    command: "dota install",
+    meaning:
+      "Installs what is missing and leaves the skills that are there. It says how many updates wait for `dota refresh`",
+  },
+  {
+    command: "dota refresh",
+    meaning: "Pulls every source and updates each skill `dota` installed, unless you edited it",
+  },
+  {
+    command: "dota install --overwrite",
+    meaning:
+      "Replaces every skill that differs from its source. A copy you edited is saved under `~/.agents/.backups` first",
+  },
+];
 
-/** Empty until the gem tells installing apart from updating. */
-export const skillUpdates = latestSkillUpdates(upcoming).map(({ command, meaning }) => ({
-  term: command,
-  meaning,
-}));
+export const skillUpdates = merge(
+  shippedSkillUpdates,
+  upcoming.flatMap((change) => change.skillUpdates ?? []),
+  "command",
+).map(({ command, meaning }) => ({ term: command, meaning }));
 
 export const installFailure =
   "When an installer or a source fails, `install` carries on with the rest, then names what failed and exits 1. `refresh` does the same for its sources.";

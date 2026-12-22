@@ -60,7 +60,7 @@ export const shippedCommandGroups: readonly CommandGroup[] = [
       {
         command: "dota local remove",
         meaning:
-          "List what `dota` installed on this machine, ask, then remove it, its links and the local profile. Keeps every file you edited. Alias `r`",
+          "List what `dota` installed on this machine, ask, then remove it, its links and the local profile. Keeps every file you edited, and the hooks it added to your agents. Alias `r`",
       },
     ],
   },

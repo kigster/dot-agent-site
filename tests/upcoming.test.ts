@@ -1,25 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { breakingChanges, commandGroups, shippedCommandGroups } from "../src/data/commands";
-import { shippedInstallSteps } from "../src/data/installSteps";
 import { lifecycle, shippedCards } from "../src/data/lifecycle";
-import {
-  addCards,
-  addCommands,
-  latestSkillUpdates,
-  replaceDetails,
-  upcoming,
-} from "../src/data/upcoming";
+import { addCommands, merge, upcoming } from "../src/data/upcoming";
 
 const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
   .filter((path) => /\.(astro|ts)$/.test(path) && path !== "data/upcoming.ts")
   .map((path) => ({ path, text: readFileSync(`src/${path}`, "utf8") }));
 
-const commands = upcoming.flatMap((change) => change.commands ?? []).map((row) => row.command);
+const shippedCommands = shippedCommandGroups.flatMap((group) =>
+  group.commands.map((row) => row.command),
+);
+const newCommands = upcoming
+  .flatMap((change) => change.commands ?? [])
+  .map((row) => row.command)
+  .filter((command) => !shippedCommands.includes(command));
 
 describe("what the gem has not merged", () => {
   test("lives in upcoming.ts and nowhere else", () => {
-    for (const command of commands)
+    for (const command of newCommands)
       expect(sources.filter(({ text }) => text.includes(command)).map(({ path }) => path)).toEqual(
         [],
       );
@@ -29,36 +28,49 @@ describe("what the gem has not merged", () => {
     const names = commandGroups
       .find((group) => group.title === "Your private profile")!
       .commands.map((row) => row.command);
-    expect(names.slice(-commands.length - 1)).toEqual([...commands, "dota local remove"]);
+    expect(names.slice(-newCommands.length - 1)).toEqual([...newCommands, "dota local remove"]);
   });
 
   test("leaves every page when upcoming is empty", () => {
     expect(addCommands(shippedCommandGroups, [])).toEqual(shippedCommandGroups);
-    expect(addCards(shippedCards, [])).toEqual(shippedCards);
-    expect(replaceDetails(shippedInstallSteps, [])).toEqual([...shippedInstallSteps]);
-    expect(latestSkillUpdates([])).toEqual([]);
+    expect(merge(shippedCards, [], "place")).toEqual(shippedCards);
   });
 
-  test("replaces only details of steps that exist", () => {
-    const verbs: string[] = shippedInstallSteps.map((step) => step.verb);
-    for (const change of upcoming)
-      for (const verb of Object.keys(change.stepDetails ?? {})) expect(verbs).toContain(verb);
+  test("a changed command takes the place of the shipped one", () => {
+    const row = { command: "dota refresh", meaning: "new" };
+    const rows = addCommands(shippedCommandGroups, [{ source: "a", commands: [row] }]).flatMap(
+      (group) => group.commands,
+    );
+    expect(rows.map(({ command }) => command)).toEqual(shippedCommands);
+    expect(rows).toContainEqual(row);
   });
 
-  test("the newest answer about installed skills wins", () => {
-    const row = { command: "dota install", meaning: "new" };
-    expect(
-      latestSkillUpdates([
-        { source: "a", skillUpdates: [] },
-        { source: "b", skillUpdates: [row] },
-        { source: "c" },
-      ]),
-    ).toEqual([row]);
+  test("merge replaces an item with the same key and appends the rest", () => {
+    const base = [
+      { name: "a", value: 1 },
+      { name: "b", value: 1 },
+    ];
+    const added = [
+      { name: "a", value: 2 },
+      { name: "c", value: 2 },
+    ];
+    expect(merge(base, added, "name")).toEqual([added[0], base[1], added[1]]);
   });
 
   test("no card takes the place of another", () => {
     const places = lifecycle.cards.map((card) => card.place);
     expect(new Set(places).size).toBe(places.length);
+  });
+});
+
+describe("what a destructive command says", () => {
+  const purge = lifecycle.cards.find((card) => card.place === "purge");
+
+  test.skipIf(!purge)("purge lists first, offers a backup, then warns that it deletes", () => {
+    const [list, remove] = purge!.steps;
+    expect(list.command).toEndWith(" -n");
+    expect(remove.command).toContain("--backup");
+    expect(purge!.warning).toContain("deletes them for good");
   });
 });
 

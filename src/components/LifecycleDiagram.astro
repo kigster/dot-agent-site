@@ -41,6 +41,11 @@ const { flow } = Astro.props;
             </li>
           ))}
         </ol>
+        {card.warning && (
+          <p class="lifecycle__warning">
+            <Prose text={card.warning} />
+          </p>
+        )}
       </div>
     ))}
 
@@ -361,6 +366,15 @@ const { flow } = Astro.props;
 
   .lifecycle__effect {
     color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .lifecycle__warning {
+    margin: 0 var(--space-4) var(--space-4);
+    padding: var(--space-3);
+    border: 2px solid var(--text);
+    border-radius: var(--radius);
     font-size: var(--step--1);
     line-height: 1.4;
   }

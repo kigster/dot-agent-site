@@ -9,7 +9,7 @@ export const hookAgents = [
   {
     term: "Grok",
     meaning:
-      "Reads Claude Code's settings by itself, so it needs nothing when Claude Code is configured. Otherwise it gets a file of its own, `$GROK_HOME/hooks/dota.json`",
+      "Reads Claude Code's settings by itself, so it needs nothing when Claude Code is configured. Otherwise it gets a file of its own, `$GROK_HOME/hooks/dota.json`. In an interactive session Grok runs none of your hooks until you trust the folder with `/hooks-trust`",
   },
   {
     term: "Amp, opencode 2 and Pi",

@@ -1,4 +1,4 @@
-import { upcoming } from "./upcoming";
+import { merge, upcoming } from "./upcoming";
 
 export interface Walkthrough {
   title: string;
@@ -8,7 +8,7 @@ export interface Walkthrough {
 }
 
 /** What to type in each situation, in the order a person meets them. */
-export const walkthroughs: readonly Walkthrough[] = [
+export const shippedWalkthroughs: readonly Walkthrough[] = [
   {
     title: "On your first machine",
     lines: [
@@ -48,6 +48,18 @@ export const walkthroughs: readonly Walkthrough[] = [
   },
 ];
 
+export const walkthroughs = merge(
+  shippedWalkthroughs,
+  upcoming.flatMap((change) => change.walkthroughs ?? []),
+  "title",
+);
+
+export const warnings = [
+  "`dota install` runs the installers your configuration lists, often `curl … | sh`. `dota install --dry-run` shows every step without taking it.",
+  "`dota install` never deletes anything it did not copy without saving it first, but the installers may.",
+  ...upcoming.flatMap((change) => change.warnings ?? []),
+];
+
 export const profileLocation = "~/.config/dot-agent/profile";
 
 /** What a profile holds, from the README. */
@@ -60,6 +72,10 @@ export const profileLayout: readonly { path: string; meaning: string }[] = [
   { path: "context/", meaning: "Files every agent may read, installed at `~/.agents/context`" },
   { path: "src/skills, src/plugins", meaning: "Skills and plugins you write yourself" },
   { path: "src/hooks", meaning: "The scripts your hooks run" },
+  {
+    path: "config/file-manifest.csv",
+    meaning: "Every file `install` installed, with its SHA-256 and source; written by `dota`",
+  },
   ...upcoming.flatMap((change) => change.profileEntries ?? []),
   { path: ".dot-agent.yml", meaning: "The marker that says the directory is a private profile" },
 ];

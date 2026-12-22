@@ -65,9 +65,15 @@ describe("the home page", () => {
     });
   });
 
-  it("links each of the six instruction files to one AGENTS.md", () => {
-    cy.get(".links__source").should("have.length", 6);
-    cy.get(".links__wire").should("have.length", 6);
+  it("links each instruction file to one AGENTS.md", () => {
+    cy.get(".links__source").should(($files) => {
+      expect($files.length).to.be.at.least(6);
+      expect(Cypress.$(".links__wire").length).to.equal($files.length);
+    });
+    cy.get(".links__wires").should(($wires) => {
+      const files = Cypress.$(".links__sources")[0].getBoundingClientRect();
+      expect($wires[0].getBoundingClientRect().height).to.be.closeTo(files.height, 1);
+    });
     cy.get(".links__target").should("contain.text", "~/.agents/AGENTS.md");
     cy.get(".links__profile").should("contain.text", "~/.config/dot-agent/profile");
     cy.get(".links__merge").should("be.visible").and("have.text", "merge");

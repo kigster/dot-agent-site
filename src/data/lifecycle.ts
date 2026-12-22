@@ -1,5 +1,5 @@
 import { profileRepository } from "./machines";
-import { addCards, upcoming } from "./upcoming";
+import { merge, upcoming } from "./upcoming";
 
 /** What a command does to the machine, as `dota concept show` colours it. */
 export const stepKinds = {
@@ -27,6 +27,8 @@ export interface LifecycleCard {
   /** 1 and 2 set a machine up, 3 is everyday use, 4 is leaving and what is optional. */
   tone: 1 | 2 | 3 | 4;
   steps: readonly LifecycleStep[];
+  /** What a person must know before running them. */
+  warning?: string;
 }
 
 /** A wire between a card and the repository, labelled with what crosses it. */
@@ -163,14 +165,18 @@ export const shippedCards: readonly LifecycleCard[] = [
         command: "dota local remove",
         kind: "destructive",
         effect:
-          "Lists what dota installed, asks, then removes it with the local profile. Keeps every file you edited, and your repository.",
+          "Lists what dota installed, asks, then removes it with the local profile. Keeps every file you edited, the hooks it added to your agents, and your repository.",
       },
     ],
   },
 ];
 
 export const lifecycle: Lifecycle = {
-  cards: addCards(shippedCards, upcoming),
+  cards: merge(
+    shippedCards,
+    upcoming.flatMap((change) => change.cards ?? []),
+    "place",
+  ),
   routes: [
     { place: "first", direction: "toRepository", label: "push" },
     { place: "next", direction: "fromRepository", label: "clone" },

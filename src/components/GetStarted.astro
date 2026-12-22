@@ -4,7 +4,7 @@ import SectionHead from "./SectionHead.astro";
 import CodeBlock from "./CodeBlock.astro";
 import Prose from "./Prose.astro";
 import MachinesDiagram from "./MachinesDiagram.astro";
-import { profileLayout, profileLocation, walkthroughs } from "../data/gettingStarted";
+import { profileLayout, profileLocation, walkthroughs, warnings } from "../data/gettingStarted";
 ---
 
 <section class="section" id="get-started" aria-labelledby="get-started-title">
@@ -59,12 +59,11 @@ import { profileLayout, profileLocation, walkthroughs } from "../data/gettingSta
           <Icon name="lucide:triangle-alert" aria-hidden="true" />
           Read your configuration before you install
         </h3>
-        <p>
-          <code>install</code> runs the installers your configuration lists, often{" "}
-          <code>curl … | sh</code>. <code>dota</code> never deletes anything it did not copy without
-          saving it first, but the installers may. <code>dota install --dry-run</code> shows every
-          step without taking it.
-        </p>
+        {warnings.map((warning) => (
+          <p>
+            <Prose text={warning} />
+          </p>
+        ))}
       </aside>
     </div>
   </div>

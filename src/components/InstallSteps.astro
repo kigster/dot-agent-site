@@ -32,12 +32,10 @@ import { installFailure, installSteps, skillUpdates } from "../data/installSteps
       <Prose text={installFailure} />
     </p>
 
-    {skillUpdates.length > 0 && (
-      <div class="updates">
-        <h3>What happens to a skill you already have</h3>
-        <ReferenceTable head={["Command", "What it does"]} rows={skillUpdates} termsAreCode />
-      </div>
-    )}
+    <div class="updates">
+      <h3>What happens to a skill you already have</h3>
+      <ReferenceTable head={["Command", "What it does"]} rows={skillUpdates} termsAreCode />
+    </div>
   </div>
 </section>
 
