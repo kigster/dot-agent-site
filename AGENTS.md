@@ -9,8 +9,9 @@ Instructions for coding agents working on the dota.gent site.
 
 ## Rules
 
-- Content lives in `src/data/*.ts`; components only render it. Change copy there.
-- The site's address is `site.url` in `src/data/site.ts`; never write it anywhere else. Search titles, descriptions and structured data live in `src/data/seo.ts` and claim only what the page says.
+- Content lives in `src/data/*.ts`; pages and components render it. A sentence that introduces one page may stand in that page.
+- The site's address is `site.url` in `src/data/site.ts`; never write it anywhere else. Titles and descriptions live in `src/data/pages.ts`, structured data in `src/data/seo.ts`; both claim only what the page says.
+- The site is separate pages, never one that scrolls. A new topic is a new page: add it to `src/data/pages.ts` and `src/pages/`. It must fit 1280×720 without scrolling, hiding anything or shrinking text; `cypress/e2e/pages.cy.ts` checks every page.
 - Colours come only from `src/data/tokens.ts`. Every theme must use every colour of its palette, and every text pairing must pass WCAG AA; `tests/contrast.test.ts` enforces both.
 - Headings use Barlow Condensed 600 from `@fontsource`, never a CDN.
 - Prefer an established library to hand-written code (Shiki, Motion, d3-shape, culori, marked, shell-quote).

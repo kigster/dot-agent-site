@@ -12,6 +12,19 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
 
+## Pages
+
+- The site is separate pages, never one that scrolls. Each has one job, its own address and its own title, description, breadcrumb and sitemap entry. `src/data/pages.ts` lists them in reading order, and the menus, the previous and next links and the sitemap follow it.
+- Every page fits a laptop screen, 1280×720 and 1440×900, without scrolling. A page that does not fit is shortened, laid out side by side, or split. Its text is not shrunk and nothing is hidden. Its height is a minimum, so it grows when a reader zooms in.
+- On a phone a page may scroll, up to about two screens.
+- The commands are divided by the groups of `dota --help`. The longest group takes two pages.
+- A page is a coloured panel, which names it and says what it is about, beside the space that shows it. The panel has the colour of the page's menu, and the menu carries a square of that colour, so the colour tells where you are.
+- The navigation bar is fixed. Its pills are 28px high, 44px for fingers. Why is a link; Your profile, Install, When to run what and Commands are dropdowns that open on a click. The bar at the end of a page leads to the previous and the next one. On a phone the bar folds into one menu.
+- The dropdowns are the browser's own popovers, so Escape, a click elsewhere and the focus work without a script. A small script adds the arrow keys.
+- From page to page the old one fades out for 200ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
+- Nothing else moves in on arrival, except the diagrams, which play when their page is shown.
+- The home page sends the anchors of the one-page site (`/#commands`, `/#get-started`) to their pages.
+
 ## Address and search
 
 - The main address is `https://dota.gent`. It is written once, as `site.url` in `src/data/site.ts`; canonical links, Open Graph tags, the sitemap, `robots.txt` and the structured data derive from it. No built file names `www` or a `*.vercel.app` address.
@@ -19,7 +32,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The `*.vercel.app` copies answer `X-Robots-Tag: noindex`. The 404 page is `noindex`, with no canonical link and no card.
 - Search titles and descriptions live in `src/data/seo.ts`, apart from the visible words. Compact link previews show the title and about 25 characters of the description, so both start with the point.
 - The structured data describes the website, the software (`SoftwareApplication`) and the author, with facts the page states. It has no price, rating or version. Google shows a rich result for software only with a rating, so none is expected.
-- The sitemap dates the home page by its last commit, and gives no date when a shallow clone hides it.
+- The sitemap dates each page by the last commit to it and to what it imports, and gives no date when a shallow clone hides it.
 - `llms.txt` is a short map for coding agents. Search engines do not use it.
 
 ## Social card and icons
@@ -33,8 +46,9 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Speed
 
-- The styles are inside the page: one page is all most visitors read, and they no longer delay its first paint.
-- The heading and body fonts are preloaded, so the page does not shift when they arrive.
+- The styles are inside each page, so they do not delay its first paint.
+- A page is fetched when a visitor points at its link, so the fade starts at once.
+- The heading, body and code fonts are preloaded, so the page does not shift when they arrive.
 
 ## Audience and job
 
@@ -48,34 +62,35 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Every palette colour is used, as solid fills: the site is meant to be colourful.
 - Dark mode adds two derived colours: sage `#C0CDA4` and orange `#EF9868` (from `#FFB87D`). Both carry near-black text.
 - Dark colour-coding tones, in order: sage, `#FFB87D`, orange, `#393A32`.
-- The hero's instruction files sit in rounded boxes, 10px apart, each centred on its wire: orange in dark mode, raised cream in light mode.
+- The instruction files sit in rounded boxes, 10px apart, each centred on its wire: orange in dark mode, raised cream in light mode.
 - Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems. In the lifecycle, tones 1 and 2 are the first and the other machines, tone 3 is everyday use, and tone 4 is leaving and what is optional.
-- Sections alternate between the background and a band colour. The footer is a solid band (yellow in dark, olive in light).
+- The panels take tones 1 to 4, one for each menu; Why and Three gems take the footer's colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).
-- The navigation bar is fixed to the top, darker than the page at 90% opacity (black in dark mode, `#2B2D24` in light), with links as rounded pills: a yellow `#FFD278` border, filled yellow with dark text on hover.
+- The navigation bar is darker than the page (near black in dark mode, `#2B2D24` in light). The pill of the current page or menu is filled yellow, `#FFD278`, with dark text; hovering a pill gives it a yellow border.
 - Dark is the default. The system preference picks light; a header toggle overrides and is remembered.
 
 ## Type
 
 - Barlow Condensed 600 for headings, Source Serif 4 for body, IBM Plex Mono for code, all bundled from `@fontsource`.
-- 1.25 scale from an 18px body; measure at most 68ch.
+- The hero's headline is a block in one colour: each line is as large as it takes to fill the same width, as on the social card. No word has a colour of its own, and no label stands above it. The card keeps its yellow last line.
+- 1.25 scale; body text is 16px or more; measure at most 68ch.
 
 ## Diagrams
 
-| Diagram       | Section              | Shows                                                                                                                                      |
-| :------------ | :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| Wiring        | Hero                 | Every instruction file, each a relative symlink to `~/.agents/AGENTS.md`, with the private profile's AGENTS.md appended into it from above |
-| Filtering     | Configuration        | Skill names running through `include_skills` / `exclude_skills`                                                                            |
-| Installing    | What install does    | Profile → installs → assembles → copies → links, in step with the list                                                                     |
-| Every machine | Get started          | One profile checked out and installed on three machines                                                                                    |
-| Lifecycle     | Which command to run | The private repository in the middle, the commands for each situation around it, and the push, clone and pull between them                 |
+| Diagram       | Page                      | Shows                                                                                                                                      |
+| :------------ | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| Wiring        | `/instructions`           | Every instruction file, each a relative symlink to `~/.agents/AGENTS.md`, with the private profile's AGENTS.md appended into it from above |
+| Filtering     | `/skills`                 | Skill names running through `include_skills` / `exclude_skills`                                                                            |
+| Installing    | `/install-steps`          | Profile → installs → assembles → copies → links                                                                                            |
+| Every machine | `/machines`               | One profile checked out and installed on three machines                                                                                    |
+| Lifecycle     | `/lifecycle`, `/everyday` | The private repository, the commands around it, and the push, clone and pull between them                                                  |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
-- Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
+- Static HTML is the final state; JavaScript rewinds and plays it when its page is shown, or on a phone when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
 - A step that waits for its turn is grey, not faded: faded text has too little contrast.
 - Under reduced motion nothing animates and Replay buttons are hidden.
 - The lifecycle shows the flow of `dota concept show`. Its marks tell the same three kinds of command apart, by shape as well as colour.
-- The lifecycle component takes its flow as a property, so a new flow is new data. Where it has no room for three columns it stacks the cards and draws only the wires between neighbours.
+- The lifecycle is drawn in two parts, setting up and every day. The cards without a wire (skills you already have, leaving, starting clean) are on their own pages. Where there is no room side by side the cards stack.
 - Below 760px the wiring diagram becomes an `ls -l` listing.
 
 ## Stack
