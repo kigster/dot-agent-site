@@ -12,12 +12,14 @@ The website for [dot-agent](https://github.com/kigster/dot-agent), the gem whose
 ## Develop
 
 ```bash
-just setup     # bun install
-just dev       # http://localhost:4321
-just lint      # Prettier and astro check
-just test      # unit tests with coverage
-just e2e       # build, then Cypress with axe accessibility checks
-just ci        # everything CI runs
+just setup       # bun install
+just dev         # http://localhost:4321
+just lint        # Prettier and astro check
+just test        # unit tests with coverage
+just test-built  # build, then check tags, addresses, pictures and the sitemap in dist/
+just e2e         # build, then Cypress with axe accessibility checks
+just ci          # everything CI runs
+just check-live  # read https://dota.gent as crawlers do, after a deploy
 ```
 
 Requires [bun](https://bun.sh) and Node.js 26.
@@ -30,14 +32,16 @@ Requires [bun](https://bun.sh) and Node.js 26.
 | `src/lib/`        | Pure logic: skill filters, symlink paths, diagram geometry           |
 | `src/components/` | One Astro component per section or diagram                           |
 | `src/scripts/`    | Browser code: diagram playback, copy buttons, theme switching        |
-| `src/pages/og/`   | The Open Graph image, rendered at build time                         |
+| `src/lib/images/` | The social card and the icons, drawn at build time                   |
+| `checks/`         | Checks of the built pages in `dist/`                                 |
+| `scripts/`        | The live check, and the picture for the gem's GitHub repository      |
 | `tests/`          | bun unit tests                                                       |
 | `cypress/e2e/`    | End-to-end, diagram and accessibility tests                          |
 | `docs/decisions/` | Design decisions                                                     |
 
 ## Deploy
 
-Vercel's Git integration builds with `bun run build` and serves `dist/` (see `vercel.json`). Pushing to `main` is the release.
+Vercel's Git integration builds with `bun run build` and serves `dist/` (see `vercel.json`). Pushing to `main` is the release. Run `just check-live` after it.
 
 ---
 
