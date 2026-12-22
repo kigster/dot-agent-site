@@ -19,6 +19,7 @@ just lint        # Prettier and astro check
 just test        # unit tests with coverage
 just test-built  # build, then check tags, addresses, pictures and the sitemap in dist/
 just e2e         # build, then Cypress with axe accessibility checks
+just fit         # build, then check in WebKit and Firefox that every page fits
 just ci          # everything CI runs
 just check-live  # read https://dota.gent as crawlers do, after a deploy
 ```

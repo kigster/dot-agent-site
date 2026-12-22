@@ -100,5 +100,6 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 - Astro 7, static output. Shiki (through Astro's `<Code>`) highlights code with a CSS-variables theme.
 - Libraries over hand-written code: Motion, d3-shape, culori, marked, shell-quote, astro-seo, astro-icon, satori, sharp, @astrojs/sitemap, astro-robots-txt.
+- Every page is measured in WebKit and Firefox too (`just fit`), with 4px to spare: they break lines in other places than Chrome.
 - bun unit tests, Prettier, `astro check`, Cypress with cypress-axe, GitHub Actions CI.
 - Vercel builds `main` on every push; pull requests get preview deployments.

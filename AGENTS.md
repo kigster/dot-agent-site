@@ -21,7 +21,7 @@ Instructions for coding agents working on the dota.gent site.
 ## Before you push
 
 ```bash
-just lint && just test && just test-built && just e2e
+just lint && just test && just test-built && just e2e && just fit
 ```
 
 Pushing to `main` deploys to production on Vercel. Work on a branch and open a pull request.

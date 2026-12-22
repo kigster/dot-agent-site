@@ -64,6 +64,10 @@ jobs:
           path: dist
       - name: Cypress
         run: bun run e2e
+      - name: Install WebKit and Firefox
+        run: bunx playwright-core install --with-deps webkit firefox
+      - name: Every page fits a laptop screen in WebKit and Firefox
+        run: bun run fit
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
