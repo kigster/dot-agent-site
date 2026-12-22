@@ -126,6 +126,10 @@ pre {
   overflow-wrap: anywhere;
 }
 
+code.unbroken {
+  white-space: nowrap;
+}
+
 pre.astro-code {
   margin: 0;
   padding: var(--space-5);
@@ -236,7 +240,12 @@ pre.astro-code {
 }
 
 /* Every other section sits on the band colour. */
+main > .section {
+  --section-background: var(--bg);
+}
+
 main > .section:nth-child(odd) {
+  --section-background: var(--band);
   background: var(--band);
 }
 
