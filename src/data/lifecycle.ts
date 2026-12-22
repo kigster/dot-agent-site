@@ -234,14 +234,13 @@ const cards: readonly LifecycleCard[] = [
       },
     ],
     warning: {
-      text: "Without `--backup` it deletes them for good. Even after `dota local gather` you lose:",
+      text: "Without `--backup` it deletes them for good. After `dota local gather`, files your profile's `.gitignore` covers stay on this machine only, and you still lose:",
       items: [
         "marketplace plugins, and plugins for Amp, opencode or Pi alone",
         "the older of two versions, and the skill you did not choose",
         "a skill that differs from one of that name in your profile",
         "a skill with a link that leads out of it",
         "the git history of a skill",
-        "files your profile's `.gitignore` covers: they are copied, but never committed",
       ],
     },
   },

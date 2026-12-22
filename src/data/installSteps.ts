@@ -23,7 +23,7 @@ export const installSteps = [
     summary:
       "every agent's instructions file to `~/.agents/AGENTS.md`, and `~/.agents` into `~/.claude`.",
     detail:
-      "A real file where a link goes is moved aside first, as `<name>.backup.on.<YYYY-MM-DD>`.",
+      "A real instructions file is moved aside first, as `<name>.backup.on.<YYYY-MM-DD>`. Anything of yours in `~/.claude` stays and is reported.",
   },
 ] as const;
 
