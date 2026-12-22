@@ -4,12 +4,13 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Content
 
-- The gem's [README](https://github.com/kigster/dot-agent#readme) on `main` is the source of truth. A command goes on a page only after the pull request that adds it has merged there.
-- Commands still being built live in `src/data/upcoming.ts`, which nothing renders. `tests/upcoming.test.ts` fails when any other source file names one.
-- The site goes live only when the gem is published as version 1.0.0, so it describes a released gem and carries no under-construction notice.
+- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0.
+- What 1.1.0 adds and `main` lacks is taken from its pull request and lives in `src/data/upcoming.ts`, one constant per pull request. Taking a constant out of the `upcoming` list takes its copy off every page. `tests/upcoming.test.ts` keeps those commands out of every other file.
+- The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
+- The site goes live only when the gem is published as version 1.1.0, so it describes a released gem and carries no under-construction notice.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
-- `dota checkout` is always shown with a git address: it does not accept the bare name `generate` takes.
-- The commands section groups commands by job, under five headings: See how it fits together, Create and share your profile, Manage agentic environment, Configuration, and Other.
+- `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
+- The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
 
 ## Audience and job
 
@@ -24,7 +25,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Dark mode adds two derived colours: sage `#C0CDA4` and orange `#EF9868` (from `#FFB87D`). Both carry near-black text.
 - Dark colour-coding tones, in order: sage, `#FFB87D`, orange, `#393A32`.
 - The hero's instruction files sit in rounded boxes, 10px apart, each centred on its wire: orange in dark mode, raised cream in light mode.
-- Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems. In the lifecycle, tones 1 and 2 are the first and the other machines, and tone 3 is what happens later.
+- Fills encode identity: tones 1–4 colour the four install steps (pipeline stage, numbered step), the three filter sources (tab, margin note, gate, installed chips), the three machines and the three gems. In the lifecycle, tones 1 and 2 are the first and the other machines, tone 3 is everyday use, and tone 4 is leaving and what is optional.
 - Sections alternate between the background and a band colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).
 - The navigation bar is fixed to the top, darker than the page at 90% opacity (black in dark mode, `#2B2D24` in light), with links as rounded pills: a yellow `#FFD278` border, filled yellow with dark text on hover.
@@ -48,7 +49,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
 - Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
 - Under reduced motion nothing animates and Replay buttons are hidden.
-- The lifecycle component takes its flow as a property, so a new flow is new data. Where it has no room for two rows it stacks the cards and draws only the wires between neighbours.
+- The lifecycle shows the flow of `dota concept show`, plus `dota local pull`. Its marks tell the same three kinds of command apart, by shape as well as colour.
+- The lifecycle component takes its flow as a property, so a new flow is new data. Where it has no room for three columns it stacks the cards and draws only the wires between neighbours.
 - Below 760px the wiring diagram becomes an `ls -l` listing.
 
 ## Stack

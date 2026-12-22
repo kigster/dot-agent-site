@@ -5,7 +5,7 @@ Instructions for coding agents working on the dota.gent site.
 ## What this is
 
 - The marketing and documentation site for the `dot-agent` gem (executable `dota`).
-- The gem's [README](https://github.com/kigster/dot-agent#readme) is the source of truth for what `dota` does. Never claim a feature it does not describe on `main`. Copy for commands still being built waits in `src/data/upcoming.ts`, which nothing renders.
+- The gem's [README](https://github.com/kigster/dot-agent#readme) is the source of truth for what `dota` does. Never claim a feature it does not describe on `main`, except what the next release adds: that copy comes from its pull request and stays in `src/data/upcoming.ts`.
 
 ## Rules
 
