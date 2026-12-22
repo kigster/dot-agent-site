@@ -1,0 +1,99 @@
+---
+import Prose from "./Prose.astro";
+
+interface Props {
+  /** The two column headings. */
+  head: readonly [string, string];
+  /** A term, its optional code shown under it, and what it means. */
+  rows: readonly { term: string; code?: string; meaning: string }[];
+  /** Set the terms themselves as code. */
+  termsAreCode?: boolean;
+}
+
+const { head, rows, termsAreCode = false } = Astro.props;
+---
+
+<table class="reference">
+  <thead>
+    <tr>
+      {head.map((title) => (
+        <th scope="col">{title}</th>
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr>
+        <th scope="row">
+          {termsAreCode ? <code>{row.term}</code> : row.term}
+          {row.code && <code class="reference__code">{row.code}</code>}
+        </th>
+        <td>
+          <Prose text={row.meaning} />
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .reference {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .reference thead th {
+    padding-bottom: var(--space-3);
+    border-bottom: 4px solid var(--accent);
+    font: 600 var(--step-1) / 1.2 var(--font-heading);
+    text-align: left;
+  }
+
+  .reference tbody th,
+  .reference td {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  .reference tbody th {
+    width: 32%;
+    padding-right: var(--space-6);
+    font-weight: 600;
+  }
+
+  .reference tbody th code {
+    padding: 0;
+    background: none;
+    font-weight: 500;
+  }
+
+  .reference__code {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .reference td {
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 47.5rem) {
+    .reference thead {
+      display: none;
+    }
+
+    .reference tr,
+    .reference tbody th,
+    .reference td {
+      display: block;
+      width: auto;
+    }
+
+    .reference tbody th {
+      padding: var(--space-3) 0 0;
+      border-bottom: 0;
+    }
+  }
+</style>
