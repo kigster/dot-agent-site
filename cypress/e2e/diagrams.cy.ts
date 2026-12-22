@@ -92,6 +92,20 @@ describe("the animated diagrams", () => {
     });
   }
 
+  it("never scrolls sideways when the window narrows after a play", () => {
+    cy.get("[data-pipeline-diagram]").scrollIntoView();
+    cy.get(".pipeline__stage[data-stage='4']", { timeout: 20000 }).should(
+      "have.attr",
+      "data-state",
+      "done",
+    );
+    cy.get("[data-pipeline-diagram]").should("not.have.attr", "data-playing");
+    cy.viewport(360, 900);
+    cy.document().should((document) => {
+      expect(document.documentElement.scrollWidth).to.be.at.most(360);
+    });
+  });
+
   it("shows every diagram in its final state when motion is reduced", () => {
     cy.visitInTheme("/", "dark", { reducedMotion: true });
     cy.get("[data-replay]").should("not.be.visible");

@@ -37,6 +37,8 @@ export async function travel(
     { duration, ease: [0.65, 0, 0.35, 1] },
   );
   await animate(packet, { opacity: 0 }, { duration: 0.15 });
+  // Back to the corner: where it stopped may lie outside a window made narrower.
+  await animate(packet, { x: 0, y: 0 }, { duration: 0 });
 }
 
 /** Fades and slides an element in, the way items arrive in a diagram. */
