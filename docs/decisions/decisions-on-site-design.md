@@ -8,7 +8,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - What 1.1.0 adds and `main` lacks is taken from its pull request and lives in `src/data/upcoming.ts`, one constant per pull request. Taking a constant out of the `upcoming` list takes its copy off every page, and what `main` does shows again. `tests/upcoming.test.ts` keeps those commands out of every other file.
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
-- The site goes live only when the gem is published as version 1.1.0, so it describes a released gem and carries no under-construction notice.
+- This version of the site is merged only after every gem change it describes is on the gem's `main` and the owner has published 1.1.0 on rubygems.org. It describes a released gem, so it carries no under-construction notice.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
@@ -50,7 +50,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
 - Static HTML is the final state; JavaScript rewinds and plays it when it scrolls into view. Replay buttons and tab switches restart a play, superseding the previous one.
 - Under reduced motion nothing animates and Replay buttons are hidden.
-- The lifecycle shows the flow of `dota concept show`, plus `dota local pull`. Its marks tell the same three kinds of command apart, by shape as well as colour.
+- The lifecycle shows the flow of `dota concept show`. Its marks tell the same three kinds of command apart, by shape as well as colour.
 - The lifecycle component takes its flow as a property, so a new flow is new data. Where it has no room for three columns it stacks the cards and draws only the wires between neighbours.
 - Below 760px the wiring diagram becomes an `ls -l` listing.
 

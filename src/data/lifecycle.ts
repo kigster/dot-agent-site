@@ -165,7 +165,7 @@ export const shippedCards: readonly LifecycleCard[] = [
         command: "dota local remove",
         kind: "destructive",
         effect:
-          "Lists what dota installed, asks, then removes it with the local profile. Keeps every file you edited, the hooks it added to your agents, and your repository.",
+          "Lists what dota installed, asks, then removes it with its links, its hooks and the local profile. Keeps every file you edited, and your repository.",
       },
     ],
   },

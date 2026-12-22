@@ -115,32 +115,6 @@ const purge: UpcomingChange = {
   ],
 };
 
-const removeHooks: UpcomingChange = {
-  source: "kigster/dot-agent#69",
-  commands: [
-    {
-      command: "dota local remove",
-      meaning:
-        "List what `dota` installed on this machine, ask, then remove it, its links, its hooks and the local profile. Keeps every file you edited. Alias `r`",
-    },
-  ],
-  cards: [
-    {
-      place: "leave",
-      title: "You stop using dota",
-      tone: 4,
-      steps: [
-        {
-          command: "dota local remove",
-          kind: "destructive",
-          effect:
-            "Lists what dota installed, asks, then removes it with its links, its hooks and the local profile. Keeps every file you edited, and your repository.",
-        },
-      ],
-    },
-  ],
-};
-
 const antigravityInstructions: UpcomingChange = {
   source: "kigster/dot-agent#70",
   instructionFiles: [{ path: "~/.gemini/AGENTS.md", reader: "Antigravity" }],
@@ -254,7 +228,6 @@ const sourceCommits: UpcomingChange = {
 export const upcoming: readonly UpcomingChange[] = [
   gather,
   purge,
-  removeHooks,
   antigravityInstructions,
   sourceCommits,
 ];
