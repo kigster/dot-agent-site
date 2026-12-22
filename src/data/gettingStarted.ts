@@ -30,38 +30,10 @@ export const walkthroughs: readonly Walkthrough[] = [
       "dota install",
     ],
   },
-  {
-    title: "When you change your configuration",
-    lines: [
-      "dota configure --edit    # open it in your editor, then validate it",
-      "dota local commit        # refuses while the configuration is invalid",
-      "dota local push",
-      "dota install",
-    ],
-  },
-  {
-    title: "To bring that change to another machine",
-    lines: ["dota local pull", "dota install"],
-  },
-  {
-    title: "When a skill or plugin changes at its source",
-    lines: [
-      "dota refresh         # move every source to its newest commit and update what dota installed",
-      "dota local commit    # the commits are recorded in your profile",
-      "dota local push",
-    ],
-  },
-  {
-    title: "To bring those updates to another machine",
-    lines: [
-      "dota local pull",
-      "dota install --overwrite    # the same versions; copies you edited are saved first",
-    ],
-    notes: [
-      "Do not run `dota refresh` to catch up. It moves the recorded commits for every machine.",
-    ],
-  },
 ];
+
+export const catchUpNote =
+  "Do not run `dota refresh` to catch up. It moves the recorded commits for every machine.";
 
 export const warnings = [
   "`dota install` runs the installers your configuration lists, often `curl … | sh`. `dota install --dry-run` shows every step without taking it.",

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import { commandGroups, commandPages } from "../src/data/commands";
+import { walkthroughs } from "../src/data/gettingStarted";
 import { lifecycle, routesOf } from "../src/data/lifecycle";
 import { neighbours, oldAnchors, pageAt, pageGroups, pages, trail } from "../src/data/pages";
 import { breadcrumbs } from "../src/data/seo";
@@ -12,6 +13,12 @@ describe("the list of pages", () => {
   test("has no address or heading twice", () => {
     expect(new Set(paths).size).toBe(paths.length);
     expect(new Set(pages.map(({ heading }) => heading)).size).toBe(pages.length);
+  });
+
+  test("counts the lines to copy on the installation page", () => {
+    const lines = walkthroughs[0].lines.filter(Boolean);
+    const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+    expect(pageAt("/install").description).toContain(`${words[lines.length]} lines to copy.`);
   });
 
   test("gives every menu more than one page", () => {

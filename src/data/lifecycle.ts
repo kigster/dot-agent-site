@@ -164,7 +164,7 @@ const cards: readonly LifecycleCard[] = [
         command: "dota install",
         kind: "dota",
         effect:
-          "Installs what you added and removes the skills and plugins you dropped. After a `dota refresh` elsewhere, run it with `--overwrite` to get the same versions.",
+          "Installs what you added and removes the skills and plugins you dropped. After a `dota refresh` elsewhere, run it with `--overwrite` to get the same versions; copies you edited are saved first.",
       },
     ],
   },

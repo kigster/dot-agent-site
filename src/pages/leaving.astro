@@ -6,7 +6,6 @@ import Page from "../layouts/Page.astro";
 ---
 
 <Page>
-  <StepKinds slot="panel" places={["leave", "purge"]} />
-  <LifecycleCard card={cardAt("leave")} />
-  <LifecycleCard card={cardAt("purge")} />
+  <StepKinds slot="panel" places={["leave"]} />
+  <LifecycleCard card={cardAt("leave")} untitled roomy />
 </Page>

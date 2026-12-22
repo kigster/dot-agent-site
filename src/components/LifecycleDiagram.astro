@@ -126,7 +126,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
    * card that gets it, with a wire on each side.
    */
   .lifecycle__grid {
-    --wire-length: 2.25rem;
+    --wire-length: 2.5rem;
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -159,8 +159,8 @@ const layout = places.includes("first") ? "setup" : "everyday";
     grid-area: repository;
     display: grid;
     align-content: center;
-    gap: var(--space-2);
-    padding: var(--space-4);
+    gap: var(--space-1);
+    padding: var(--space-3);
     border: 2px solid var(--accent);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -270,7 +270,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
     margin-top: var(--space-3);
     color: var(--text-muted);
     font-size: 1rem;
@@ -290,6 +290,7 @@ const layout = places.includes("first") ? "setup" : "everyday";
 
     [data-layout="setup"] .lifecycle__repository {
       align-self: start;
+      gap: var(--space-2);
       padding: var(--space-4) var(--space-2);
     }
 

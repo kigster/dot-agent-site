@@ -114,7 +114,7 @@ export const pages: readonly Page[] = [
     heading: "Get started on your first machine",
     title: "Install dota on your first machine | dot-agent",
     description:
-      "Install the dot-agent gem, create your private profile, choose what it installs, look at a dry run, then set up your coding agents. Six lines to copy.",
+      "Install the dot-agent gem, create your private profile, choose what it installs, look at a dry run, then set up your coding agents. Five lines to copy.",
     group: "install",
   },
   {
@@ -168,16 +168,7 @@ export const pages: readonly Page[] = [
     heading: "When something changes",
     title: "When skills or settings change | dot-agent",
     description:
-      "A source has new commits, your configuration changes, or another machine needs that change. The dota commands for each, and where your profile travels.",
-    group: "when",
-  },
-  {
-    path: "/changes",
-    label: "What to type",
-    heading: "What to type for each change",
-    title: "Commands to copy for each change | dot-agent",
-    description:
-      "Commands to copy when you change your configuration, when a skill changes at its source, and when another machine should catch up with either change.",
+      "A source has new commits, your configuration changes, or another machine needs that change. The dota commands for each, drawn as a flow and ready to copy.",
     group: "when",
   },
   {
@@ -191,11 +182,20 @@ export const pages: readonly Page[] = [
   },
   {
     path: "/leaving",
-    label: "Leave or start clean",
-    heading: "You stop using dota, or start clean",
-    title: "Remove dota, or start clean | dot-agent",
+    label: "You stop using dota",
+    heading: "You stop using dota",
+    title: "Remove dota from a machine | dot-agent",
     description:
-      "dota local remove takes out what dota installed and keeps the files you edited. dota local purge deletes the rest: list it first, and keep a backup.",
+      "dota local remove lists what dota installed, asks, then takes it out with its links, its hooks and the local profile. It keeps every file you edited.",
+    group: "when",
+  },
+  {
+    path: "/start-clean",
+    label: "You want to start clean",
+    heading: "You want to start clean",
+    title: "Start clean with dota local purge | dot-agent",
+    description:
+      "dota local purge deletes the skills and plugins dota did not install. List them first, keep a backup, and read what you still lose even with one.",
     group: "when",
   },
   {
