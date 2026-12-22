@@ -1,33 +1,57 @@
-/** The command sequence for a profile's first machine. */
-export const firstMachine = [
-  "gem install dot-agent                 # Ruby 4.0 or newer",
-  "",
-  "dota generate my-agents               # create your profile and publish it as a private GitHub repository",
-  "dota configure                        # choose what it installs, block by block",
-  "dota install --dry-run                # see what it would install",
-  "dota install                          # install it, then say yes to commit and push your profile",
-] as const;
+import { upcoming } from "./upcoming";
 
-/** What `dota generate` needs before it can publish. */
-export const firstMachineNote =
-  "`dota generate` creates the GitHub repository through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. To publish somewhere else, give it the address of an empty repository instead of a name.";
+export interface Walkthrough {
+  title: string;
+  /** Shell lines; the copy button drops the comments. */
+  lines: readonly string[];
+  note?: string;
+}
 
-/** Every machine after the first clones the same profile, by its git address. */
-export const nextMachine = [
-  "gem install dot-agent",
-  "dota checkout git@github.com:you/my-agents   # clone your private profile",
-  "dota install",
-] as const;
-
-/** Bringing skills and plugins up to date with their sources. */
-export const keepCurrent = [
-  "dota refresh     # pull every skill and plugin source again, update what dota installed",
-] as const;
+/** What to type in each situation, in the order a person meets them. */
+export const walkthroughs: readonly Walkthrough[] = [
+  {
+    title: "On your first machine",
+    lines: [
+      "gem install dot-agent            # Ruby 4.0 or newer",
+      "",
+      "dota local generate my-agents    # create your profile and publish it as a private repository",
+      "dota configure                   # choose what it installs",
+      "dota install --dry-run           # see what it would install",
+      "dota install                     # install it, then say yes to commit and push your profile",
+    ],
+    note: "`dota local generate` creates the GitHub repository through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. Without a name it is `dot-agent-$USER`. To publish somewhere else, give it the address of an empty repository.",
+  },
+  {
+    title: "On every machine after that",
+    lines: [
+      "gem install dot-agent",
+      "dota local clone git@github.com:you/my-agents   # clone your private profile",
+      "dota install",
+    ],
+  },
+  {
+    title: "When you change your configuration",
+    lines: [
+      "dota configure --edit    # open it in your editor, then validate it",
+      "dota local commit        # refuses while the configuration is invalid",
+      "dota local push",
+      "dota install",
+    ],
+  },
+  {
+    title: "To bring that change to another machine",
+    lines: ["dota local pull", "dota install"],
+  },
+  {
+    title: "When a skill or plugin changes at its source",
+    lines: ["dota refresh    # pull every source and update what dota installed"],
+  },
+];
 
 export const profileLocation = "~/.config/dot-agent/profile";
 
 /** What a profile holds, from the README. */
-export const profileLayout = [
+export const profileLayout: readonly { path: string; meaning: string }[] = [
   { path: "config/configuration.yml", meaning: "What `install` installs" },
   {
     path: "config/AGENTS.md",
@@ -35,5 +59,7 @@ export const profileLayout = [
   },
   { path: "context/", meaning: "Files every agent may read, installed at `~/.agents/context`" },
   { path: "src/skills, src/plugins", meaning: "Skills and plugins you write yourself" },
+  { path: "src/hooks", meaning: "The scripts your hooks run" },
+  ...upcoming.flatMap((change) => change.profileEntries ?? []),
   { path: ".dot-agent.yml", meaning: "The marker that says the directory is a private profile" },
-] as const;
+];

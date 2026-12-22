@@ -6,7 +6,9 @@ import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
 import { hero, navigation } from "../src/data/site";
 import { machineCommands, machines, machineResults } from "../src/data/machines";
-import { firstMachine, keepCurrent, nextMachine } from "../src/data/gettingStarted";
+import { walkthroughs } from "../src/data/gettingStarted";
+import { hookAgents } from "../src/data/hooks";
+import { startingConfigurations } from "../src/data/startingConfigurations";
 import { configurationBlocks } from "../src/data/configuration";
 
 describe("site content", () => {
@@ -40,29 +42,39 @@ describe("site content", () => {
     expect(configurationBlocks[0].code).toEqual(["sources:"]);
   });
 
+  /** `dota local clone REPO` becomes `dota local clone`: the words before any argument or flag. */
+  const nameOf = (command: string) => command.match(/^dota(?: [a-z]+)*/)![0];
+
   test("every dota command shown in a walkthrough is in the command list", () => {
     const known = commandGroups.flatMap((group) =>
-      group.commands.map((row) => row.command.split(" ")[1]),
+      group.commands.map((row) => nameOf(row.command)),
     );
     const shown = [
       ...hero.steps.map((step) => step.command),
       ...machineCommands,
-      ...firstMachine,
-      ...nextMachine,
-      ...keepCurrent,
+      ...walkthroughs.flatMap((walkthrough) => walkthrough.lines),
       ...lifecycle.cards.flatMap((card) => card.steps.map((step) => step.command)),
-    ].flatMap((text) => [...text.matchAll(/^dota (\S+)/gm)].map((match) => match[1]));
+    ].flatMap((text) => text.match(/^dota .*/gm) ?? []);
     expect(shown.length).toBeGreaterThan(0);
-    for (const name of shown) expect(known).toContain(name);
+    for (const command of shown)
+      expect(known.some((name) => `${command} `.startsWith(`${name} `))).toBe(true);
   });
 
-  test("dota checkout is always given a git address, never a bare name", () => {
-    const text = JSON.stringify([hero, machineCommands, nextMachine, lifecycle]);
-    const addresses = [...text.matchAll(/dota checkout (?:\\\\\\n\s*)?([^\s"\\]+)/g)].map(
+  test("dota local clone is always given a git address, never a bare name", () => {
+    const text = JSON.stringify([hero, machineCommands, walkthroughs, lifecycle]);
+    const addresses = [...text.matchAll(/dota local clone (?:\\\\\\n\s*)?([^\s"\\]+)/g)].map(
       (match) => match[1],
     );
     expect(addresses.length).toBe(4);
     for (const address of addresses) expect(address).toStartWith("git@");
+  });
+
+  test("each starting configuration and each hook agent is named once", () => {
+    for (const names of [
+      startingConfigurations.map((configuration) => configuration.flow),
+      hookAgents.map((agent) => agent.term),
+    ])
+      expect(new Set<string>(names).size).toBe(names.length);
   });
 
   test("every lifecycle step says what it does", () => {

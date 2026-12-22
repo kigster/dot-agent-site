@@ -1,5 +1,7 @@
-/** What `dota install` does, in the order it does it. */
-export const installSteps = [
+import { latestSkillUpdates, replaceDetails, upcoming } from "./upcoming";
+
+/** What `dota install` does on the gem's main branch, in the order it does it. */
+export const shippedInstallSteps = [
   {
     verb: "Installs",
     summary: "every missing entry under `agents:` and `executables:`.",
@@ -26,3 +28,14 @@ export const installSteps = [
       "A real file where a link goes is moved aside first, as `<name>.backup.on.<YYYY-MM-DD>`.",
   },
 ] as const;
+
+export const installSteps = replaceDetails(shippedInstallSteps, upcoming);
+
+/** Empty until the gem tells installing apart from updating. */
+export const skillUpdates = latestSkillUpdates(upcoming).map(({ command, meaning }) => ({
+  term: command,
+  meaning,
+}));
+
+export const installFailure =
+  "When an installer or a source fails, `install` carries on with the rest, then names what failed and exits 1. `refresh` does the same for its sources.";

@@ -1,4 +1,4 @@
-import { upcomingCommands } from "../../src/data/upcoming";
+import { commandGroups } from "../../src/data/commands";
 
 describe("the home page", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
@@ -13,15 +13,15 @@ describe("the home page", () => {
   });
 
   it("explores the setup without running commands", () => {
-    cy.get(".stage:visible").should("contain.text", "dota generate");
+    cy.get(".stage:visible").should("contain.text", "dota local generate");
     cy.get(".step label").last().click();
-    cy.get(".stage:visible").should("contain.text", "dota checkout");
+    cy.get(".stage:visible").should("contain.text", "dota local clone");
     cy.get(".step input").last().focus();
     cy.press(Cypress.Keyboard.Keys.LEFT);
     cy.get(".stage:visible").should("contain.text", "dota install");
   });
 
-  for (const width of [375, 768, 920, 1024, 1440]) {
+  for (const width of [360, 375, 768, 920, 1024, 1440]) {
     it(`keeps each machine command on one line at ${width}px`, () => {
       cy.viewport(width, 900);
       cy.document().then((doc) => doc.fonts.ready);
@@ -80,21 +80,17 @@ describe("the home page", () => {
     cy.get("#get-started .copy-button").first().click();
     cy.get("@writeText").should(
       "have.been.calledWith",
-      "gem install dot-agent\ndota generate my-agents\ndota configure\ndota install --dry-run\ndota install",
+      "gem install dot-agent\ndota local generate my-agents\ndota configure\ndota install --dry-run\ndota install",
     );
     cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
   });
 
   it("lists the commands in groups", () => {
-    cy.get("#commands [scope='rowgroup']").should("have.length", 5);
-    cy.get("#commands tbody [scope='row']").should("have.length", 14);
-  });
-
-  it("names no command the gem has not merged", () => {
-    cy.get("body").then(($body) => {
-      const text = $body[0].textContent!.replace(/\s+/g, " ");
-      for (const command of upcomingCommands) expect(text).not.to.contain(command);
-    });
+    cy.get("#commands [scope='rowgroup']").should("have.length", commandGroups.length);
+    cy.get("#commands tbody [scope='row']").should(
+      "have.length",
+      commandGroups.flatMap((group) => group.commands).length,
+    );
   });
 
   it("serves social preview metadata", () => {

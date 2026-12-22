@@ -1,3 +1,7 @@
+import { lifecycle } from "../../src/data/lifecycle";
+
+const cards = lifecycle.cards.length;
+
 describe("the animated diagrams", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
 
@@ -46,14 +50,14 @@ describe("the animated diagrams", () => {
   });
 
   it("plays the lifecycle from the first machine to the last", () => {
-    cy.get(".lifecycle__card[data-state='waiting']").should("have.length", 5);
+    cy.get(".lifecycle__card[data-state='waiting']").should("have.length", cards);
     cy.get("[data-lifecycle-diagram]").scrollIntoView();
-    cy.get(".lifecycle__card[data-state='done']", { timeout: 30000 }).should("have.length", 5);
+    cy.get(".lifecycle__card[data-state='done']", { timeout: 30000 }).should("have.length", cards);
     cy.get(".lifecycle__steps li").each((step) => {
       cy.wrap(step).should("have.css", "opacity", "1");
     });
     cy.get("[data-lifecycle-diagram] [data-replay]").click();
-    cy.get(".lifecycle__card[data-state='done']").should("have.length.lessThan", 5);
+    cy.get(".lifecycle__card[data-state='done']").should("have.length.lessThan", cards);
   });
 
   it("plays figures taller than a phone held sideways", () => {
@@ -67,6 +71,7 @@ describe("the animated diagrams", () => {
   });
 
   for (const [width, wires] of [
+    [360, 2],
     [375, 2],
     [768, 2],
     [1100, 4],
@@ -92,6 +97,6 @@ describe("the animated diagrams", () => {
     cy.get("[data-replay]").should("not.be.visible");
     cy.get(".machine[data-state='done']").should("have.length", 3);
     cy.get(".pipeline__stage[data-state='waiting']").should("not.exist");
-    cy.get(".lifecycle__card[data-state='done']").should("have.length", 5);
+    cy.get(".lifecycle__card[data-state='done']").should("have.length", cards);
   });
 });

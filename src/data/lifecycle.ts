@@ -1,20 +1,30 @@
 import { profileRepository } from "./machines";
+import { addCards, upcoming } from "./upcoming";
 
-/** One step in a card: a command, or a few lines run together, and what it does. */
+/** What a command does to the machine, as `dota concept show` colours it. */
+export const stepKinds = {
+  dota: "dota command",
+  git: "dota command that runs git",
+  destructive: "destructive command",
+} as const;
+
+/** One step in a card: a command, and what it does. */
 export interface LifecycleStep {
   /** A line ending in a backslash continues on the next, so each fits its card. */
   command: string;
+  kind: keyof typeof stepKinds;
   effect: string;
 }
 
 /** Where a card sits around the repository. The names are grid areas. */
-export type LifecyclePlace = "first" | "next" | "sources" | "configuration" | "last";
+export type LifecyclePlace =
+  "first" | "next" | "sources" | "configuration" | "pull" | "leave" | "gather" | "purge";
 
 /** A situation a person is in, and the commands for it, in order. */
 export interface LifecycleCard {
   place: LifecyclePlace;
   title: string;
-  /** Setting a machine up is 1 or 2; what happens later is 3 or 4. */
+  /** 1 and 2 set a machine up, 3 is everyday use, 4 is leaving and what is optional. */
   tone: 1 | 2 | 3 | 4;
   steps: readonly LifecycleStep[];
 }
@@ -22,7 +32,7 @@ export interface LifecycleCard {
 /** A wire between a card and the repository, labelled with what crosses it. */
 export type LifecycleRoute = { label: string } & (
   | { place: "first" | "configuration"; direction: "toRepository" }
-  | { place: "next" | "last"; direction: "fromRepository" }
+  | { place: "next" | "pull"; direction: "fromRepository" }
 );
 
 export interface Lifecycle {
@@ -37,89 +47,134 @@ export const lifecycleRepository = {
   files: profileRepository.files,
 };
 
-/** The flow with the commands the gem has today. */
+/** The flow `dota concept show` draws, with the commands on the gem's main branch. */
+export const shippedCards: readonly LifecycleCard[] = [
+  {
+    place: "first",
+    title: "Your first machine",
+    tone: 1,
+    steps: [
+      {
+        command: "dota local generate my-agents",
+        kind: "git",
+        effect: "Creates your profile and its private GitHub repository.",
+      },
+      {
+        command: "dota configure",
+        kind: "dota",
+        effect: "Writes your configuration from one dota ships.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Sets up this machine, then offers to commit and push your profile.",
+      },
+      {
+        command: "dota hooks",
+        kind: "dota",
+        effect: "Adds the hooks you declared to each agent.",
+      },
+    ],
+  },
+  {
+    place: "next",
+    title: "Every other machine",
+    tone: 2,
+    steps: [
+      {
+        command: "dota local clone \\\n  git@github.com:you/my-agents",
+        kind: "git",
+        effect: "Clones the profile you pushed.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Sets this machine up the same way.",
+      },
+      {
+        command: "dota hooks",
+        kind: "dota",
+        effect: "Adds the same hooks to each agent.",
+      },
+    ],
+  },
+  {
+    place: "sources",
+    title: "Sources change upstream",
+    tone: 3,
+    steps: [
+      {
+        command: "dota refresh",
+        kind: "dota",
+        effect: "Pulls every source and updates your skills and plugins. Runs no installers.",
+      },
+    ],
+  },
+  {
+    place: "configuration",
+    title: "Your configuration changes",
+    tone: 3,
+    steps: [
+      {
+        command: "dota configure --edit",
+        kind: "dota",
+        effect: "Opens it in your editor, then validates it.",
+      },
+      {
+        command: "dota local commit",
+        kind: "git",
+        effect: "Commits it. Refuses while it is invalid.",
+      },
+      {
+        command: "dota local push",
+        kind: "git",
+        effect: "Updates your private repository.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Applies it to this machine.",
+      },
+    ],
+  },
+  {
+    place: "pull",
+    title: "Another machine needs that change",
+    tone: 3,
+    steps: [
+      {
+        command: "dota local pull",
+        kind: "git",
+        effect: "Brings the profile up to date.",
+      },
+      {
+        command: "dota install",
+        kind: "dota",
+        effect: "Installs what you added and removes the skills and plugins you dropped.",
+      },
+    ],
+  },
+  {
+    place: "leave",
+    title: "You stop using dota",
+    tone: 4,
+    steps: [
+      {
+        command: "dota local remove",
+        kind: "destructive",
+        effect:
+          "Lists what dota installed, asks, then removes it with the local profile. Keeps every file you edited, and your repository.",
+      },
+    ],
+  },
+];
+
 export const lifecycle: Lifecycle = {
-  cards: [
-    {
-      place: "first",
-      title: "Your first machine",
-      tone: 1,
-      steps: [
-        {
-          command: "dota generate my-agents",
-          effect: "Creates your profile and its private GitHub repository.",
-        },
-        {
-          command: "dota configure",
-          effect: "Asks what to install, block by block.",
-        },
-        {
-          command: "dota install",
-          effect: "Sets up this machine, then offers to commit and push your profile.",
-        },
-      ],
-    },
-    {
-      place: "next",
-      title: "Every other machine",
-      tone: 2,
-      steps: [
-        {
-          command: "dota checkout \\\n  git@github.com:you/my-agents",
-          effect: "Clones the profile you pushed.",
-        },
-        {
-          command: "dota install",
-          effect: "Sets this machine up the same way.",
-        },
-      ],
-    },
-    {
-      place: "sources",
-      title: "A skill changed at its source",
-      tone: 3,
-      steps: [
-        {
-          command: "dota refresh",
-          effect: "Pulls every source and updates your skills and plugins. Runs no installers.",
-        },
-      ],
-    },
-    {
-      place: "configuration",
-      title: "You want a different setup",
-      tone: 3,
-      steps: [
-        {
-          command: "dota configure --edit",
-          effect: "Opens your configuration in your editor, then validates it.",
-        },
-        {
-          command: "dota install",
-          effect: "Applies it here, then offers to commit and push it.",
-        },
-      ],
-    },
-    {
-      place: "last",
-      title: "Another machine needs that change",
-      tone: 3,
-      steps: [
-        {
-          command: "cd ~/.config/dot-agent/profile\ngit pull",
-          effect: "Brings the new configuration over.",
-        },
-        {
-          command: "dota install",
-          effect: "Installs what you added and removes the skills and plugins you dropped.",
-        },
-      ],
-    },
-  ],
+  cards: addCards(shippedCards, upcoming),
   routes: [
     { place: "first", direction: "toRepository", label: "push" },
     { place: "next", direction: "fromRepository", label: "clone" },
     { place: "configuration", direction: "toRepository", label: "push" },
-    { place: "last", direction: "fromRepository", label: "pull" },
+    { place: "pull", direction: "fromRepository", label: "pull" },
   ],
 };

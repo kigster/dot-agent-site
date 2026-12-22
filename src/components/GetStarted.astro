@@ -4,43 +4,32 @@ import SectionHead from "./SectionHead.astro";
 import CodeBlock from "./CodeBlock.astro";
 import Prose from "./Prose.astro";
 import MachinesDiagram from "./MachinesDiagram.astro";
-import {
-  firstMachine,
-  firstMachineNote,
-  keepCurrent,
-  nextMachine,
-  profileLayout,
-  profileLocation,
-} from "../data/gettingStarted";
+import { profileLayout, profileLocation, walkthroughs } from "../data/gettingStarted";
 ---
 
 <section class="section" id="get-started" aria-labelledby="get-started-title">
   <div class="wrap">
     <SectionHead id="get-started" title="Get started">
       Your private profile is a git repository in <code>{profileLocation}</code>: the configuration,
-      your own instructions and context, and any skills you write. <code>dota generate</code>{" "}
-      creates it and publishes it as a private GitHub repository. <code>dota checkout</code> clones
-      it onto every other machine.
+      your own instructions and context, and any skills you write. <code>dota local generate</code>{" "}
+      creates it and publishes it as a private GitHub repository. <code>dota local clone</code>{" "}
+      clones it onto every other machine.
     </SectionHead>
 
     <MachinesDiagram />
 
     <div class="start">
-      <div class="start__machine">
-        <h3>On your first machine</h3>
-        <CodeBlock code={firstMachine.join("\n")} lang="shell" copy />
-        <p class="start__note">
-          <Prose text={firstMachineNote} />
-        </p>
-      </div>
-      <div class="start__machine">
-        <h3>On every machine after that</h3>
-        <CodeBlock code={nextMachine.join("\n")} lang="shell" copy />
-      </div>
-      <div class="start__machine">
-        <h3>When a skill or plugin changes at its source</h3>
-        <CodeBlock code={keepCurrent.join("\n")} lang="shell" copy />
-      </div>
+      {walkthroughs.map((walkthrough) => (
+        <div class="start__machine">
+          <h3>{walkthrough.title}</h3>
+          <CodeBlock code={walkthrough.lines.join("\n")} lang="shell" copy />
+          {walkthrough.note && (
+            <p class="start__note">
+              <Prose text={walkthrough.note} />
+            </p>
+          )}
+        </div>
+      ))}
     </div>
 
     <div class="start__lower">
@@ -181,8 +170,15 @@ import {
   }
 
   @media (max-width: 40rem) {
+    .profile tr,
+    .profile th,
+    .profile td {
+      display: block;
+    }
+
     .profile th {
-      white-space: normal;
+      padding-bottom: 0;
+      border-bottom: 0;
     }
   }
 </style>

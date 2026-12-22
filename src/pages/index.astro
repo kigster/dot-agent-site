@@ -6,6 +6,8 @@ import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Drift from "../components/Drift.astro";
 import Configuration from "../components/Configuration.astro";
+import StartingPoints from "../components/StartingPoints.astro";
+import Hooks from "../components/Hooks.astro";
 import InstallSteps from "../components/InstallSteps.astro";
 import GetStarted from "../components/GetStarted.astro";
 import Lifecycle from "../components/Lifecycle.astro";
@@ -43,9 +45,11 @@ const hasDemo = ["setup.cast", "asciinema-player.min.js", "asciinema-player.css"
     )}
     <Drift />
     <Configuration />
+    <StartingPoints />
     <InstallSteps />
     <GetStarted />
     <Lifecycle />
+    <Hooks />
     <Commands />
     <Family />
   </main>

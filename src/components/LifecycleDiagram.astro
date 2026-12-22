@@ -1,7 +1,7 @@
 ---
 import ReplayButton from "./ReplayButton.astro";
 import Prose from "./Prose.astro";
-import { lifecycleRepository, type Lifecycle } from "../data/lifecycle";
+import { lifecycleRepository, stepKinds, type Lifecycle } from "../data/lifecycle";
 
 interface Props {
   flow: Lifecycle;
@@ -33,7 +33,7 @@ const { flow } = Astro.props;
         <h3 class="lifecycle__title">{card.title}</h3>
         <ol class="lifecycle__steps">
           {card.steps.map((step) => (
-            <li>
+            <li data-kind={step.kind}>
               <code class="lifecycle__command">{step.command}</code>
               <span class="lifecycle__effect">
                 <Prose text={step.effect} />
@@ -53,11 +53,17 @@ const { flow } = Astro.props;
       >
         <span class="lifecycle__end" data-end="repository" />
         <span class="lifecycle__label">{route.label}</span>
-        {route.place === "last" && <span class="lifecycle__corner" data-corner />}
+        {route.place === "pull" && <span class="lifecycle__corner" data-corner />}
         <span class="lifecycle__end" data-end="card" />
       </div>
     ))}
   </div>
+
+  <ul class="lifecycle__legend" aria-label="What the marks mean">
+    {Object.entries(stepKinds).map(([kind, label]) => (
+      <li data-kind={kind}>{label}</li>
+    ))}
+  </ul>
 
   <div class="lifecycle__foot">
     <figcaption id="lifecycle-caption">
@@ -142,13 +148,16 @@ const { flow } = Astro.props;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "first"
-      "push"
+      "wire-first"
       "repository"
-      "clone"
+      "wire-next"
       "next"
       "sources"
       "configuration"
-      "last";
+      "pull"
+      "leave"
+      "gather"
+      "purge";
   }
 
   .lifecycle__packet {
@@ -229,9 +238,24 @@ const { flow } = Astro.props;
     margin-top: var(--space-5);
   }
 
-  .lifecycle__card[data-place="last"] {
-    grid-area: last;
+  .lifecycle__card[data-place="pull"] {
+    grid-area: pull;
     margin-top: var(--space-5);
+  }
+
+  .lifecycle__card[data-place="leave"] {
+    grid-area: leave;
+    margin-top: var(--space-6);
+  }
+
+  .lifecycle__card[data-place="gather"] {
+    grid-area: gather;
+    margin-top: var(--space-6);
+  }
+
+  .lifecycle__card[data-place="purge"] {
+    grid-area: purge;
+    margin-top: var(--space-6);
   }
 
   .lifecycle__card[data-state="waiting"] {
@@ -259,7 +283,7 @@ const { flow } = Astro.props;
     list-style: none;
   }
 
-  /* A dot per command, joined by a line: run them in this order. */
+  /* A mark per command, joined by a line: run them in this order. */
   .lifecycle__steps li {
     position: relative;
     display: grid;
@@ -272,6 +296,44 @@ const { flow } = Astro.props;
     position: absolute;
     left: 0;
     top: 0.35rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--accent);
+    z-index: 1;
+  }
+
+  /* The kinds `dota concept show` colours, told apart by shape as well. */
+  .lifecycle [data-kind="git"]::before {
+    border: 2px solid var(--highlight);
+    border-radius: 0;
+    background: var(--bg-raised);
+  }
+
+  .lifecycle [data-kind="destructive"]::before {
+    border-radius: 0;
+    background: var(--text);
+    rotate: 45deg;
+  }
+
+  .lifecycle__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  .lifecycle__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .lifecycle__legend li::before {
+    content: "";
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
@@ -313,16 +375,16 @@ const { flow } = Astro.props;
   }
 
   .lifecycle__wire[data-route="first"] {
-    grid-area: push;
+    grid-area: wire-first;
     flex-direction: column-reverse;
   }
 
   .lifecycle__wire[data-route="next"] {
-    grid-area: clone;
+    grid-area: wire-next;
   }
 
   .lifecycle__wire[data-route="configuration"],
-  .lifecycle__wire[data-route="last"] {
+  .lifecycle__wire[data-route="pull"] {
     display: none;
   }
 
@@ -337,7 +399,7 @@ const { flow } = Astro.props;
   .lifecycle__label {
     position: relative;
     padding: 0 var(--space-2);
-    background: var(--band);
+    background: var(--section-background);
     color: var(--text);
     font-size: var(--step--1);
     line-height: 1.4;
@@ -374,7 +436,7 @@ const { flow } = Astro.props;
 
   /*
    * With room, the repository sits between the machines. What happens later
-   * fills the second row, and the change you push goes up to the repository
+   * fills the rows below, and the change you push goes up to the repository
    * and out to the machine on the right.
    */
   @container (width >= 60rem) {
@@ -383,14 +445,15 @@ const { flow } = Astro.props;
         minmax(0, 1.2fr) 5rem minmax(0, 1fr)
         5rem minmax(0, 1.2fr);
       grid-template-areas:
-        "first push repository clone next"
+        "first wire-first repository wire-next next"
         ". . up branch ."
-        "sources . configuration pull last";
+        "sources . configuration wire pull"
+        "leave . gather . purge";
     }
 
     .lifecycle__card[data-place="sources"],
     .lifecycle__card[data-place="configuration"],
-    .lifecycle__card[data-place="last"] {
+    .lifecycle__card[data-place="pull"] {
       margin-top: 0;
     }
 
@@ -421,7 +484,7 @@ const { flow } = Astro.props;
 
     .lifecycle__wire[data-route="first"] [data-end="repository"]::after,
     .lifecycle__wire[data-route="next"] [data-end="card"]::after,
-    .lifecycle__wire[data-route="last"] [data-end="card"]::after {
+    .lifecycle__wire[data-route="pull"] [data-end="card"]::after {
       left: auto;
       right: 0;
       bottom: -6px;
@@ -444,7 +507,7 @@ const { flow } = Astro.props;
     }
 
     /* An elbow: down from the clone wire, then right into the last card's title. */
-    .lifecycle__wire[data-route="last"] {
+    .lifecycle__wire[data-route="pull"] {
       --below: calc(-1 * var(--space-5));
       grid-row: 1 / 3;
       grid-column: 4;
@@ -453,29 +516,29 @@ const { flow } = Astro.props;
       margin-top: var(--wire-drop);
     }
 
-    .lifecycle__wire[data-route="last"]::before {
+    .lifecycle__wire[data-route="pull"]::before {
       inset: 0 0 var(--below) calc(50% - 1px);
       border-bottom: 2px solid var(--accent);
     }
 
-    .lifecycle__wire[data-route="last"] .lifecycle__label {
+    .lifecycle__wire[data-route="pull"] .lifecycle__label {
       position: absolute;
       bottom: var(--space-4);
       left: 50%;
       transform: translateX(-50%);
     }
 
-    .lifecycle__wire[data-route="last"] [data-end="repository"],
-    .lifecycle__wire[data-route="last"] .lifecycle__corner {
+    .lifecycle__wire[data-route="pull"] [data-end="repository"],
+    .lifecycle__wire[data-route="pull"] .lifecycle__corner {
       position: absolute;
       left: 50%;
     }
 
-    .lifecycle__wire[data-route="last"] .lifecycle__corner {
+    .lifecycle__wire[data-route="pull"] .lifecycle__corner {
       bottom: var(--below);
     }
 
-    .lifecycle__wire[data-route="last"] [data-end="card"] {
+    .lifecycle__wire[data-route="pull"] [data-end="card"] {
       position: absolute;
       right: 0;
       bottom: calc(var(--below) + 1px);

@@ -1,3 +1,5 @@
+import { addCommands, upcoming } from "./upcoming";
+
 export interface CommandRow {
   command: string;
   meaning: string;
@@ -8,34 +10,57 @@ export interface CommandGroup {
   commands: readonly CommandRow[];
 }
 
-/** Every command `dota` has, grouped by the job it does. */
-export const commandGroups: readonly CommandGroup[] = [
+/** The commands on the gem's main branch, under the headings of `dota --help`. */
+export const shippedCommandGroups: readonly CommandGroup[] = [
   {
     title: "See how it fits together",
     commands: [
       {
         command: "dota concept explain",
         meaning:
-          "Explain in words what `dota` does, on the terminal. `--less` shows it in `less`; `--markdown` and `--pdf` open it in your default application",
+          "Explain in words what `dota` does, on the terminal. `--less` pages it, `--markdown` and `--pdf` open it in your default application, and `-o FILE` saves it instead",
       },
       {
         command: "dota concept show",
-        meaning: "Draw how you use `dota`, from a new machine to leaving, as boxes and arrows",
+        meaning:
+          "Draw how you use `dota`, from a new machine to leaving, as boxes and arrows coloured by what each command does",
+      },
+      {
+        command: "dota concept mermaid",
+        meaning: "Open the same flowcharts in your browser, drawn by Mermaid",
       },
     ],
   },
   {
-    title: "Create and share your profile",
+    title: "Your private profile",
     commands: [
       {
-        command: "dota generate REPO [DIRECTORY]",
+        command: "dota local generate [REPO]",
         meaning:
-          "Create your private profile in `~/.config/dot-agent/profile` and publish it to REPO: a name for a new private GitHub repository, or the address of an empty one",
+          "Create your profile and publish it as a private GitHub repository, `dot-agent-$USER` unless you name another. REPO can also be the address of an empty repository. Alias `g`",
       },
       {
-        command: "dota checkout REPO",
+        command: "dota local commit",
         meaning:
-          "Clone your private profile repository into the profile directory. REPO is any address `git clone` accepts",
+          "Check the configuration, then commit every change in the profile. `-m` sets the message. Alias `c`",
+      },
+      {
+        command: "dota local push",
+        meaning: "Push the profile's commits to `origin`. Alias `p`",
+      },
+      {
+        command: "dota local pull",
+        meaning: "Fast-forward the profile to `origin`. Stops when it has local changes",
+      },
+      {
+        command: "dota local clone REPO",
+        meaning:
+          "Clone your profile into the profile directory. REPO is any address `git clone` accepts. Alias `l`",
+      },
+      {
+        command: "dota local remove",
+        meaning:
+          "List what `dota` installed on this machine, ask, then remove it, its links and the local profile. Keeps every file you edited. Alias `r`",
       },
     ],
   },
@@ -65,6 +90,11 @@ export const commandGroups: readonly CommandGroup[] = [
         command: "dota executables [VERB] […]",
         meaning: "The same, for the `executables:` block",
       },
+      {
+        command: "dota hooks [AGENT…]",
+        meaning:
+          "Install the hooks the configuration declares into each coding agent, or only the ones you name",
+      },
     ],
   },
   {
@@ -73,7 +103,7 @@ export const commandGroups: readonly CommandGroup[] = [
       {
         command: "dota configure",
         meaning:
-          "Write the configuration from the shipped one, block by block. `--edit` opens the one you have in your editor and validates it",
+          "Write the configuration from one the gem ships, or block by block. `--flow` picks one without asking; `--edit` opens yours in your editor, then validates it",
       },
       {
         command: "dota config validate [FILE]",
@@ -91,5 +121,10 @@ export const commandGroups: readonly CommandGroup[] = [
   },
 ];
 
+export const commandGroups = addCommands(shippedCommandGroups, upcoming);
+
 export const commandFootnote =
-  "Every command that writes takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
+  "Every command that changes your profile, your configuration or what is installed takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
+
+export const breakingChanges =
+  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";

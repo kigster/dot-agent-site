@@ -1,7 +1,7 @@
 ---
 import SectionHead from "./SectionHead.astro";
 import Prose from "./Prose.astro";
-import { commandFootnote, commandGroups } from "../data/commands";
+import { breakingChanges, commandFootnote, commandGroups } from "../data/commands";
 ---
 
 <section class="section" id="commands" aria-labelledby="commands-title">
@@ -40,6 +40,9 @@ import { commandFootnote, commandGroups } from "../data/commands";
     </table>
     <p class="commands__note">
       <Prose text={commandFootnote} />
+    </p>
+    <p class="commands__note">
+      <Prose text={breakingChanges} />
     </p>
   </div>
 </section>

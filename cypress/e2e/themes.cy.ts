@@ -1,9 +1,11 @@
 const sections = [
   "#drift",
   "#configuration",
+  "#starting-points",
   "#install-steps",
   "#get-started",
   "#lifecycle",
+  "#hooks",
   "#commands",
 ];
 
@@ -31,14 +33,16 @@ describe("themes", () => {
     });
   });
 
-  it("keeps every section readable on a phone without sideways scrolling", () => {
-    cy.viewport(375, 812);
-    cy.visitInTheme("/", "light");
-    sections.forEach((section) => cy.get(section).should("be.visible"));
-    cy.document().then((document) => {
-      expect(document.documentElement.scrollWidth).to.be.at.most(375);
+  for (const width of [360, 375]) {
+    it(`keeps every section readable at ${width}px without sideways scrolling`, () => {
+      cy.viewport(width, 812);
+      cy.visitInTheme("/", "light");
+      sections.forEach((section) => cy.get(section).should("be.visible"));
+      cy.document().then((document) => {
+        expect(document.documentElement.scrollWidth).to.be.at.most(width);
+      });
     });
-  });
+  }
 });
 
 describe("the 404 page", () => {

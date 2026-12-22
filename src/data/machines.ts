@@ -16,7 +16,7 @@ export const machines = [
  * ending in a backslash continues on the next, so each fits its card.
  */
 export const machineCommands = [
-  "dota checkout \\\n  git@github.com:you/my-agents",
+  "dota local clone \\\n  git@github.com:you/my-agents",
   "dota install",
 ] as const;
 

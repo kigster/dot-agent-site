@@ -41,7 +41,7 @@ export const configurationBlocks = [
   },
 ] as const;
 
-/** The three lists a configuration holds. */
+/** The blocks a configuration holds. */
 export const configurationLists = [
   { key: "agents:", meaning: "the coding agents and their install lines" },
   { key: "executables:", meaning: "everything else that should be on PATH" },
@@ -50,4 +50,5 @@ export const configurationLists = [
     meaning:
       "where skills and plugins come from: a repository, a command, a framework, the gem's own skills, or your private profile's src/",
   },
+  { key: "hooks:", meaning: "programs the agents run at fixed points of a session" },
 ] as const;
