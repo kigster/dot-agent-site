@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import headingFont from "@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url";
 import bodyFont from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
+import codeFont from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import "../styles/global.css";
 import { darkTheme, lightTheme, themesAsCss } from "../data/tokens";
 import { socialCard, socialCardAlt, socialCardPath } from "../data/seo";
@@ -81,7 +82,7 @@ const preview = {
       content={lightTheme.nav}
       data-theme-color="light"
     />
-    {[headingFont, bodyFont].map((font) => (
+    {[headingFont, bodyFont, codeFont].map((font) => (
       <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     ))}
     <style is:global set:html={themesAsCss()}></style>
@@ -105,11 +106,15 @@ const preview = {
         set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
       />
     )}
+    <!-- The next page fades in only once it is whole. -->
+    <link rel="expect" href="#page-end" blocking="render" />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
     <slot />
+    <span id="page-end" hidden></span>
   </body>
 </html>

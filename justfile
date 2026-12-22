@@ -47,5 +47,10 @@ github-card: setup
 e2e: build
     @bun run e2e
 
+# Check in WebKit and Firefox that every page fits a laptop screen
+fit: build
+    @bunx playwright-core install webkit firefox
+    @bun run fit
+
 # Everything CI runs
-ci: lint test test-built e2e
+ci: lint test test-built e2e fit

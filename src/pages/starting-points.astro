@@ -1,0 +1,20 @@
+---
+import ReferenceTable from "../components/ReferenceTable.astro";
+import { startingConfigurations } from "../data/startingConfigurations";
+import Page from "../layouts/Page.astro";
+
+const rows = startingConfigurations.map(({ term, flow, meaning }) => ({
+  term,
+  code: `--flow ${flow}`,
+  meaning,
+}));
+---
+
+<Page>
+  <p slot="panel">
+    <code>dota</code> ships with several opinionated default configurations.{" "}
+    <code>dota configure</code> asks which one to start from, or takes your answer from{" "}
+    <code>--flow</code>.
+  </p>
+  <ReferenceTable head={["Configuration", "What it installs"]} rows={rows} />
+</Page>

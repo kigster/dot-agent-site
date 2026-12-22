@@ -1,4 +1,5 @@
 ---
+import ReplayButton from "./ReplayButton.astro";
 import { convergingLinks } from "../lib/diagram";
 import { instructionLinks, instructionsProfile, instructionsTarget } from "../data/symlinks";
 
@@ -9,6 +10,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 
 <figure
   class="links"
+  data-links-diagram
   aria-labelledby="links-caption"
   style={`--row-height: ${ROW_HEIGHT}px; --wire-width: ${WIRE_WIDTH}px; --row-count: ${instructionLinks.length}`}
 >
@@ -52,9 +54,12 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
       </div>
     </div>
   </div>
-  <figcaption id="links-caption" class="links__caption">
-    Each agent reads its instructions through a relative symlink to one file.
-  </figcaption>
+  <div class="links__foot">
+    <figcaption id="links-caption">
+      Each agent reads its instructions through a relative symlink to one file.
+    </figcaption>
+    <ReplayButton />
+  </div>
 </figure>
 
 <style>
@@ -62,7 +67,8 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     /* Space between neighbouring file boxes. */
     --box-gap: 10px;
     --box-radius: 10px;
-    margin: 0;
+    width: fit-content;
+    margin: 0 auto;
   }
 
   /*
@@ -95,12 +101,12 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
   .links__profile code {
     white-space: nowrap;
     color: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.84rem;
     font-weight: 500;
   }
 
   .links__profile span {
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.35;
   }
 
@@ -145,7 +151,7 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     border-radius: 999px;
     background: var(--bg);
     color: var(--accent-text);
-    font: 500 0.8125rem / 1.4 var(--font-code);
+    font: 500 0.84rem / 1.4 var(--font-code);
   }
 
   /* The line only stretches along itself. A non-scaling stroke would cut its dash short. */
@@ -214,12 +220,13 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
     color: var(--on-node);
     font-size: 0.875rem;
     font-weight: 500;
+    line-height: 1.2;
   }
 
   .links__reader {
     color: var(--on-node-muted);
-    font-size: 0.875rem;
-    line-height: 1.3;
+    font-size: 1rem;
+    line-height: 1.2;
   }
 
   .links__arrow {
@@ -271,40 +278,19 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 
   .links__target span {
     color: inherit;
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.35;
   }
 
-  .links__caption {
-    margin-top: var(--space-5);
+  .links__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
     color: var(--text-muted);
-    font-size: var(--step--1);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .links__target {
-      animation: target-arrive 600ms ease-out 1.35s both;
-    }
-  }
-
-  @keyframes target-arrive {
-    from {
-      border-color: var(--rule);
-      background: var(--bg-raised);
-      color: var(--text);
-      box-shadow: 0 0 0 0 transparent;
-    }
-    /* The fill switches at once: half way between, its text is unreadable. */
-    1% {
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-    to {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: var(--on-accent);
-      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent);
-    }
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   /* Narrow screens: the diagram becomes an `ls -l` listing. */
@@ -367,66 +353,31 @@ const geometry = convergingLinks(instructionLinks.length, ROW_HEIGHT, WIRE_WIDTH
 </style>
 
 <script>
-  import { animate, inView, stagger } from "motion";
-  import { prefersReducedMotion } from "../scripts/motionKit";
+  import { stagger } from "motion";
+  import { animate, playOnRequest } from "../scripts/motionKit";
 
-  /**
-   * The wires draw in once, then pulses travel down each symlink into
-   * AGENTS.md for as long as the diagram is on screen.
-   */
-  document.querySelectorAll<SVGElement>(".links__wires").forEach((wires) => {
-    if (prefersReducedMotion()) return;
-    const wireLines = [...wires.querySelectorAll<SVGPathElement>(".links__wire")];
-    const pulses = [...wires.querySelectorAll<SVGPathElement>(".links__pulse")];
+  document.querySelectorAll<HTMLElement>("[data-links-diagram]").forEach((root) => {
+    const all = (selector: string) => [...root.querySelectorAll<SVGElement>(selector)];
+    const wires = all(".links__wire, .links__drop-wire");
+    const pulses = all(".links__pulse, .links__drop-pulse");
 
-    animate(
-      wireLines,
-      { strokeDashoffset: [1, 0] },
-      { duration: 0.9, delay: stagger(0.12, { startDelay: 0.25 }), ease: [0.65, 0, 0.25, 1] },
-    );
-
-    // The profile's line draws down into the target, then pulses with the rest.
-    const figure = wires.closest(".links")!;
-    const dropWire = figure.querySelector<SVGPathElement>(".links__drop-wire");
-    const dropPulse = figure.querySelector<SVGPathElement>(".links__drop-pulse");
-    // "merge" appears once the line has drawn into the target.
-    const mergeLabel = figure.querySelector<HTMLElement>(".links__merge");
-    if (mergeLabel) {
-      animate(mergeLabel, { opacity: [0, 1], scale: [0.85, 1] }, { duration: 0.35, delay: 1.5 });
-    }
-    if (dropWire) {
-      animate(
-        dropWire,
-        { strokeDashoffset: [1, 0] },
-        { duration: 0.6, delay: 0.25, ease: "easeOut" },
-      );
-    }
-
-    const loops = pulses.map((pulse, index) =>
-      animate(
-        pulse,
-        { strokeDashoffset: [0.08, -1] },
-        {
-          duration: 1.4,
-          ease: "easeIn",
-          delay: 1.6 + index * 0.35,
-          repeat: Infinity,
-          repeatDelay: 1.4,
-        },
-      ),
-    );
-    if (dropPulse) {
-      loops.push(
-        animate(
-          dropPulse,
+    // The wires draw in, then a pulse travels down each into AGENTS.md.
+    playOnRequest(root, {
+      rewind() {
+        wires.forEach((wire) => (wire.style.strokeDashoffset = "1"));
+      },
+      async play() {
+        await animate(
+          wires,
+          { strokeDashoffset: [1, 0] },
+          { duration: 0.9, delay: stagger(0.12), ease: [0.65, 0, 0.25, 1] },
+        );
+        await animate(
+          pulses,
           { strokeDashoffset: [0.12, -1] },
-          { duration: 1.1, ease: "easeIn", delay: 1.2, repeat: Infinity, repeatDelay: 2.2 },
-        ),
-      );
-    }
-    inView(wires, () => {
-      loops.forEach((loop) => loop.play());
-      return () => loops.forEach((loop) => loop.pause());
+          { duration: 1.4, delay: stagger(0.2), ease: "easeIn" },
+        );
+      },
     });
   });
 </script>

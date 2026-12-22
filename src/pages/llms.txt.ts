@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { commandGroups } from "../data/commands";
-import { homeMeta } from "../data/seo";
+import { pages } from "../data/pages";
 import { hero, site } from "../data/site";
 
 /**
@@ -9,7 +9,7 @@ import { hero, site } from "../data/site";
  */
 const text = `# ${site.gemName}
 
-> ${homeMeta.description}
+> ${pages[0].description}
 
 ${hero.lead}
 
@@ -19,7 +19,13 @@ ${hero.lead}
 
 - [README](${site.readmeUrl}): the problem, how to start, and every breaking change
 - [CONFIGURATION.md](${site.configurationDocsUrl}): every key of the configuration file
-- [Website](${site.url}/): the same in pictures, with what to run in each situation
+
+## Pages of this site
+
+${pages
+  .slice(1)
+  .map(({ path, heading, description }) => `- [${heading}](${site.url}${path}): ${description}`)
+  .join("\n")}
 
 ## Links
 

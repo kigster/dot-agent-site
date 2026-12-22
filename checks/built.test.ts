@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { parse } from "node-html-parser";
 import sharp from "sharp";
 import { socialCard } from "../src/data/seo";
+import { oldAnchors, pages as sitePages } from "../src/data/pages";
 import { site } from "../src/data/site";
 import { readPageTags, sitemapLocations } from "../src/lib/pageTags";
 
@@ -23,10 +24,12 @@ const publicPages = pages.filter(({ path }) => path !== "404.html");
 const home = pages.find(({ path }) => path === "index.html")!;
 
 const addressOf = (path: string) =>
-  `${site.url}/${path.replace(/index\.html$/, "").replace(/\.html$/, "")}`;
+  path === "index.html" ? `${site.url}/` : `${site.url}/${path.replace(/(\/index)?\.html$/, "")}`;
 
-test("there is a home page and a 404 page", () => {
-  expect(pages.map(({ path }) => path)).toContain("index.html");
+test("there is every page of the list, and a 404 page", () => {
+  expect(publicPages.map(({ path }) => addressOf(path)).toSorted()).toEqual(
+    sitePages.map(({ path }) => `${site.url}${path}`).toSorted(),
+  );
   expect(pages.map(({ path }) => path)).toContain("404.html");
 });
 
@@ -94,6 +97,36 @@ describe.each(publicPages)("$path", ({ path, html, tags }) => {
     levels.slice(1).forEach((level, i) => expect(level).toBeLessThanOrEqual(levels[i] + 1));
   });
 
+  test("leads to every other page, never to a place on a long one", () => {
+    const own = document
+      .querySelectorAll("a[href]")
+      .map((link) => link.getAttribute("href")!)
+      .filter((href) => href.startsWith("/") || href.startsWith("#"));
+    expect(own.filter((href) => href.includes("#"))).toEqual(["#main"]);
+    const addresses = publicPages.map((page) => addressOf(page.path));
+    for (const href of own.filter((link) => link !== "#main"))
+      expect(addresses).toContain(new URL(href, site.url).href);
+    const header = document.querySelectorAll("header a").map((link) => link.getAttribute("href"));
+    for (const page of sitePages) expect(header).toContain(page.path);
+  });
+
+  test("marks itself in the navigation, once for each size of screen", () => {
+    const marked = document
+      .querySelectorAll('header a[aria-current="page"]')
+      .map((link) => `${site.url}${link.getAttribute("href")}`);
+    expect(new Set(marked)).toEqual(new Set([addressOf(path)]));
+  });
+
+  test("says where it sits", () => {
+    if (path === "index.html") return;
+    const [breadcrumb] = tags.structuredData as [
+      { "@type": string; itemListElement: Array<{ item: string }> },
+    ];
+    expect(breadcrumb["@type"]).toBe("BreadcrumbList");
+    expect(breadcrumb.itemListElement[0].item).toBe(`${site.url}/`);
+    expect(breadcrumb.itemListElement.at(-1)!.item).toBe(addressOf(path));
+  });
+
   test("links only to anchors that exist", () => {
     for (const link of document.querySelectorAll('a[href^="#"]')) {
       expect(document.getElementById(link.getAttribute("href")!.slice(1))).not.toBeNull();
@@ -155,7 +188,7 @@ describe("structured data", () => {
     { "@context": string; "@graph": Array<Record<string, unknown>> },
   ];
   const nodes = graph["@graph"];
-  const visible = parse(home.html).querySelector("body")!.text;
+  const visible = publicPages.map(({ html }) => parse(html).querySelector("body")!.text).join(" ");
 
   test("names the site, the software and its author", () => {
     expect(home.tags.structuredData).toHaveLength(1);
@@ -176,7 +209,7 @@ describe("structured data", () => {
     references.forEach((id) => expect(ids).toContain(id));
   });
 
-  test("says nothing the page does not", () => {
+  test("says nothing the pages do not", () => {
     const software = nodes[1];
     for (const fact of [
       software.name,
@@ -194,6 +227,13 @@ describe("structured data", () => {
       expect(software).not.toHaveProperty(unstated);
     }
   });
+});
+
+test("the home page sends links to its old sections on", () => {
+  for (const [id, path] of Object.entries(oldAnchors)) {
+    expect(home.html).toContain(JSON.stringify(id));
+    expect(existsSync(join(dist, path, "index.html"))).toBeTrue();
+  }
 });
 
 describe("the sitemap and robots.txt", () => {

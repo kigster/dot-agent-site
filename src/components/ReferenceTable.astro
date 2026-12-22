@@ -4,17 +4,24 @@ import Prose from "./Prose.astro";
 interface Props {
   /** The two column headings. */
   head: readonly [string, string];
-  /** A term, its optional code shown under it, and what it means. */
+  /** A term, its optional code shown after it, and what it means. */
   rows: readonly { term: string; code?: string; meaning: string }[];
+  /** A title for the table, in place of its column headings, which only screen readers get. */
+  caption?: string;
   /** Set the terms themselves as code. */
   termsAreCode?: boolean;
+  /** Give the terms, when they are sentences, as much room as the meanings. */
+  even?: boolean;
+  /** Larger rows, for a table alone on its page. */
+  roomy?: boolean;
 }
 
-const { head, rows, termsAreCode = false } = Astro.props;
+const { head, rows, caption, termsAreCode = false, even = false, roomy = false } = Astro.props;
 ---
 
-<table class="reference">
-  <thead>
+<table class:list={["reference", { even, roomy, "with-code": rows.some(({ code }) => code) }]}>
+  {caption && <caption>{caption}</caption>}
+  <thead class:list={{ "visually-hidden": caption }}>
     <tr>
       {head.map((title) => (
         <th scope="col">{title}</th>
@@ -40,10 +47,13 @@ const { head, rows, termsAreCode = false } = Astro.props;
   .reference {
     width: 100%;
     border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
+  caption,
   .reference thead th {
-    padding-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
     border-bottom: 4px solid var(--accent);
     font: 600 var(--step-1) / 1.2 var(--font-heading);
     text-align: left;
@@ -51,7 +61,7 @@ const { head, rows, termsAreCode = false } = Astro.props;
 
   .reference tbody th,
   .reference td {
-    padding: var(--space-3) 0;
+    padding: 0.55rem 0;
     border-bottom: 1px solid var(--rule);
     vertical-align: top;
     text-align: left;
@@ -59,8 +69,30 @@ const { head, rows, termsAreCode = false } = Astro.props;
 
   .reference tbody th {
     width: 32%;
-    padding-right: var(--space-6);
+    padding-right: var(--space-5);
     font-weight: 600;
+  }
+
+  .even tbody th {
+    width: 42%;
+  }
+
+  .with-code tbody th {
+    width: 36%;
+  }
+
+  .even {
+    font-size: 1.0625rem;
+  }
+
+  .even tbody :is(th, td),
+  .roomy tbody :is(th, td) {
+    padding-block: var(--space-4);
+  }
+
+  .roomy {
+    font-size: var(--step-0);
+    line-height: 1.5;
   }
 
   .reference tbody th code {
@@ -70,7 +102,8 @@ const { head, rows, termsAreCode = false } = Astro.props;
   }
 
   .reference__code {
-    display: block;
+    margin-left: var(--space-2);
+    white-space: nowrap;
     color: var(--text-muted);
     font-size: var(--step--1);
   }
@@ -92,8 +125,12 @@ const { head, rows, termsAreCode = false } = Astro.props;
     }
 
     .reference tbody th {
-      padding: var(--space-3) 0 0;
+      padding-bottom: 0;
       border-bottom: 0;
+    }
+
+    .reference td {
+      padding-top: 0;
     }
   }
 </style>

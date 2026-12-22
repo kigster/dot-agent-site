@@ -8,35 +8,24 @@ import { notFoundMeta } from "../data/seo";
 <Base {...notFoundMeta} noindex>
   <SiteHeader />
   <main id="main" class="not-found">
-    <div class="wrap not-found__body">
-      <h1>No such file or directory</h1>
-      <p>
-        This page does not exist. <a href="/">Go to the dota.gent home page</a>.
-      </p>
-    </div>
+    <h1>No such file or directory</h1>
+    <p>
+      This page does not exist. <a href="/">Go to the dota.gent home page</a>.
+    </p>
   </main>
   <SiteFooter />
 </Base>
 
 <style>
   .not-found {
-    min-height: 80vh;
-    background: var(--bg);
-    color: var(--text);
-  }
-
-  .not-found__body {
     display: grid;
+    align-content: center;
     gap: var(--space-5);
-    padding-block: var(--space-9);
+    padding: var(--page-top) var(--gutter);
   }
 
   h1 {
-    font-size: var(--step-display);
     max-width: 16ch;
-  }
-
-  a {
-    color: var(--accent-text);
+    font-size: clamp(2.75rem, 5.6vw + 0.5rem, 6rem);
   }
 </style>

@@ -1,15 +1,46 @@
-import { animate, inView } from "motion";
+import { animate as start, type AnimationOptions, type DOMKeyframesDefinition } from "motion";
 
 /**
- * Shared helpers for the site's diagrams. Every diagram renders its final
- * state as static HTML; these helpers rewind it and play it forward.
+ * Shared helpers for the site's diagrams. Every diagram is static HTML in its
+ * final state, and stays so until a visitor presses Replay.
  */
 
 export const prefersReducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * A page holds one diagram, so one play runs at a time. When it is ended its
+ * animations stop, and what it was waiting for never comes, so an ended play
+ * changes nothing more.
+ */
+let currentPlay = 0;
+const running = new Set<{ complete(): void }>();
+
+function endPlay(): void {
+  currentPlay += 1;
+  running.forEach((animation) => animation.complete());
+  running.clear();
+}
+
+/** Waits for `event`, and for ever when the play has ended by then. */
+function whilePlaying(event: PromiseLike<unknown>): Promise<void> {
+  const play = currentPlay;
+  return new Promise((resolve) => void event.then(() => play === currentPlay && resolve()));
+}
+
 export const pause = (milliseconds: number): Promise<void> =>
-  new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+  whilePlaying(new Promise((resolve) => window.setTimeout(resolve, milliseconds)));
+
+/** Motion's `animate`, for one step of a play. */
+export function animate(
+  target: Element | Element[],
+  keyframes: DOMKeyframesDefinition,
+  options: AnimationOptions,
+): Promise<void> {
+  const animation = start(target, keyframes, options);
+  running.add(animation);
+  return whilePlaying(animation.finished.then(() => running.delete(animation)));
+}
 
 /** Centre of `element`, relative to `container`'s top-left corner. */
 function centreWithin(element: Element, container: Element): { x: number; y: number } {
@@ -42,60 +73,83 @@ export async function travel(
 }
 
 /** Fades and slides an element in, the way items arrive in a diagram. */
-export function arrive(element: Element, delay = 0): Promise<unknown> {
+export function arrive(element: Element, delay = 0): Promise<void> {
   return animate(
     element,
     { opacity: [0, 1], x: [-12, 0] },
     { duration: 0.35, delay, ease: "easeOut" },
-  ).finished;
+  );
 }
 
 export interface Playable {
   /** Puts the diagram into its starting state. */
   rewind(): void;
-  /**
-   * Plays from the starting state to the final state. A newer play supersedes
-   * this one: when `isCurrent()` turns false, return at the next step.
-   */
-  play(isCurrent: () => boolean): Promise<void>;
+  /** Plays from the starting state to the final state. */
+  play(): Promise<void>;
+}
+
+const STATE_ATTRIBUTES = ["style", "data-state", "data-lit", "data-verdict"];
+
+/** Remembers a finished diagram; the returned function brings it back as it was. */
+function remember(root: HTMLElement): () => void {
+  const saved = [...root.querySelectorAll<HTMLElement | SVGElement>("*")].map((element) => ({
+    element,
+    values: STATE_ATTRIBUTES.map((name) => element.getAttribute(name)),
+  }));
+  const known = new Set<Element>(saved.map(({ element }) => element));
+  return () => {
+    root.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    root.querySelectorAll("*").forEach((element) => known.has(element) || element.remove());
+    saved.forEach(({ element, values }) =>
+      STATE_ATTRIBUTES.forEach((name, index) => {
+        const value = values[index];
+        if (value === null) element.removeAttribute(name);
+        else element.setAttribute(name, value);
+      }),
+    );
+  };
 }
 
 /**
- * Plays `diagram` the first time it scrolls into view, and again whenever its
- * Replay button is pressed or `restart` is called. Under reduced motion it
- * stays in its final state. Each play supersedes the one before it.
+ * Plays `diagram` when its Replay button is pressed, never by itself: a page
+ * shows what it has to say at once. Each play supersedes the one before it.
+ * `finish` ends a play and shows the final state, as leaving the page does,
+ * because Back may bring the page up again as it was. Under reduced motion
+ * there is nothing to replay.
  */
-export function playWhenVisible(root: HTMLElement, diagram: Playable): { restart: () => void } {
+export function playOnRequest(
+  root: HTMLElement,
+  diagram: Playable,
+): { finish: () => Promise<void> } {
   const replay = root.querySelector<HTMLButtonElement>("[data-replay]");
   if (prefersReducedMotion()) {
     replay?.setAttribute("hidden", "");
-    return { restart: () => undefined };
+    return { finish: () => Promise.resolve() };
   }
 
-  let generation = 0;
+  let restore: (() => void) | undefined;
+  const finish = async () => {
+    endPlay();
+    restore?.();
+    delete root.dataset.playing;
+    // Motion writes the last values of an ended animation in the next frame.
+    const play = currentPlay;
+    await new Promise(requestAnimationFrame);
+    if (play === currentPlay) restore?.();
+  };
   const run = async () => {
-    const mine = ++generation;
-    const isCurrent = () => mine === generation;
+    const ended = finish();
+    const play = currentPlay;
+    await ended;
+    if (play !== currentPlay) return;
+    restore ??= remember(root);
     root.dataset.playing = "true";
     diagram.rewind();
-    try {
-      await diagram.play(isCurrent);
-    } finally {
-      if (isCurrent()) delete root.dataset.playing;
-    }
+    await diagram.play();
+    void finish();
   };
 
-  diagram.rewind();
-  const stop = inView(
-    root,
-    () => {
-      void run();
-      stop();
-    },
-    // Once its top is a third of the way up the screen, however tall it is: a
-    // share of the figure itself may never fit on a short screen.
-    { margin: "0px 0px -35% 0px" },
-  );
   replay?.addEventListener("click", () => void run());
-  return { restart: () => void run() };
+  window.addEventListener("pagehide", () => void finish());
+  return { finish };
 }

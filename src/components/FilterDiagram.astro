@@ -3,7 +3,7 @@ import ReplayButton from "./ReplayButton.astro";
 import { filterDemos } from "../data/filterDemos";
 ---
 
-<figure class="filter" data-filter-diagram aria-labelledby="filter-caption">
+<figure class="filter" data-filter-diagram aria-label="Skill names running through a filter">
   <div class="filter__bar">
     <div class="filter__tabs" role="tablist" aria-label="Sources">
       {filterDemos.map((demo, index) => (
@@ -94,15 +94,10 @@ import { filterDemos } from "../data/filterDemos";
       </div>
     </div>
   ))}
-  <figcaption id="filter-caption" class="filter__caption">
-    Each name a source offers runs through its filter. Skill names are examples; the filters are the
-    ones above, run for real.
-  </figcaption>
 </figure>
 
 <script>
-  import { animate } from "motion";
-  import { arrive, pause, playWhenVisible, travel } from "../scripts/motionKit";
+  import { animate, arrive, pause, playOnRequest, travel } from "../scripts/motionKit";
 
   function filterTimeline(panel: HTMLElement) {
     const packet = panel.querySelector<HTMLElement>(".filter__packet")!;
@@ -120,12 +115,10 @@ import { filterDemos } from "../data/filterDemos";
         alternatives.forEach((alternative) => delete alternative.dataset.lit);
         delete gate.dataset.verdict;
       },
-      async play(isCurrent: () => boolean) {
+      async play() {
         for (const chip of candidates) {
-          if (!isCurrent()) return;
           chip.dataset.state = "testing";
           await travel(packet, chip, gate, panel, 0.45);
-          if (!isCurrent()) return;
           const kept = chip.dataset.kept === "true";
           const alternative = alternatives.find(
             (a) => a.dataset.index === chip.dataset.alternative,
@@ -141,7 +134,7 @@ import { filterDemos } from "../data/filterDemos";
               await arrive(target);
             }
           } else {
-            await animate(chip, { x: [0, -5, 5, -3, 0] }, { duration: 0.3 }).finished;
+            await animate(chip, { x: [0, -5, 5, -3, 0] }, { duration: 0.3 });
           }
 
           chip.dataset.state = kept ? "kept" : "dropped";
@@ -158,12 +151,13 @@ import { filterDemos } from "../data/filterDemos";
     const panels = [...root.querySelectorAll<HTMLElement>("[role=tabpanel]")];
     let active = panels[0];
 
-    const player = playWhenVisible(root, {
+    const player = playOnRequest(root, {
       rewind: () => filterTimeline(active).rewind(),
-      play: (isCurrent) => filterTimeline(active).play(isCurrent),
+      play: () => filterTimeline(active).play(),
     });
 
     const select = (index: number) => {
+      void player.finish();
       tabs.forEach((tab, tabIndex) => {
         const selected = tabIndex === index;
         tab.setAttribute("aria-selected", String(selected));
@@ -172,7 +166,6 @@ import { filterDemos } from "../data/filterDemos";
       });
       active = panels[index];
       tabs[index].focus();
-      player.restart();
     };
 
     tabs.forEach((tab, index) => {
@@ -187,8 +180,8 @@ import { filterDemos } from "../data/filterDemos";
 
 <style>
   .filter {
-    margin: 0 0 var(--space-7);
-    padding: var(--space-5);
+    margin: 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -199,7 +192,7 @@ import { filterDemos } from "../data/filterDemos";
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
   }
 
   .filter__tabs {
@@ -209,7 +202,7 @@ import { filterDemos } from "../data/filterDemos";
   }
 
   .filter__tab {
-    min-height: 2.75rem;
+    min-height: 2.25rem;
     padding: 0 var(--space-4);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -217,6 +210,12 @@ import { filterDemos } from "../data/filterDemos";
     color: var(--text-muted);
     font: 500 var(--step--1) / 1 var(--font-code);
     cursor: pointer;
+  }
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .filter__tab {
+      min-height: 2.75rem;
+    }
   }
 
   .filter__tab[aria-selected="true"] {
@@ -228,8 +227,8 @@ import { filterDemos } from "../data/filterDemos";
   .filter__panel {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr) clamp(12rem, 36%, 18rem) minmax(0, 1fr);
+    gap: var(--space-5);
     align-items: center;
   }
 
@@ -262,7 +261,8 @@ import { filterDemos } from "../data/filterDemos";
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--rule);
-    font-size: var(--step--1);
+    font-size: 1rem;
+    line-height: 1.4;
     color: var(--text-muted);
   }
 
@@ -283,6 +283,7 @@ import { filterDemos } from "../data/filterDemos";
 
   .filter__chip code {
     display: inline-block;
+    overflow-wrap: anywhere;
     padding: var(--space-1) var(--space-2);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -323,7 +324,7 @@ import { filterDemos } from "../data/filterDemos";
   .filter__gate {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-5);
+    padding: var(--space-4);
     border: 2px solid var(--rule);
     border-top: 8px solid var(--tone);
     border-radius: var(--radius);
@@ -372,18 +373,17 @@ import { filterDemos } from "../data/filterDemos";
 
   .filter__rule {
     color: var(--text-muted);
-    font-size: var(--step--1);
-  }
-
-  .filter__caption {
-    margin-top: var(--space-5);
-    color: var(--text-muted);
-    font-size: var(--step--1);
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   @media (max-width: 47.5rem) {
+    .filter {
+      padding-inline: clamp(var(--space-3), 4vw, var(--space-5));
+    }
+
     .filter__panel {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

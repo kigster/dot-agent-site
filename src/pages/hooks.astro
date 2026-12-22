@@ -1,0 +1,54 @@
+---
+import CodeBlock from "../components/CodeBlock.astro";
+import Prose from "../components/Prose.astro";
+import ReferenceTable from "../components/ReferenceTable.astro";
+import { configurationPath } from "../data/configuration";
+import { hookAgents, hookExample, hookNotes } from "../data/hooks";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <Fragment slot="panel">
+    <p>
+      A hook is a program an agent runs at a fixed point of a session, such as before each shell
+      command. Keep the script in your profile, and <code>dota hooks</code> puts it into each agent.
+    </p>
+    <div class="example">
+      <CodeBlock code={hookExample.join("\n")} lang="yaml" label={configurationPath} />
+    </div>
+  </Fragment>
+  <ReferenceTable head={["Agent", "Where its hooks go"]} rows={hookAgents} />
+  <ul>
+    {hookNotes.map((note) => (
+      <li>
+        <Prose text={note} />
+      </li>
+    ))}
+  </ul>
+</Page>
+
+<style>
+  .example :global(pre.astro-code) {
+    padding: var(--space-3);
+  }
+
+  .example :global(.code-block__bar) {
+    min-height: 2.25rem;
+    padding-left: var(--space-4);
+  }
+
+  /* Code keeps its own ground and colours on the panel. */
+  .example :global(code) {
+    color: var(--code-foreground);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+</style>

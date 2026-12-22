@@ -28,27 +28,30 @@ import { Icon } from "astro-icon/components";
   .theme-toggle {
     display: inline-grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid color-mix(in srgb, var(--nav-hover) 40%, transparent);
-    border-radius: 6px;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid transparent;
+    border-radius: 50%;
     background: transparent;
     color: var(--on-nav);
     cursor: pointer;
-    transition:
-      color 150ms,
-      border-color 150ms;
+  }
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .theme-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
   }
 
   .theme-toggle:hover,
   .theme-toggle:focus-visible {
-    background: var(--nav-hover);
-    color: var(--on-nav-hover);
+    border-color: var(--nav-hover);
   }
 
   .theme-toggle :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1rem;
+    height: 1rem;
   }
 
   /* Show the sun in dark mode (it switches to light), the moon in light mode. */

@@ -1,23 +1,45 @@
 ---
 import { Icon } from "astro-icon/components";
+import { neighbours, type Page } from "../data/pages";
 import { site } from "../data/site";
+
+interface Props {
+  current?: Page;
+}
+
+const { current } = Astro.props;
+const { previous, next } = current ? neighbours(current) : {};
 ---
 
 <footer class="footer">
-  <div class="wrap footer__inner">
+  {(previous || next) && (
+    <nav class="footer__pager" aria-label="Previous and next page">
+      {previous && (
+        <a href={previous.path} rel="prev">
+          <Icon name="lucide:chevron-left" aria-hidden="true" />
+          <span class="visually-hidden">Previous page:</span>
+          {previous.label}
+        </a>
+      )}
+      {next && (
+        <a class="footer__next" href={next.path} rel="next">
+          <span class="visually-hidden">Next page:</span>
+          {next.label}
+          <Icon name="lucide:chevron-right" aria-hidden="true" />
+        </a>
+      )}
+    </nav>
+  )}
+  <div class="footer__credits">
     <p>
       &copy; {site.copyrightYear} <a href={site.authorUrl}>{site.author}</a>. MIT License.
     </p>
-    <ul class="footer__links">
+    <ul>
       <li>
-        <a href={site.repositoryUrl}>
-          <Icon name="simple-icons:github" aria-hidden="true" /> GitHub
-        </a>
+        <a href={site.repositoryUrl}>GitHub</a>
       </li>
       <li>
-        <a href={site.rubygemsUrl}>
-          <Icon name="simple-icons:rubygems" aria-hidden="true" /> RubyGems
-        </a>
+        <a href={site.rubygemsUrl}>RubyGems</a>
       </li>
       <li>
         <a href={site.issuesUrl}>Report an issue</a>
@@ -28,47 +50,90 @@ import { site } from "../data/site";
 
 <style>
   .footer {
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    align-items: center;
+    padding: var(--space-2) var(--gutter);
     background: var(--footer);
     color: var(--on-footer);
-    font-size: var(--step--1);
-    padding-block: var(--space-7);
-  }
-
-  .footer__inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
+    font-size: 1rem;
+    view-transition-name: site-footer;
   }
 
   .footer a {
-    color: var(--on-footer);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: inherit;
+    text-decoration: none;
   }
 
-  .footer__links {
+  .footer a:hover,
+  .footer p a {
+    text-decoration: underline;
+  }
+
+  .footer :global(:focus-visible) {
+    outline-color: var(--on-footer);
+    outline-offset: 0;
+  }
+
+  .footer__pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .footer__pager a {
+    gap: var(--space-1);
+    font: 600 1.25rem / 1.1 var(--font-heading);
+  }
+
+  .footer__next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .footer__pager :global(svg) {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .footer__credits,
+  .footer__credits ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-5);
+    align-items: center;
+    gap: 0 clamp(0.8rem, 2vw, 1.5rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .footer__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 2.75rem;
-    text-decoration: none;
+  /* One line: the previous page, the credits, the next page. */
+  @media (min-width: 64rem) {
+    .footer {
+      position: relative;
+      justify-content: center;
+      min-height: var(--footer-height);
+      padding-block: 0;
+    }
+
+    .footer__pager {
+      position: absolute;
+      inset: 0 var(--gutter);
+      align-items: center;
+    }
+
+    .footer__credits {
+      position: relative;
+    }
   }
 
-  .footer__links a:hover {
-    text-decoration: underline;
-  }
-
-  .footer__links :global(svg) {
-    width: 1rem;
-    height: 1rem;
+  @media (pointer: coarse), (max-width: 40rem) {
+    .footer a {
+      min-height: 2.75rem;
+    }
   }
 </style>

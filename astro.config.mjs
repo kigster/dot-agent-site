@@ -4,17 +4,15 @@ import sitemap from "@astrojs/sitemap";
 import robotsTxt from "astro-robots-txt";
 import icon from "astro-icon";
 import { site } from "./src/data/site";
-import { lastModified } from "./src/lib/lastModified";
-
-/** Everything the home page is made of; a change elsewhere does not date it. */
-const homePageSources = ["src/data", "src/components", "src/pages/index.astro"];
-const homePageLastModified = lastModified(homePageSources);
+import { lastModified, pageSources } from "./src/lib/lastModified";
 
 // Static site, served by Vercel from the `main` branch.
 // `site` makes canonical, og:url, the sitemap and robots.txt absolute.
 export default defineConfig({
   site: site.url,
-  trailingSlash: "ignore",
+  trailingSlash: "never",
+  // Fetch a page when a visitor points at its link, so the fade starts at once.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   devToolbar: { enabled: false },
   build: {
     format: "directory",
@@ -22,15 +20,27 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      serialize: (page) =>
-        page.url === `${site.url}/` && homePageLastModified
-          ? { ...page, lastmod: homePageLastModified }
-          : page,
+      // A page is as old as the newest commit to it and to what it imports.
+      serialize: (page) => ({
+        ...page,
+        lastmod: lastModified(pageSources(new URL(page.url).pathname)),
+      }),
     }),
     robotsTxt(),
     icon({
       include: {
-        lucide: ["copy", "check", "triangle-alert", "rotate-ccw", "sun", "moon"],
+        lucide: [
+          "copy",
+          "check",
+          "triangle-alert",
+          "rotate-ccw",
+          "sun",
+          "moon",
+          "chevron-down",
+          "chevron-left",
+          "chevron-right",
+          "menu",
+        ],
         "simple-icons": ["github", "rubygems"],
       },
     }),

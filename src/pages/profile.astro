@@ -1,0 +1,17 @@
+---
+import ReferenceTable from "../components/ReferenceTable.astro";
+import { profileLayout, profileLocation } from "../data/gettingStarted";
+import Page from "../layouts/Page.astro";
+
+const rows = profileLayout.map(({ path, meaning }) => ({ term: path, meaning }));
+---
+
+<Page>
+  <p slot="panel">
+    Your private profile is a git repository in <code>{profileLocation}</code>: the configuration,
+    your own instructions and context, and any skills you write. <code>dota local generate</code>{" "}
+    creates it and publishes it as a private GitHub repository. <code>dota local clone</code> clones
+    it onto every other machine.
+  </p>
+  <ReferenceTable head={["In the repository", "What it is"]} rows={rows} termsAreCode />
+</Page>

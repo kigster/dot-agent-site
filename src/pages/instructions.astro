@@ -1,0 +1,10 @@
+---
+import SymlinkDiagram from "../components/SymlinkDiagram.astro";
+import { hero } from "../data/site";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <p slot="panel">{hero.linksLead}</p>
+  <SymlinkDiagram />
+</Page>

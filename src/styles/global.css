@@ -3,8 +3,9 @@
  * base layout as custom properties); type, space and radius tokens live here.
  */
 :root {
-  /* Height of the fixed navigation bar; the page starts below it. */
-  --header-height: 4.5rem;
+  /* The fixed bar above every page, which starts below it, and the bar at its end. */
+  --header-height: 3.25rem;
+  --footer-height: 2.75rem;
 
   --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
@@ -16,8 +17,7 @@
   --step-1: 1.40625rem;
   --step-2: 1.7578rem;
   --step-3: 2.1973rem;
-  --step-4: clamp(2.2rem, 4vw + 1rem, 3.4332rem);
-  --step-display: clamp(2.75rem, 5.6vw + 0.5rem, 6rem);
+  --step-title: clamp(2.2rem, 3.4vw, 3.4332rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -26,12 +26,11 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
+  /* Between the bars and what a page holds. */
+  --page-top: clamp(1.25rem, 4.5vh, 3.5rem);
 
   --radius: 3px;
-  --page-max: 75rem;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --gutter: clamp(1.25rem, 2.6vw, 3rem);
   --measure: 68ch;
 
   /* Shiki css-variables theme: code colours follow the active theme */
@@ -48,6 +47,13 @@
   --code-token-link: var(--accent-text);
 }
 
+/* A small laptop with the browser's own bars leaves less height. */
+@media (max-height: 44rem) {
+  :root {
+    --page-top: 1rem;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -56,25 +62,23 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  /* Anchored sections stop below the fixed navigation bar. */
-  scroll-padding-top: calc(var(--header-height) + var(--space-4));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  /* The same ground before, during and after a page loads: no flash of white. */
+  background: var(--bg);
 }
 
 body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  /* Never a fixed height: a page grows when a reader enlarges the type. */
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   padding-top: var(--header-height);
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: var(--step-0);
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
 }
@@ -140,40 +144,11 @@ pre.astro-code {
   tab-size: 2;
 }
 
-.wrap {
-  width: 100%;
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.section {
-  padding-block: var(--space-9);
-  border-top: 1px solid var(--rule);
-}
-
-.section__head {
-  display: grid;
-  gap: var(--space-4);
-  max-width: var(--measure);
-  margin-bottom: var(--space-7);
-}
-
-.section__title {
-  font-size: var(--step-4);
-}
-
-.section__intro {
-  color: var(--text-muted);
-  font-size: var(--step-1);
-  line-height: 1.5;
-}
-
 .skip-link {
   position: absolute;
   left: var(--space-4);
   top: -4rem;
-  z-index: 10;
+  z-index: 60;
   padding: var(--space-3) var(--space-4);
   background: var(--accent);
   color: var(--bg);
@@ -191,12 +166,6 @@ pre.astro-code {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (max-width: 47.5rem) {
-  .section {
-    padding-block: var(--space-8);
-  }
 }
 
 /*
@@ -239,52 +208,45 @@ pre.astro-code {
   color: inherit;
 }
 
-/* Every other section sits on the band colour. */
-main > .section {
-  --section-background: var(--bg);
+/* Each menu's pages have one colour, on their panel and on the menu itself. */
+[data-group] {
+  --panel: var(--footer);
+  --on-panel: var(--on-footer);
 }
 
-main > .section:nth-child(odd) {
-  --section-background: var(--band);
-  background: var(--band);
+[data-group="profile"] {
+  --panel: var(--tone-1);
+  --on-panel: var(--on-tone-1);
 }
 
+[data-group="install"] {
+  --panel: var(--tone-2);
+  --on-panel: var(--on-tone-2);
+}
+
+[data-group="when"] {
+  --panel: var(--tone-3);
+  --on-panel: var(--on-tone-3);
+}
+
+[data-group="commands"] {
+  --panel: var(--tone-4);
+  --on-panel: var(--on-tone-4);
+}
+
+/*
+ * From page to page: the old one fades out for 200ms while the new one fades
+ * in, and the bars stay where they are. A browser without cross-document view
+ * transitions, or a visitor who wants less motion, gets a plain page load.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
+  @view-transition {
+    navigation: auto;
   }
-  @supports (animation-timeline: view()) {
-    .section__head {
-      animation: heading-arrival linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    @keyframes heading-arrival {
-      from {
-        transform: translateY(18px);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0 0 auto;
-      height: 3px;
-      z-index: 999;
-      background: var(--nav-hover);
-      transform-origin: left;
-      animation: read-progress linear both;
-      animation-timeline: scroll(root);
-    }
-    @keyframes read-progress {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
 }

@@ -1,0 +1,18 @@
+---
+import ReferenceTable from "../components/ReferenceTable.astro";
+import { driftRows } from "../data/drift";
+import Page from "../layouts/Page.astro";
+
+const rows = driftRows.map(({ problem, answer }) => ({ term: problem, meaning: answer }));
+---
+
+<Page>
+  <p slot="panel">
+    Developers using multiple AI coding agents across multiple machines face configuration drift,
+    fragmented instructions, and inconsistent access to skills and plugins. Each agent maintains its
+    own configuration conventions, making it difficult to keep environments synchronized, track the
+    origin of installed skills, preserve local customizations, and separate personal preferences
+    from shared tooling.
+  </p>
+  <ReferenceTable head={["What goes wrong", "What dota does instead"]} rows={rows} even />
+</Page>

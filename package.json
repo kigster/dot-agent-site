@@ -19,8 +19,9 @@
     "test:built": "bun test checks",
     "github-card": "bun scripts/githubCard.ts",
     "check:live": "bun scripts/checkLive.ts",
-    "e2e": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress run'",
+    "e2e": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress run --browser chrome'",
     "e2e:open": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'cypress open'",
+    "fit": "start-server-and-test 'serve dist --config ../serve.json --listen 4322 --no-clipboard --no-request-logging' http://localhost:4322 'bun scripts/checkFit.ts'",
     "prepare": "lefthook install || true"
   },
   "engines": {
@@ -57,6 +58,7 @@
     "cypress-axe": "1.7.0",
     "lefthook": "2.3.3",
     "node-html-parser": "9.0.22",
+    "playwright-core": "1.66.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "schema-dts": "2.1.0",

@@ -1,0 +1,33 @@
+---
+import CommandTable from "../../components/CommandTable.astro";
+import Prose from "../../components/Prose.astro";
+import { breakingChanges, commandFootnote } from "../../data/commands";
+import Page from "../../layouts/Page.astro";
+---
+
+<Page>
+  <Fragment slot="panel">
+    <p>
+      <code>dota</code> is for the person who sets up the machine. Coding agents never run it; they
+      read what it installed.
+    </p>
+    <p>
+      <Prose text={commandFootnote} />
+    </p>
+  </Fragment>
+  <CommandTable />
+  <p class="changed">
+    <Prose text={breakingChanges} />
+  </p>
+</Page>
+
+<style>
+  .changed {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+</style>

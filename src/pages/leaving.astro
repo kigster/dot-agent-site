@@ -1,0 +1,11 @@
+---
+import LifecycleCard from "../components/LifecycleCard.astro";
+import StepKinds from "../components/StepKinds.astro";
+import { cardAt } from "../data/lifecycle";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <StepKinds slot="panel" places={["leave"]} />
+  <LifecycleCard card={cardAt("leave")} untitled roomy />
+</Page>

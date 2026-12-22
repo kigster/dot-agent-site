@@ -136,3 +136,19 @@ export const commandFootnote =
 
 export const breakingChanges =
   "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, `dota install` no longer updates the skills that are there, which `dota refresh` does, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";
+
+/** Each page of commands: whole groups, or part of one that is too long for a screen. */
+export const commandPages: Readonly<Record<string, readonly CommandGroup[]>> = (() => {
+  const [concept, profile, environment, configuration, other] = commandGroups;
+  const part = (from: number, to?: number): CommandGroup => ({
+    title: profile.title,
+    commands: profile.commands.slice(from, to),
+  });
+  return {
+    "/commands": [concept],
+    "/commands/profile": [part(0, 5)],
+    "/commands/skills-on-disk": [part(5)],
+    "/commands/environment": [environment],
+    "/commands/configuration": [configuration, other],
+  };
+})();

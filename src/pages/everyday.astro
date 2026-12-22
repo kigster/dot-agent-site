@@ -1,0 +1,16 @@
+---
+import LifecycleDiagram from "../components/LifecycleDiagram.astro";
+import Prose from "../components/Prose.astro";
+import { catchUpNote } from "../data/gettingStarted";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <Fragment slot="panel">
+    <p>Your profile travels between machines only through your private repository.</p>
+    <p>
+      <Prose text={catchUpNote} />
+    </p>
+  </Fragment>
+  <LifecycleDiagram places={["sources", "configuration", "pull"]} />
+</Page>

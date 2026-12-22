@@ -13,6 +13,8 @@ export interface LifecycleStep {
   command: string;
   kind: keyof typeof stepKinds;
   effect: string;
+  /** Run in place of the step before it, so it is copied by itself. */
+  instead?: true;
 }
 
 /** Where a card sits around the repository. The names are grid areas. */
@@ -163,8 +165,14 @@ const cards: readonly LifecycleCard[] = [
       {
         command: "dota install",
         kind: "dota",
+        effect: "Installs what you added and removes the skills and plugins you dropped.",
+      },
+      {
+        command: "dota install --overwrite",
+        kind: "dota",
+        instead: true,
         effect:
-          "Installs what you added and removes the skills and plugins you dropped. After a `dota refresh` elsewhere, run it with `--overwrite` to get the same versions.",
+          "Instead, after a `dota refresh` elsewhere, to get the same versions. Copies you edited are saved first.",
       },
     ],
   },
@@ -255,3 +263,10 @@ export const lifecycle: Lifecycle = {
     { place: "pull", direction: "fromRepository", label: "pull" },
   ],
 };
+
+export const cardAt = (place: LifecyclePlace): LifecycleCard =>
+  lifecycle.cards.find((card) => card.place === place)!;
+
+/** The wires of a drawing that shows only some of the cards. */
+export const routesOf = (places: readonly LifecyclePlace[]): LifecycleRoute[] =>
+  lifecycle.routes.filter((route) => places.includes(route.place));

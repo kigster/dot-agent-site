@@ -26,11 +26,11 @@ export const hookAgents = [
 export const hookExample = [
   "hooks:",
   "  PreToolUse:",
-  "    - matcher: Bash",
-  "      hooks:",
-  "        - type: command",
-  "          script: src/hooks/guard.sh",
-  "          timeout: 10",
+  "  - matcher: Bash",
+  "    hooks:",
+  "    - type: command",
+  "      script: src/hooks/guard.sh",
+  "      timeout: 10",
 ] as const;
 
 export const hookNotes = [

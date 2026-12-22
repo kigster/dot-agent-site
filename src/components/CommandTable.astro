@@ -1,0 +1,18 @@
+---
+import { commandPages } from "../data/commands";
+import { pageAt } from "../data/pages";
+import ReferenceTable from "./ReferenceTable.astro";
+
+/** The commands of the page it is on, one table per group of `dota --help`. */
+const page = pageAt(Astro.url.pathname);
+const groups = commandPages[page.path];
+---
+
+{groups.map((group) => (
+  <ReferenceTable
+    head={["Command", "What it does"]}
+    caption={group.title === page.heading ? undefined : group.title}
+    rows={group.commands.map(({ command, meaning }) => ({ term: command, meaning }))}
+    termsAreCode
+  />
+))}
