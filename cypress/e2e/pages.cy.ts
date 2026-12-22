@@ -135,7 +135,7 @@ describe("the navigation", () => {
     cy.visitInTheme("/skills", "dark");
   });
 
-  for (const width of [320, 360, 768, 900, 1024, 1280]) {
+  for (const width of [320, 360, 768, 900, 1000, 1024, 1280]) {
     it(`shows the whole bar at ${width}px`, () => {
       cy.viewport(width, 740);
       cy.get("header a:visible, header button:visible").should(($items) => {
