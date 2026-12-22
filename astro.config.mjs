@@ -18,7 +18,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: {
     format: "directory",
-    inlineStylesheets: "auto",
+    inlineStylesheets: "always",
   },
   integrations: [
     sitemap({
