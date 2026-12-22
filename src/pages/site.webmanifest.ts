@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { homeMeta } from "../data/seo";
+import { pageAt } from "../data/pages";
 import { site } from "../data/site";
 import { darkTheme } from "../data/tokens";
 
@@ -13,7 +13,7 @@ const icon = (name: string, size: number, purpose: "any" | "maskable") => ({
 const manifest = {
   name: site.name,
   short_name: site.executable,
-  description: homeMeta.description,
+  description: pageAt("/").description,
   lang: "en",
   start_url: "/",
   display: "browser",

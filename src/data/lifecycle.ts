@@ -255,3 +255,10 @@ export const lifecycle: Lifecycle = {
     { place: "pull", direction: "fromRepository", label: "pull" },
   ],
 };
+
+export const cardAt = (place: LifecyclePlace): LifecycleCard =>
+  lifecycle.cards.find((card) => card.place === place)!;
+
+/** The wires of a drawing that shows only some of the cards. */
+export const routesOf = (places: readonly LifecyclePlace[]): LifecycleRoute[] =>
+  lifecycle.routes.filter((route) => places.includes(route.place));

@@ -1,0 +1,193 @@
+---
+import Prose from "./Prose.astro";
+import type { LifecycleCard } from "../data/lifecycle";
+
+interface Props {
+  card: LifecycleCard;
+  /** The page itself has the card's title. */
+  untitled?: boolean;
+  /** Larger text, for a card alone on its page. */
+  roomy?: boolean;
+}
+
+const { card, untitled = false, roomy = false } = Astro.props;
+---
+
+<div
+  class:list={["lifecycle__card", { roomy, "has-warning": card.warning }]}
+  data-place={card.place}
+  data-tone={card.tone}
+  data-state="done"
+>
+  {!untitled && <h2 class="lifecycle__title">{card.title}</h2>}
+  <ol class="lifecycle__steps">
+    {card.steps.map((step) => (
+      <li data-kind={step.kind}>
+        <code class="lifecycle__command">{step.command}</code>
+        <span class="lifecycle__effect">
+          <Prose text={step.effect} />
+        </span>
+      </li>
+    ))}
+  </ol>
+  {card.warning && (
+    <div class="lifecycle__warning">
+      <p>
+        <Prose text={card.warning.text} />
+      </p>
+      <ul>
+        {card.warning.items.map((item) => (
+          <li>
+            <Prose text={item} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</div>
+
+<style>
+  .lifecycle__card {
+    display: grid;
+    align-content: start;
+    border: 1px solid var(--tone);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    transition:
+      border-color 250ms,
+      filter 250ms;
+  }
+
+  .lifecycle__card[data-state="waiting"] {
+    /* Grey, not faded: faded text has too little contrast. */
+    filter: grayscale(1);
+  }
+
+  .lifecycle__card[data-state="active"] {
+    border-color: var(--highlight);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 25%, transparent);
+  }
+
+  .lifecycle__title {
+    padding: var(--space-3) var(--space-4);
+    background: var(--tone);
+    color: var(--on-tone);
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+
+  .lifecycle__steps {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-4) var(--space-3);
+    list-style: none;
+  }
+
+  /* A mark per command, joined by a line: run them in this order. */
+  .lifecycle__steps li {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding-left: 1.25rem;
+  }
+
+  .lifecycle__steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--accent);
+    z-index: 1;
+  }
+
+  /* The kinds `dota concept show` colours, told apart by shape as well. */
+  .lifecycle__steps [data-kind="git"]::before {
+    border: 2px solid var(--highlight);
+    border-radius: 0;
+    background: var(--bg-raised);
+  }
+
+  .lifecycle__steps [data-kind="destructive"]::before {
+    border-radius: 0;
+    background: var(--text);
+    rotate: 45deg;
+  }
+
+  .lifecycle__steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.3rem - 1px);
+    top: 0.65rem;
+    bottom: calc(-1 * var(--space-4) - 0.65rem);
+    border-left: 2px solid var(--accent);
+  }
+
+  .lifecycle__command {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .lifecycle__effect {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .lifecycle__warning {
+    margin: 0 var(--space-4) var(--space-4);
+    padding: var(--space-3);
+    border: 2px solid var(--text);
+    border-radius: var(--radius);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .lifecycle__warning ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1em;
+  }
+
+  .roomy .lifecycle__steps {
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .roomy .lifecycle__command {
+    font-size: 1rem;
+  }
+
+  .roomy .lifecycle__effect {
+    max-width: var(--measure);
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+
+  .roomy .lifecycle__steps li::before {
+    top: 0.5rem;
+  }
+
+  /* With room, what to know stands beside the steps it is about. */
+  @media (min-width: 64rem) {
+    .has-warning {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .has-warning .lifecycle__title {
+      grid-column: 1 / -1;
+    }
+
+    .has-warning .lifecycle__warning {
+      align-self: start;
+      margin: var(--space-4) var(--space-4) var(--space-4) 0;
+    }
+  }
+</style>

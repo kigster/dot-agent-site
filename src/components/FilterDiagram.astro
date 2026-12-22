@@ -3,7 +3,7 @@ import ReplayButton from "./ReplayButton.astro";
 import { filterDemos } from "../data/filterDemos";
 ---
 
-<figure class="filter" data-filter-diagram aria-labelledby="filter-caption">
+<figure class="filter" data-filter-diagram aria-label="Skill names running through a filter">
   <div class="filter__bar">
     <div class="filter__tabs" role="tablist" aria-label="Sources">
       {filterDemos.map((demo, index) => (
@@ -94,10 +94,6 @@ import { filterDemos } from "../data/filterDemos";
       </div>
     </div>
   ))}
-  <figcaption id="filter-caption" class="filter__caption">
-    Each name a source offers runs through its filter. Skill names are examples; the filters are the
-    ones above, run for real.
-  </figcaption>
 </figure>
 
 <script>
@@ -187,8 +183,8 @@ import { filterDemos } from "../data/filterDemos";
 
 <style>
   .filter {
-    margin: 0 0 var(--space-7);
-    padding: var(--space-5);
+    margin: 0;
+    padding: var(--space-4) var(--space-5) var(--space-5);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -199,7 +195,7 @@ import { filterDemos } from "../data/filterDemos";
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
   }
 
   .filter__tabs {
@@ -228,8 +224,8 @@ import { filterDemos } from "../data/filterDemos";
   .filter__panel {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr) clamp(12rem, 36%, 18rem) minmax(0, 1fr);
+    gap: var(--space-5);
     align-items: center;
   }
 
@@ -283,6 +279,7 @@ import { filterDemos } from "../data/filterDemos";
 
   .filter__chip code {
     display: inline-block;
+    overflow-wrap: anywhere;
     padding: var(--space-1) var(--space-2);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -323,7 +320,7 @@ import { filterDemos } from "../data/filterDemos";
   .filter__gate {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-5);
+    padding: var(--space-4);
     border: 2px solid var(--rule);
     border-top: 8px solid var(--tone);
     border-radius: var(--radius);
@@ -375,15 +372,13 @@ import { filterDemos } from "../data/filterDemos";
     font-size: var(--step--1);
   }
 
-  .filter__caption {
-    margin-top: var(--space-5);
-    color: var(--text-muted);
-    font-size: var(--step--1);
-  }
-
   @media (max-width: 47.5rem) {
+    .filter {
+      padding-inline: clamp(var(--space-3), 4vw, var(--space-5));
+    }
+
     .filter__panel {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

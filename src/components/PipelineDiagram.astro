@@ -48,22 +48,13 @@ import { pipelineStages } from "../data/pipeline";
     const track = root.querySelector<HTMLElement>(".pipeline__track")!;
     const packet = root.querySelector<HTMLElement>(".pipeline__packet")!;
     const stages = [...root.querySelectorAll<HTMLElement>(".pipeline__stage")];
-    const steps = [...document.querySelectorAll<HTMLElement>("[data-install-step]")];
-
     const itemsOf = (stage: HTMLElement) => [...stage.querySelectorAll<HTMLElement>("li")];
-    const markStep = (number: number | null) =>
-      steps.forEach((step) => {
-        if (Number(step.dataset.installStep) === number) step.dataset.active = "true";
-        else delete step.dataset.active;
-      });
-
     playWhenVisible(root, {
       rewind() {
         stages.forEach((stage, index) => {
           stage.dataset.state = index === 0 ? "done" : "waiting";
           if (index > 0) itemsOf(stage).forEach((item) => (item.style.opacity = "0"));
         });
-        markStep(null);
       },
       async play(isCurrent) {
         for (let index = 1; index < stages.length; index += 1) {
@@ -73,7 +64,6 @@ import { pipelineStages } from "../data/pipeline";
           await travel(packet, wire.children[0], wire.children[1], track, 0.6);
           if (!isCurrent()) return;
           stage.dataset.state = "active";
-          markStep(index);
           await animate(
             itemsOf(stage),
             { opacity: [0, 1], y: [6, 0] },
@@ -82,8 +72,6 @@ import { pipelineStages } from "../data/pipeline";
           await pause(250);
           stage.dataset.state = "done";
         }
-        await pause(600);
-        markStep(null);
       },
     });
   });
@@ -92,7 +80,7 @@ import { pipelineStages } from "../data/pipeline";
 <style>
   .pipeline {
     container-type: inline-size;
-    margin: 0 0 var(--space-7);
+    margin: 0;
   }
 
   .pipeline__track {
@@ -168,7 +156,7 @@ import { pipelineStages } from "../data/pipeline";
     font: 600 var(--step-1) / 1.1 var(--font-heading);
   }
 
-  /* A coloured title bar per step, matching the numbered step below. */
+  /* A coloured title bar per step. */
   .pipeline__stage[data-tone] .pipeline__title {
     margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-1);
     padding: var(--space-3) var(--space-4);
@@ -202,7 +190,6 @@ import { pipelineStages } from "../data/pipeline";
 
   .pipeline__items {
     display: grid;
-    gap: var(--space-1);
     margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
@@ -218,11 +205,10 @@ import { pipelineStages } from "../data/pipeline";
 
   .pipeline__foot {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-top: var(--space-5);
+    margin-top: var(--space-3);
     color: var(--text-muted);
     font-size: var(--step--1);
   }

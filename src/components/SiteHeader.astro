@@ -1,64 +1,135 @@
 ---
 import { Icon } from "astro-icon/components";
 import ThemeToggle from "./ThemeToggle.astro";
-import { navigation, site } from "../data/site";
+import { pageGroups, pages, type Page } from "../data/pages";
+import { site } from "../data/site";
+
+interface Props {
+  /** The page being shown; the 404 page has none. */
+  current?: Page;
+}
+
+const { current } = Astro.props;
+const why = pages.find(({ path }) => path === "/why")!;
+const family = pages.find(({ path }) => path === "/family")!;
+const menus = pageGroups.map((group) => ({
+  ...group,
+  pages: pages.filter((page) => page.group === group.id),
+}));
+const mark = (page: Page) => (page === current ? "page" : undefined);
 ---
 
 <header class="site-header">
-  <div class="wrap site-header__inner">
-    <a class="wordmark" href="/">
-      <span>dota</span>
-      <span class="wordmark__dot" aria-hidden="true"></span>
-      <span>gent</span>
-      <span class="visually-hidden">home</span>
-    </a>
-    <nav aria-label="Sections">
-      <ul class="site-header__links">
-        {navigation.map((item) => (
-          <li class="site-header__section">
-            <a href={item.href}>{item.label}</a>
-          </li>
-        ))}
+  <a class="wordmark" href="/" aria-current={current?.path === "/" ? "page" : undefined}>
+    <span>dota</span>
+    <span class="wordmark__dot" aria-hidden="true"></span>
+    <span>gent</span>
+    <span class="visually-hidden">home</span>
+  </a>
+
+  <nav class="bar" aria-label="Pages">
+    <ul>
+      <li>
+        <a class="pill" href={why.path} aria-current={mark(why)}>
+          {why.label}
+        </a>
+      </li>
+      {menus.map((menu) => (
         <li>
-          <a class="site-header__github" href={site.repositoryUrl}>
-            <Icon name="simple-icons:github" aria-hidden="true" />
-            <span>GitHub</span>
-          </a>
+          <button
+            class="pill"
+            type="button"
+            popovertarget={`menu-${menu.id}`}
+            data-group={menu.id}
+            aria-current={current?.group === menu.id ? "true" : undefined}
+          >
+            <span class="swatch" aria-hidden="true" />
+            {menu.label}
+            <Icon name="lucide:chevron-down" aria-hidden="true" />
+          </button>
+          <ul class="menu" id={`menu-${menu.id}`} popover data-group={menu.id} data-menu>
+            {menu.pages.map((page) => (
+              <li>
+                <a href={page.path} aria-current={mark(page)}>
+                  {page.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </li>
-        <li>
-          <ThemeToggle />
-        </li>
-      </ul>
-    </nav>
-  </div>
+      ))}
+    </ul>
+  </nav>
+
+  <nav class="compact" aria-label="Pages">
+    <button class="pill" type="button" popovertarget="menu-all">
+      <Icon name="lucide:menu" aria-hidden="true" />
+      Menu
+    </button>
+    <div class="menu menu--all" id="menu-all" popover data-menu>
+      <a href={why.path} aria-current={mark(why)}>
+        {why.label}
+      </a>
+      {menus.map((menu) => (
+        <details name="menu" open={current?.group === menu.id} data-group={menu.id}>
+          <summary>
+            <span class="swatch" aria-hidden="true" />
+            {menu.label}
+            <Icon name="lucide:chevron-down" aria-hidden="true" />
+          </summary>
+          <ul>
+            {menu.pages.map((page) => (
+              <li>
+                <a href={page.path} aria-current={mark(page)}>
+                  {page.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <a href={family.path} aria-current={mark(family)}>
+        {family.label}
+      </a>
+    </div>
+  </nav>
+
+  <a class="pill pill--icon" href={site.repositoryUrl}>
+    <Icon name="simple-icons:github" aria-hidden="true" />
+    <span>GitHub</span>
+  </a>
+  <ThemeToggle />
 </header>
 
+<script>
+  import { attachMenuKeys } from "../scripts/menus";
+  attachMenuKeys(document);
+</script>
+
 <style>
-  /* Fixed to the top, darker than the page, at 90% opacity. */
   .site-header {
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
-    background: color-mix(in srgb, var(--nav) 90%, transparent);
-    backdrop-filter: blur(8px);
-    color: var(--on-nav);
-  }
-
-  .site-header__inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-    min-height: var(--header-height);
+    gap: var(--space-2);
+    height: var(--header-height);
+    padding-inline: var(--gutter);
+    background: var(--nav);
+    color: var(--on-nav);
+    view-transition-name: site-header;
   }
 
   .wordmark {
     display: inline-flex;
     align-items: baseline;
-    font: 600 1.75rem / 1 var(--font-heading);
+    margin-right: auto;
+    padding-block: var(--space-1);
     color: var(--on-nav);
-    text-decoration: none;
+    font: 600 1.625rem / 1 var(--font-heading);
     letter-spacing: 0.01em;
+    text-decoration: none;
   }
 
   .wordmark__dot {
@@ -68,46 +139,178 @@ import { navigation, site } from "../data/site";
     background: var(--accent);
   }
 
-  .site-header__links {
+  .bar > ul {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .site-header__links a {
+  .pill {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 2.75rem;
-    padding: 0 var(--space-4);
-    border: 1px solid color-mix(in srgb, var(--nav-hover) 40%, transparent);
-    border-radius: 6px;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+    padding: 0 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
     color: var(--on-nav);
+    font: 400 0.875rem / 1 var(--font-body);
     text-decoration: none;
-    font-size: var(--step--1);
-    transition:
-      background-color 150ms,
-      color 150ms;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
-  .site-header__links a:hover,
-  .site-header__links a:focus-visible {
+  .pill:hover,
+  .pill:has(+ .menu:popover-open) {
+    border-color: var(--nav-hover);
+  }
+
+  .pill[aria-current] {
     background: var(--nav-hover);
     color: var(--on-nav-hover);
   }
 
-  .site-header__github :global(svg) {
-    width: 1.05rem;
-    height: 1.05rem;
+  .site-header :global(:focus-visible) {
+    outline-color: var(--nav-hover);
+    outline-offset: 2px;
   }
 
-  @media (max-width: 40rem) {
-    .site-header__links li.site-header__section {
+  .pill :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* The colour of the menu's pages. */
+  .swatch {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--panel);
+    outline: 1px solid color-mix(in srgb, var(--on-nav) 45%, transparent);
+  }
+
+  .pill[aria-current] .swatch {
+    outline-color: var(--on-nav-hover);
+  }
+
+  .menu {
+    position: fixed;
+    inset: auto;
+    /* Without anchor positioning a menu opens at the right, under the bar. */
+    top: calc(var(--header-height) + 2px);
+    right: var(--gutter);
+    min-width: 13rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid color-mix(in srgb, var(--nav-hover) 45%, transparent);
+    border-top: 4px solid var(--panel, var(--accent));
+    border-radius: 0 0 8px 8px;
+    background: var(--nav);
+    color: var(--on-nav);
+    list-style: none;
+  }
+
+  @supports (left: anchor(left)) {
+    .bar .menu {
+      /* The pill that opens it. Newer browsers no longer assume it. */
+      position-anchor: auto;
+      right: auto;
+      left: anchor(left);
+    }
+  }
+
+  .menu a,
+  .menu summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    border-radius: 5px;
+    color: var(--on-nav);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .menu a:hover,
+  .menu summary:hover {
+    background: color-mix(in srgb, var(--nav-hover) 18%, transparent);
+  }
+
+  .menu a[aria-current] {
+    background: var(--nav-hover);
+    color: var(--on-nav-hover);
+  }
+
+  .compact {
+    display: none;
+  }
+
+  .menu--all {
+    width: min(22rem, 100vw - 2 * var(--gutter));
+    max-height: calc(100dvh - var(--header-height) - var(--space-4));
+    overflow-y: auto;
+  }
+
+  .menu--all ul {
+    margin: 0;
+    padding: 0 0 var(--space-2) var(--space-4);
+    list-style: none;
+  }
+
+  .menu--all summary {
+    list-style: none;
+  }
+
+  .menu--all summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu--all summary :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+  }
+
+  .menu--all [open] summary :global(svg) {
+    rotate: 180deg;
+  }
+
+  @media (max-width: 56rem) {
+    .bar {
       display: none;
+    }
+
+    .compact {
+      display: block;
+    }
+  }
+
+  /* Fingers need more room than a pointer. */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .pill,
+    .menu a,
+    .menu summary {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (max-width: 25rem) {
+    .pill--icon {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+
+    .pill--icon span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 </style>

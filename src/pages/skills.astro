@@ -1,0 +1,12 @@
+---
+import FilterDiagram from "../components/FilterDiagram.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <p slot="panel">
+    Each name a source offers runs through its filter. Skill names are examples; the filters are the
+    ones in the <a href="/configuration">configuration extract</a>, run for real.
+  </p>
+  <FilterDiagram />
+</Page>

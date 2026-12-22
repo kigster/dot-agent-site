@@ -1,0 +1,59 @@
+---
+import { cardAt, stepKinds, type LifecyclePlace } from "../data/lifecycle";
+
+interface Props {
+  /** The cards on the page: only the marks they use are explained. */
+  places: readonly LifecyclePlace[];
+}
+
+const used = new Set(
+  Astro.props.places.flatMap((place) => cardAt(place).steps.map(({ kind }) => kind as string)),
+);
+const kinds = Object.entries(stepKinds).filter(([kind]) => used.has(kind));
+---
+
+<ul class="kinds" aria-label="What the marks mean">
+  {kinds.map(([kind, label]) => (
+    <li data-kind={kind}>{label}</li>
+  ))}
+</ul>
+
+<style>
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    list-style: none;
+    font-size: 1rem;
+  }
+
+  ul.kinds {
+    margin: 0;
+    padding: 0;
+  }
+
+  .kinds li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* On a coloured panel the shapes alone tell the kinds apart. */
+  .kinds li::before {
+    content: "";
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid currentColor;
+  }
+
+  .kinds [data-kind="dota"]::before {
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .kinds [data-kind="destructive"]::before {
+    rotate: 45deg;
+    background: currentColor;
+  }
+</style>

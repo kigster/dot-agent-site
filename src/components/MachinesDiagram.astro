@@ -116,7 +116,7 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   .machines {
     container-type: inline-size;
     position: relative;
-    margin: 0 0 var(--space-8);
+    margin: 0;
   }
 
   .machines__packet {
@@ -136,8 +136,8 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
   .machines__profile {
     position: relative;
     display: grid;
-    gap: var(--space-3);
-    width: min(100%, 30rem);
+    gap: var(--space-2);
+    width: min(100%, 36rem);
     margin-inline: auto;
     padding: var(--space-4) var(--space-5);
     border: 2px solid var(--accent);
@@ -255,7 +255,8 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
 
   .machine__prompt {
     overflow-x: auto;
-    padding: var(--space-2);
+    margin-inline: calc(-1 * var(--inset));
+    padding: var(--space-2) var(--space-2);
     background: var(--bg);
   }
 
@@ -298,16 +299,15 @@ import { machineCommands, machineResults, machines, profileRepository } from "..
 
   .machines__foot {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-top: var(--space-5);
+    margin-top: var(--space-3);
     color: var(--text-muted);
     font-size: var(--step--1);
   }
 
-  @container (width < 52rem) {
+  @container (width < 48rem) {
     .machines__row {
       grid-template-columns: minmax(0, 1fr);
     }

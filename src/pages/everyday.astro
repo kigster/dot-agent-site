@@ -1,0 +1,9 @@
+---
+import LifecycleDiagram from "../components/LifecycleDiagram.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <p slot="panel">Your profile travels between machines only through your private repository.</p>
+  <LifecycleDiagram places={["sources", "configuration", "pull"]} />
+</Page>

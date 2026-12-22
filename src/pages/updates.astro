@@ -1,0 +1,9 @@
+---
+import ReferenceTable from "../components/ReferenceTable.astro";
+import { skillUpdates } from "../data/installSteps";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <ReferenceTable head={["Command", "What it does"]} rows={skillUpdates} termsAreCode roomy />
+</Page>

@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+import CommandList from "../components/CommandList.astro";
+import Prose from "../components/Prose.astro";
+import { walkthroughs, warnings } from "../data/gettingStarted";
+import Page from "../layouts/Page.astro";
+
+const [first] = walkthroughs;
+---
+
+<Page>
+  <Fragment slot="panel">
+    {first.notes!.map((note) => (
+      <p>
+        <Prose text={note} />
+      </p>
+    ))}
+  </Fragment>
+
+  <CommandList title={first.title} lines={first.lines} />
+
+  <aside class="warning tone-fill" data-tone="1" aria-labelledby="warning-title">
+    <h2 id="warning-title">
+      <Icon name="lucide:triangle-alert" aria-hidden="true" />
+      Read your configuration before you install
+    </h2>
+    {warnings.map((warning) => (
+      <p>
+        <Prose text={warning} />
+      </p>
+    ))}
+  </aside>
+</Page>
+
+<style>
+  .warning {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  h2 {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--step-1);
+  }
+
+  h2 :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+</style>

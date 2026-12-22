@@ -1,0 +1,13 @@
+---
+import CommandList from "../components/CommandList.astro";
+import MachinesDiagram from "../components/MachinesDiagram.astro";
+import { walkthroughs } from "../data/gettingStarted";
+import Page from "../layouts/Page.astro";
+
+const other = walkthroughs[1];
+---
+
+<Page>
+  <CommandList slot="panel" title="Commands" lines={other.lines} stacked />
+  <MachinesDiagram />
+</Page>

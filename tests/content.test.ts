@@ -5,7 +5,7 @@ import { pipelineStages } from "../src/data/pipeline";
 import { breakingChanges, commandGroups } from "../src/data/commands";
 import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
-import { hero, navigation } from "../src/data/site";
+import { hero } from "../src/data/site";
 import { machineCommands, machines, machineResults } from "../src/data/machines";
 import { walkthroughs } from "../src/data/gettingStarted";
 import { hookAgents } from "../src/data/hooks";
@@ -28,10 +28,6 @@ describe("site content", () => {
 
   test("exactly one gem in the family is this site's", () => {
     expect(family.filter((gem) => gem.current)).toHaveLength(1);
-  });
-
-  test("navigation points at in-page anchors", () => {
-    for (const item of navigation) expect(item.href).toStartWith("#");
   });
 
   test("the machines diagram has machines and results to show", () => {

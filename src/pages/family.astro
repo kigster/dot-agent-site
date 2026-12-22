@@ -1,0 +1,63 @@
+---
+import Prose from "../components/Prose.astro";
+import { family } from "../data/family";
+import Page from "../layouts/Page.astro";
+---
+
+<Page>
+  <ul>
+    {family.map((gem, index) => (
+      <li class="tone-fill" data-tone={index + 1}>
+        <h2>{gem.name}</h2>
+        <p>
+          <Prose text={gem.role} />
+        </p>
+        <p class="links">
+          {gem.current ? (
+            <span>You are here</span>
+          ) : (
+            <a href={gem.siteUrl}>{new URL(gem.siteUrl).host}</a>
+          )}
+          <a href={gem.repositoryUrl}>
+            Source<span class="visually-hidden"> of {gem.name}</span>
+          </a>
+        </p>
+      </li>
+    ))}
+  </ul>
+</Page>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border-radius: var(--radius);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  li > p {
+    max-width: var(--measure);
+  }
+
+  .links {
+    display: flex;
+    gap: var(--space-5);
+    font-size: 1rem;
+  }
+
+  .links span:not([class]) {
+    font-weight: 600;
+  }
+</style>

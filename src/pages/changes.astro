@@ -1,0 +1,35 @@
+---
+import CommandList from "../components/CommandList.astro";
+import Prose from "../components/Prose.astro";
+import { walkthroughs } from "../data/gettingStarted";
+import Page from "../layouts/Page.astro";
+
+const changes = walkthroughs.slice(2);
+const notes = changes.flatMap(({ notes = [] }) => notes);
+---
+
+<Page>
+  {notes.map((note) => (
+    <p slot="panel">
+      <Prose text={note} />
+    </p>
+  ))}
+  <div class="changes">
+    {changes.map((change) => (
+      <CommandList title={change.title} lines={change.lines} stacked />
+    ))}
+  </div>
+</Page>
+
+<style>
+  .changes {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 64rem) {
+    .changes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

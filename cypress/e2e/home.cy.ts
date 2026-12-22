@@ -1,8 +1,8 @@
-import { commandGroups } from "../../src/data/commands";
+import { commandPages } from "../../src/data/commands";
 import { socialCardPath } from "../../src/data/seo";
 import { site } from "../../src/data/site";
 
-describe("the home page", () => {
+describe("what the pages show", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
 
   it("says what dota does and how to install it", () => {
@@ -26,6 +26,7 @@ describe("the home page", () => {
   for (const width of [360, 375, 768, 920, 1024, 1440]) {
     it(`keeps each machine command on one line at ${width}px`, () => {
       cy.viewport(width, 900);
+      cy.visitInTheme("/machines", "dark");
       cy.document().then((doc) => doc.fonts.ready);
       cy.get(".machine__prompt")
         .should("have.length", 3)
@@ -42,9 +43,10 @@ describe("the home page", () => {
     });
   }
 
-  for (const width of [920, 1024, 1440]) {
+  for (const width of [920, 1280, 1440]) {
     it(`fits the profile path and groups the install stages at ${width}px`, () => {
       cy.viewport(width, 900);
+      cy.visitInTheme("/install-steps", "dark");
       cy.document().then((doc) => doc.fonts.ready);
       cy.get(".pipeline__stage").should(($stages) => {
         const [profile, first, second, third, links] = $stages
@@ -61,13 +63,8 @@ describe("the home page", () => {
     });
   }
 
-  it("has a section for each navigation link", () => {
-    cy.get(".site-header nav a[href^='#']").each((link) => {
-      cy.get(link.attr("href") as string).should("exist");
-    });
-  });
-
   it("links each instruction file to one AGENTS.md", () => {
+    cy.visitInTheme("/instructions", "dark");
     cy.get(".links__source").should(($files) => {
       expect($files.length).to.equal(7);
       expect(Cypress.$(".links__wire").length).to.equal($files.length);
@@ -82,23 +79,27 @@ describe("the home page", () => {
   });
 
   it("copies commands without their comments", () => {
+    cy.visitInTheme("/install", "dark");
     cy.window().then((window) => {
       cy.stub(window.navigator.clipboard, "writeText").as("writeText").resolves();
     });
-    cy.get("#get-started .copy-button").first().click();
+    cy.get("main .copy-button").first().click();
     cy.get("@writeText").should(
       "have.been.calledWith",
       "gem install dot-agent\ndota local generate my-agents\ndota configure\ndota install --dry-run\ndota install",
     );
-    cy.get("#get-started .copy-button").first().should("contain.text", "Copied");
+    cy.get("main .copy-button").first().should("contain.text", "Copied");
   });
 
-  it("lists the commands in groups", () => {
-    cy.get("#commands [scope='rowgroup']").should("have.length", commandGroups.length);
-    cy.get("#commands tbody [scope='row']").should(
-      "have.length",
-      commandGroups.flatMap((group) => group.commands).length,
-    );
+  Object.entries(commandPages).forEach(([path, groups]) => {
+    it(`lists the commands of ${path}`, () => {
+      cy.visitInTheme(path, "dark");
+      cy.get("main table").should("have.length", groups.length);
+      cy.get("main tbody [scope='row']").should(
+        "have.length",
+        groups.flatMap(({ commands }) => commands).length,
+      );
+    });
   });
 
   it("serves social preview metadata", () => {

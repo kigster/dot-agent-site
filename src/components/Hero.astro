@@ -1,310 +1,275 @@
 ---
-import SymlinkDiagram from "./SymlinkDiagram.astro";
-import CodeBlock from "./CodeBlock.astro";
+import CopyButton from "./CopyButton.astro";
 import { headline, hero, site } from "../data/site";
+import { headingWidth } from "../lib/images/render";
+
+/**
+ * The headline is a block, as on the social card: each line is as large as it
+ * takes to fill the same width, so the shortest is the largest.
+ */
+const measured = 100;
+const lines = await Promise.all(
+  headline.map(async (text) => ({ text, size: measured / (await headingWidth(text, measured)) })),
+);
 ---
 
 <div class="hero">
-  <div class="wrap split">
-    <div class="intro">
-      <p class="eyebrow">{hero.kicker}</p>
-      <h1>
-        {headline.map((line, i) => (
-          <>
-            {i > 0 && " "}
-            <span>{line}</span>
-          </>
-        ))}
-      </h1>
-      <p class="lead">{hero.lead}</p>
-      <CodeBlock code={site.installCommand} lang="shell" label="Ruby 4.0 or newer" copy />
-      <a href="#get-started">
-        {hero.start} <span aria-hidden="true">↓</span>
-      </a>
+  <div class="intro">
+    <h1>
+      {lines.map(({ text, size }, i) => (
+        <>
+          {i > 0 && " "}
+          <span style={`--size: ${size.toFixed(4)}`}>{text}</span>
+        </>
+      ))}
+    </h1>
+    <p class="kicker">{hero.kicker}</p>
+    <p class="lead">{hero.lead}</p>
+    <div class="get">
+      <p>
+        <code>{site.installCommand}</code>
+        <span>Ruby 4.0 or newer</span>
+      </p>
+      <CopyButton code={site.installCommand} lang="shell" />
     </div>
-    <fieldset>
-      <legend>{hero.guide}</legend>
-      <div class="window">
-        <div class="bar">
-          <i aria-hidden="true"></i>
-          {hero.sample}
-        </div>
-        <div class="steps">
-          {hero.steps.map((step, i) => (
-            <div class="step">
-              <input
-                type="radio"
-                name="setup"
-                id={"setup-" + i}
-                checked={i === 0}
-                aria-controls={"stage-" + i}
-              />
-              <label for={"setup-" + i}>{step.label}</label>
-              <div class="stage" id={"stage-" + i}>
-                <h2>{step.title}</h2>
-                <p>{step.details}</p>
-                <div class="command">
-                  {step.command.split("\n").map((line) => (
-                    <code>{line}</code>
-                  ))}
-                </div>
-                <ul>
-                  {step.rows.map((row, j) => (
-                    <li style={"--i:" + j}>{row}</li>
-                  ))}
-                </ul>
-              </div>
+    <a class="start" href="/install">
+      {hero.start}
+    </a>
+  </div>
+
+  <fieldset>
+    <legend>{hero.guide}</legend>
+    <div class="steps">
+      {hero.steps.map((step, i) => (
+        <div class="step" data-tone={i + 1}>
+          <input
+            type="radio"
+            name="setup"
+            id={`setup-${i}`}
+            checked={i === 0}
+            aria-controls={`stage-${i}`}
+          />
+          <label for={`setup-${i}`}>{step.label}</label>
+          <div class="stage" id={`stage-${i}`}>
+            <h2>{step.title}</h2>
+            <p>{step.details}</p>
+            <div class="command">
+              {step.command.split("\n").map((line) => (
+                <code>{line}</code>
+              ))}
             </div>
-          ))}
+            <p class="sample">{hero.sample}</p>
+            <ul>
+              {step.rows.map((row) => (
+                <li>{row}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-    </fieldset>
-  </div>
-  <div class="wrap split links-band">
-    <div>
-      <h2>{hero.linksTitle}</h2>
-      <p class="lead">{hero.linksLead}</p>
+      ))}
     </div>
-    <SymlinkDiagram />
-  </div>
+  </fieldset>
 </div>
+
 <style>
   .hero {
-    background:
-      radial-gradient(
-        ellipse at 85% 18%,
-        color-mix(in srgb, var(--accent) 10%, transparent),
-        transparent 40%
-      ),
-      var(--bg);
-    color: var(--text);
-  }
-  .split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 5%;
-    align-items: center;
-    padding-block: clamp(3rem, 6vw, 6rem);
-  }
-  .intro {
-    container-type: inline-size;
-    display: grid;
-    gap: 1.35rem;
     grid-template-columns: minmax(0, 1fr);
-  }
-  .eyebrow,
-  .bar,
-  legend,
-  a,
-  label {
-    font: 600 0.875rem var(--font-code);
-  }
-  .eyebrow,
-  .bar {
-    display: flex;
-    gap: 1rem;
+    gap: var(--space-7);
     align-items: center;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--accent-text);
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding: var(--page-top) var(--gutter);
   }
-  .eyebrow {
-    align-items: flex-start;
-    line-height: 1.5;
-    text-wrap: balance;
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
-  .eyebrow:before {
-    content: "";
-    flex: 0 0 2rem;
-    margin-top: calc(0.75em - 1px);
-    height: 2px;
-    background: currentColor;
-  }
+
   h1 {
-    font-size: 9.7cqi;
-    letter-spacing: -0.018em;
-    line-height: 1.04;
+    container-type: inline-size;
+    max-width: 32rem;
+    margin-bottom: var(--space-2);
+    color: var(--headline-accent);
+    letter-spacing: 0;
+    line-height: 0.98;
   }
+
+  /* A hair under the full width, so that rounding never breaks a line. */
   h1 span {
     display: block;
+    font-size: calc(var(--size) * 98cqi);
+    white-space: nowrap;
   }
-  h1 span:last-child {
-    font-size: 1.55em;
-    color: var(--headline-accent);
+
+  .kicker {
+    max-width: 33rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.3;
   }
+
   .lead {
-    font-size: clamp(1.125rem, 1.45vw, 1.35rem);
-    line-height: 1.55;
-    max-width: 44ch;
+    max-width: 36rem;
+    color: var(--text-muted);
   }
-  a {
+
+  .get {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: 33rem;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .get p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-5);
+  }
+
+  .get code {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  .get span {
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  .start {
     justify-self: start;
-    text-underline-offset: 0.3em;
   }
+
   fieldset {
     min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
+
   legend {
+    margin-bottom: var(--space-3);
     padding: 0;
-    margin-bottom: 1rem;
-    color: var(--text-muted);
+    font: 600 var(--step-2) / 1.1 var(--font-heading);
   }
-  .window {
-    background: var(--bg-raised);
-    border: 1px solid var(--rule);
-    border-radius: 1rem;
-    overflow: hidden;
-    box-shadow: 0 24px 48px -25px color-mix(in srgb, var(--text) 24%, transparent);
-  }
-  .bar {
-    padding: 1.1rem 1.5rem;
-    justify-content: space-between;
-    font-size: 0.76rem;
-  }
-  i {
-    width: 0.62rem;
-    height: 0.62rem;
-    border-radius: 50%;
-    background: var(--tone-1);
-    box-shadow:
-      1rem 0 var(--tone-2),
-      2rem 0 var(--tone-3);
-  }
+
   .steps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
   }
+
   .step {
     display: contents;
   }
+
   input {
     position: absolute;
-    clip-path: inset(50%);
     width: 1px;
     height: 1px;
+    clip-path: inset(50%);
   }
+
   label {
     grid-row: 1;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-1);
+    border-bottom: 1px solid var(--rule);
+    font: 600 1.25rem / 1 var(--font-heading);
     text-align: center;
-    padding: 1rem 0;
-    font-size: clamp(0.7rem, 1.12vw, 0.92rem);
     cursor: pointer;
-    background: var(--bg);
-    border-block: 1px solid var(--rule);
   }
+
   label:hover {
     color: var(--accent-text);
   }
+
   input:checked + label {
-    background: var(--bg-raised);
-    box-shadow: inset 0 3px var(--accent-text);
-    border-bottom-color: transparent;
+    background: var(--tone);
+    color: var(--on-tone);
   }
+
   input:focus-visible + label {
-    outline: 3px solid var(--accent-text);
-    outline-offset: -4px;
+    outline: 3px solid var(--text);
+    outline-offset: -5px;
   }
+
+  /* The four stages share one place, as tall as the tallest: nothing jumps. */
   .stage {
-    grid-area: 2/1/3/-1;
-    padding: clamp(1rem, 2.3vw, 2rem);
-    visibility: hidden;
+    grid-area: 2 / 1 / 3 / -1;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-5);
     overflow-wrap: anywhere;
+    visibility: hidden;
   }
+
   input:checked ~ .stage {
     visibility: visible;
   }
-  h2 {
-    font-size: var(--step-4);
-    line-height: 1.03;
-    margin-bottom: 1rem;
-  }
+
   .stage h2 {
-    font-size: 2rem;
+    font-size: var(--step-2);
   }
+
   .stage p {
     color: var(--text-muted);
-    line-height: 1.45;
   }
+
   .command {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius);
     background: var(--bg);
-    padding: 1rem;
-    border-radius: 0.5rem;
-    margin: 1.3rem 0;
   }
-  code {
+
+  .command code {
     display: block;
-    background: none;
     padding: 0;
-    font-size: 0.9rem;
-    color: var(--text);
+    background: none;
+    font-size: 0.9375rem;
+    line-height: 1.6;
   }
-  code:before {
+
+  .command code::before {
     content: "$ ";
     color: var(--accent-text);
   }
-  ul {
-    padding: 0;
+
+  .stage .sample {
+    margin-top: var(--space-2);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .stage ul {
+    display: grid;
+    gap: var(--space-1);
     margin: 0;
+    padding: 0;
     list-style: none;
-    font: 0.875rem/1.5 var(--font-code);
+    font: 0.9375rem / 1.5 var(--font-code);
   }
-  li {
-    padding: 0.45rem 0;
-    display: flex;
-    gap: 0.8rem;
-  }
-  li:before {
-    content: "↳";
-    color: var(--accent-text);
-  }
-  .links-band {
-    border-top: 1px solid var(--rule);
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-  @media (max-width: 64rem) {
-    .split {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2.5rem;
-      max-width: 44rem;
-    }
-    label {
-      font-size: clamp(0.64rem, 2.8vw, 0.92rem);
-    }
-  }
-  @media (max-width: 24rem) {
-    .command code {
-      font-size: 0.8rem;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    input:checked ~ .stage li,
-    .intro h1 span,
-    .window {
-      animation: rise 0.45s ease-out both;
-      animation-delay: calc(var(--i, 0) * 85ms);
-    }
-    h1 span:nth-child(2) {
-      --i: 1;
-    }
-    h1 span:last-child,
-    .window {
-      --i: 2;
-    }
-    input:checked ~ .stage code {
-      animation: rise 0.3s ease-out;
-    }
-    @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
+
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
 </style>

@@ -2,14 +2,15 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import vercel from "../vercel.json";
-import { gitHubCard, homeMeta, socialCardPath } from "../src/data/seo";
+import { pageAt } from "../src/data/pages";
+import { gitHubCard, socialCardPath } from "../src/data/seo";
 import { socialCardPng } from "../src/lib/images/socialCard";
 import { lastModified } from "../src/lib/lastModified";
 
 describe("the text of compact link previews", () => {
   test("starts with the point", () => {
-    expect(homeMeta.title).toContain("coding agents");
-    expect(homeMeta.description.slice(0, 25)).toBe("Set up Claude Code, Codex");
+    expect(pageAt("/").title).toContain("coding agents");
+    expect(pageAt("/").description.slice(0, 25)).toBe("Set up Claude Code, Codex");
   });
 });
 

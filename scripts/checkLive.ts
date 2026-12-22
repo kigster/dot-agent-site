@@ -3,7 +3,8 @@
  * deploy. It only reads, sends nothing anywhere but the site, and exits 1 when
  * a check fails.
  */
-import { homeMeta, socialCardPath } from "../src/data/seo";
+import { pageAt } from "../src/data/pages";
+import { socialCardPath } from "../src/data/seo";
 import { site } from "../src/data/site";
 import { readPageTags, sitemapLocations } from "../src/lib/pageTags";
 
@@ -79,7 +80,7 @@ async function checkCrawler(name: string, userAgent: string): Promise<void> {
   if (page.status !== 200) return report(false, `${name} reads the page`, answer(page));
   const { title, canonical, robots, meta } = readPageTags(await page.text());
   report(
-    title === homeMeta.title,
+    title === pageAt("/").title,
     `${name} reads the page`,
     `its title is "${title}", not the one in this checkout; is it deployed?`,
   );
