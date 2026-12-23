@@ -32,7 +32,7 @@ export const skillUpdates = [
   {
     term: "dota install",
     meaning:
-      "Installs what is missing, at the commits your profile records, and leaves the skills that are there. It says how many are behind",
+      "Installs what is missing, at the commits your profile records, and leaves the skills that are there. It names those not at the recorded commits",
   },
   {
     term: "dota refresh",

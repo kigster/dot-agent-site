@@ -4,10 +4,10 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Content
 
-- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.0, and only what is on `main`.
+- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.1.2, and only what is on `main`.
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
-- The site is live and describes dota 1.1.0, so it carries no under-construction notice. The owner still has to publish 1.1.0 on rubygems.org: until then `gem install dot-agent` installs an older version without these commands.
+- The site is live and describes a released version, so it carries no under-construction notice. A change that describes a new version is published only after that version is on rubygems.org, since the site says `gem install dot-agent`.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
