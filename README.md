@@ -6,7 +6,7 @@ The website for [dot-agent](https://github.com/kigster/dot-agent), the gem whose
 
 - Astro 7, static output, served by Vercel.
 - Every push to `main` deploys to production; every pull request gets a preview deployment.
-- One page per topic, each fitting a laptop screen, with a fixed navigation and a 200ms fade from page to page.
+- One page per topic, each fitting a laptop screen, with a fixed navigation and a 350ms fade from page to page, and the left and right arrow keys to move between pages.
 - Light and dark themes, each built from one Coolors palette.
 - Five diagrams, shown whole and played by a Replay button (Motion): instruction symlinks, skill filters, the install pipeline, one profile on every machine, and the lifecycle of a setup.
 

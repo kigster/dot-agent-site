@@ -21,7 +21,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - A page is a coloured panel, which names it and says what it is about, beside the space that shows it. The panel has the colour of the page's menu, and the menu carries a square of that colour, so the colour tells where you are.
 - The navigation bar is fixed. Its pills are 28px high, 44px for fingers. Why and Three gems are links; Your profile, Install, When to run what and Commands are dropdowns that open on a click. The bar at the end of a page leads to the previous and the next one. On a phone the bar folds into one menu.
 - The dropdowns are the browser's own popovers, so Escape, a click elsewhere and the focus work without a script. A small script adds the arrow keys.
-- From page to page the old one fades out for 200ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
+- The left and right arrow keys follow the previous and next links at the bottom of a page. An arrow with a modifier, in the filter tabs, in an open menu or a form field, or in something that scrolls sideways, a zoomed page included, keeps its usual meaning.
+- From page to page the old one fades out for 350ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
 - Nothing else moves on arrival. A page shows all it has to say at once, its diagram included.
 - The home page has one button, to the installation guide: the first step.
 - When something changes, `/everyday`, holds the later commands: the drawing, a Copy button on each card, and the warning about `dota refresh`. No other page repeats them.
