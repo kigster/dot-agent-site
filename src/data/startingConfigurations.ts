@@ -20,6 +20,17 @@ export const startingConfigurations: readonly StartingConfiguration[] = [
     meaning: "Skills for React and interface review, and browser tests",
   },
   {
+    term: "Rust",
+    flow: "rust",
+    meaning: "`rustup`, and skills for idiomatic Rust and for writing less unsafe code",
+  },
+  {
+    term: "Go",
+    flow: "go",
+    meaning: "Skills for current Go, concurrency, and debugging with pprof",
+  },
+  { term: "C++", flow: "cpp", meaning: "Skills for C++20 to 26 and the C++ Core Guidelines" },
+  {
     term: "Claude Code",
     flow: "claude-code",
     meaning:

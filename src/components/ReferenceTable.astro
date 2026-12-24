@@ -14,12 +14,24 @@ interface Props {
   even?: boolean;
   /** Larger rows, for a table alone on its page. */
   roomy?: boolean;
+  /** Closer rows, for a table with more of them than a screen takes. */
+  compact?: boolean;
 }
 
-const { head, rows, caption, termsAreCode = false, even = false, roomy = false } = Astro.props;
+const {
+  head,
+  rows,
+  caption,
+  termsAreCode = false,
+  even = false,
+  roomy = false,
+  compact = false,
+} = Astro.props;
 ---
 
-<table class:list={["reference", { even, roomy, "with-code": rows.some(({ code }) => code) }]}>
+<table
+  class:list={["reference", { even, roomy, compact, "with-code": rows.some(({ code }) => code) }]}
+>
   {caption && <caption>{caption}</caption>}
   <thead class:list={{ "visually-hidden": caption }}>
     <tr>
@@ -65,6 +77,10 @@ const { head, rows, caption, termsAreCode = false, even = false, roomy = false }
     border-bottom: 1px solid var(--rule);
     vertical-align: top;
     text-align: left;
+  }
+
+  .compact tbody :is(th, td) {
+    padding-block: 0.35rem;
   }
 
   .reference tbody th {
