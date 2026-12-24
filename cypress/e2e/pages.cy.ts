@@ -233,13 +233,61 @@ describe("the navigation", () => {
     cy.location("pathname").should("eq", "/skills");
   });
 
-  it("leaves an arrow alone with a modifier, and on the filter tabs", () => {
+  describe("leaves an arrow alone", () => {
+    beforeEach(() => {
+      const followed = cy.stub().as("followed");
+      cy.document().then((document) => {
+        document.querySelector("footer")!.addEventListener("click", followed);
+      });
+    });
+
+    const press = (selector: string, held: Partial<KeyboardEventInit> = {}) =>
+      cy
+        .get(selector)
+        .first()
+        .trigger("keydown", { key: "ArrowRight", ...held });
+    const stayed = () => cy.get("@followed").should("not.have.been.called");
+
+    it("with a modifier, and on the filter tabs", () => {
+      press("body", { altKey: true });
+      press("[role='tab']");
+      stayed();
+    });
+
+    it("while a menu is open", () => {
+      cy.get(".bar [popovertarget]").first().click();
+      press(".bar [popovertarget]");
+      stayed();
+    });
+
+    it("in something that scrolls sideways", () => {
+      cy.document().then((document) => {
+        const box = document.createElement("div");
+        box.id = "wide";
+        box.style.cssText = "width: 100px; overflow-x: auto; white-space: nowrap";
+        box.textContent = "a line that is much too long for its box".repeat(3);
+        document.body.append(box);
+      });
+      press("#wide");
+      stayed();
+    });
+
+    it("on a page enlarged with two fingers", () => {
+      cy.window().then((page) => {
+        Object.defineProperty(page.visualViewport!, "scale", { get: () => 2 });
+      });
+      press("body");
+      stayed();
+    });
+  });
+
+  it("leaves an arrow to a radio button", () => {
+    cy.visitInTheme("/", "dark");
     const followed = cy.stub().as("followed");
     cy.document().then((document) => {
       document.querySelector("footer")!.addEventListener("click", followed);
     });
-    cy.get("body").trigger("keydown", { key: "ArrowRight", altKey: true });
-    cy.get("[role='tab']").first().trigger("keydown", { key: "ArrowRight" });
+    cy.get("input[type='radio']").first().trigger("keydown", { key: "ArrowRight", force: true });
     cy.get("@followed").should("not.have.been.called");
   });
 });
