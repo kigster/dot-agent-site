@@ -18,7 +18,7 @@ export const walkthroughs: readonly Walkthrough[] = [
       "dota install                     # install it, then say yes to commit and push your profile",
     ],
     notes: [
-      "`dota local generate` creates the GitHub repository through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. Without a name it is `dot-agent-$USER`. To publish somewhere else, give it the address of an empty repository.",
+      "`dota local generate` creates the GitHub repository through the [GitHub CLI](https://cli.github.com), so run `gh auth login` first. It pushes over ssh; without an ssh key on GitHub, pass the https address. Without a name it is `dot-agent-$USER`. On another host, create an empty repository first.",
       "`dota install` makes no offer to commit when a file in the profile looks like it holds a secret, not even with `-y`. Take the secret out, or run `dota local commit` and `dota local push` yourself.",
     ],
   },
