@@ -20,6 +20,8 @@ Instructions for coding agents working on the dota.gent site.
 
 ## Before you push
 
+Test suite: 1 min 55 s, 684 tests (unit, built pages, Cypress), 2026-12-23, local
+
 ```bash
 just lint && just test && just test-built && just e2e && just fit
 ```

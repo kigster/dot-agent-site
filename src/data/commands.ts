@@ -35,7 +35,7 @@ export const commandGroups: readonly CommandGroup[] = [
       {
         command: "dota local generate [REPO]",
         meaning:
-          "Create your profile and publish it as a private GitHub repository, `dot-agent-$USER` unless you name another. REPO can also be the address of an empty repository. Alias `g`",
+          "Create your profile and publish it to a private repository, `dot-agent-$USER` unless REPO gives a name or an address. A missing GitHub one is created; before using or overwriting one that exists, `dota` asks. Alias `g`",
       },
       {
         command: "dota local commit",
@@ -135,7 +135,7 @@ export const commandFootnote =
   "Every command that changes your profile, your configuration or what is installed takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
 
 export const breakingChanges =
-  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, `dota install` no longer updates the skills that are there, which `dota refresh` does, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility).";
+  "Coming from 1.0.1? `dota generate` is now `dota local generate`, `dota checkout` is now `dota local clone`, `dota install` no longer updates the skills that are there, which `dota refresh` does, and a failed install exits 1. The README lists [every breaking change](https://github.com/kigster/dot-agent#latest-release-backwards-compatibility), and the [CHANGELOG](https://github.com/kigster/dot-agent/blob/main/CHANGELOG.md) every release.";
 
 /** Each page of commands: whole groups, or part of one that is too long for a screen. */
 export const commandPages: Readonly<Record<string, readonly CommandGroup[]>> = (() => {

@@ -60,7 +60,7 @@ export const pages: readonly Page[] = [
     heading: "A starting point you make your own",
     title: "Starting configurations for coding agents | dot-agent",
     description:
-      "Start dota from a configuration for Ruby, Python, JavaScript, Claude Code, Codex or Gemini, from a minimal one, or choose block by block.",
+      "Start dota from a configuration for Ruby, Python, JavaScript, Rust, Go, C++, Claude Code, Codex or Gemini, from a minimal one, or choose block by block.",
     group: "profile",
   },
   {
