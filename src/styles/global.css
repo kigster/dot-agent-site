@@ -235,7 +235,7 @@ pre.astro-code {
 }
 
 /*
- * From page to page: the old one fades out for 200ms while the new one fades
+ * From page to page: the old one fades out for 350ms while the new one fades
  * in, and the bars stay where they are. A browser without cross-document view
  * transitions, or a visitor who wants less motion, gets a plain page load.
  */
@@ -248,5 +248,5 @@ pre.astro-code {
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 200ms;
+  animation-duration: 350ms;
 }

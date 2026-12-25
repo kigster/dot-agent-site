@@ -15,14 +15,14 @@ const { previous, next } = current ? neighbours(current) : {};
   {(previous || next) && (
     <nav class="footer__pager" aria-label="Previous and next page">
       {previous && (
-        <a href={previous.path} rel="prev">
+        <a href={previous.path} rel="prev" aria-keyshortcuts="ArrowLeft">
           <Icon name="lucide:chevron-left" aria-hidden="true" />
           <span class="visually-hidden">Previous page:</span>
           {previous.label}
         </a>
       )}
       {next && (
-        <a class="footer__next" href={next.path} rel="next">
+        <a class="footer__next" href={next.path} rel="next" aria-keyshortcuts="ArrowRight">
           <span class="visually-hidden">Next page:</span>
           {next.label}
           <Icon name="lucide:chevron-right" aria-hidden="true" />
@@ -47,6 +47,11 @@ const { previous, next } = current ? neighbours(current) : {};
     </ul>
   </div>
 </footer>
+
+<script>
+  import { attachPageKeys } from "../scripts/pageKeys";
+  attachPageKeys(document);
+</script>
 
 <style>
   .footer {

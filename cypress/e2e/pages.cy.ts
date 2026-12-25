@@ -225,6 +225,71 @@ describe("the navigation", () => {
     cy.go("forward");
     cy.location("pathname").should("eq", "/instructions");
   });
+
+  it("follows those links with the left and right arrows", () => {
+    cy.get("body").trigger("keydown", { key: "ArrowRight" });
+    cy.location("pathname").should("eq", "/instructions");
+    cy.get("body").trigger("keydown", { key: "ArrowLeft" });
+    cy.location("pathname").should("eq", "/skills");
+  });
+
+  describe("leaves an arrow alone", () => {
+    beforeEach(() => {
+      const followed = cy.stub().as("followed");
+      cy.document().then((document) => {
+        document.querySelector("footer")!.addEventListener("click", followed);
+      });
+    });
+
+    const press = (selector: string, held: Partial<KeyboardEventInit> = {}) =>
+      cy
+        .get(selector)
+        .first()
+        .trigger("keydown", { key: "ArrowRight", ...held });
+    const stayed = () => cy.get("@followed").should("not.have.been.called");
+
+    it("with a modifier, and on the filter tabs", () => {
+      press("body", { altKey: true });
+      press("[role='tab']");
+      stayed();
+    });
+
+    it("while a menu is open", () => {
+      cy.get(".bar [popovertarget]").first().click();
+      press(".bar [popovertarget]");
+      stayed();
+    });
+
+    it("in something that scrolls sideways", () => {
+      cy.document().then((document) => {
+        const box = document.createElement("div");
+        box.id = "wide";
+        box.style.cssText = "width: 100px; overflow-x: auto; white-space: nowrap";
+        box.textContent = "a line that is much too long for its box".repeat(3);
+        document.body.append(box);
+      });
+      press("#wide");
+      stayed();
+    });
+
+    it("on a page enlarged with two fingers", () => {
+      cy.window().then((page) => {
+        Object.defineProperty(page.visualViewport!, "scale", { get: () => 2 });
+      });
+      press("body");
+      stayed();
+    });
+  });
+
+  it("leaves an arrow to a radio button", () => {
+    cy.visitInTheme("/", "dark");
+    const followed = cy.stub().as("followed");
+    cy.document().then((document) => {
+      document.querySelector("footer")!.addEventListener("click", followed);
+    });
+    cy.get("input[type='radio']").first().trigger("keydown", { key: "ArrowRight", force: true });
+    cy.get("@followed").should("not.have.been.called");
+  });
 });
 
 describe("links to the old one-page site", () => {
@@ -250,7 +315,7 @@ describe("going from page to page", () => {
   const rules = (document: Document) =>
     [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText);
 
-  it("fades for 200 milliseconds, and only for those who like motion", () => {
+  it("fades for 350 milliseconds, and only for those who like motion", () => {
     cy.visitInTheme("/", "dark");
     cy.document().should((document) => {
       const asking = rules(document).filter((text) => text.includes("@view-transition"));
@@ -259,7 +324,7 @@ describe("going from page to page", () => {
       expect(
         rules(document).some(
           (text) =>
-            text.startsWith("::view-transition") && /animation-duration: (200ms|0\.2s)/.test(text),
+            text.startsWith("::view-transition") && /animation-duration: (350ms|0\.35s)/.test(text),
         ),
       ).to.equal(true);
     });
