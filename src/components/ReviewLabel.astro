@@ -1,0 +1,28 @@
+---
+import { reviewLabels, type ReviewLabel } from "../data/tokens";
+
+interface Props {
+  name: ReviewLabel;
+}
+
+const { name } = Astro.props;
+const { fill, text } = reviewLabels[name];
+---
+
+<span class="review-label" style={`--fill: ${fill}; --on-fill: ${text}`}>
+  {name}
+</span>
+
+<style>
+  .review-label {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 2em;
+    background: var(--fill);
+    color: var(--on-fill);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+</style>

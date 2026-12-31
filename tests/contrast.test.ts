@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { wcagContrast } from "culori";
-import { darkTheme, lightTheme, paletteColours, textPairs, themesAsCss } from "../src/data/tokens";
+import {
+  darkTheme,
+  lightTheme,
+  paletteColours,
+  reviewLabels,
+  textPairs,
+  themesAsCss,
+} from "../src/data/tokens";
 
 describe.each([
   ["dark", darkTheme],
@@ -46,4 +53,8 @@ describe("palette coverage", () => {
     expect(themesAsCss()).toContain("--tone-1: #C0CDA4;");
     expect(themesAsCss()).toContain("--on-tone-1: #171714;");
   });
+});
+
+test.each(Object.entries(reviewLabels))("the label %s can be read", (_name, { fill, text }) => {
+  expect(wcagContrast(text, fill)).toBeGreaterThanOrEqual(4.5);
 });

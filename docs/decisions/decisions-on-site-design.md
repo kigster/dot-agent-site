@@ -4,13 +4,14 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Content
 
-- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.2.0, and only what is on `main`.
+- The gem's [README](https://github.com/kigster/dot-agent#readme) and command code on `main` are the source of truth. The site describes dota 1.3.0, and only what is on `main`.
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page says what dota is and which problem it solves in the words of the gem's `docs/dota-explanation.adoc`.
 - The site is live and describes a released version, so it carries no under-construction notice. A change that describes a new version is published only after that version is on rubygems.org, since the site says `gem install dot-agent`.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
-- The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
+- The labels of the review cycle keep the colours GitHub shows them in, in both themes: a reader has to recognise them.
+- The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together. The slash commands, which are not commands of `dota`, have a page of their own after them.
 
 ## Pages
 
@@ -87,9 +88,10 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 | Installing    | `/install-steps`          | Profile → installs → assembles → copies → links                                                                                            |
 | Every machine | `/machines`               | One profile checked out and installed on three machines                                                                                    |
 | Lifecycle     | `/lifecycle`, `/everyday` | The private repository, the commands around it, and the push, clone and pull between them                                                  |
+| Review cycle  | `/review-cycle`           | The labels of a pull request, from the issue to the merge                                                                                  |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
-- Static HTML is the final state, and it is what a visitor sees when the page opens, also after Back. A diagram plays only when the visitor presses Replay, so nobody waits for text. Every diagram has that button.
+- Static HTML is the final state, and it is what a visitor sees when the page opens, also after Back. A diagram plays only when the visitor presses Replay, so nobody waits for text. Every diagram that plays has that button; the review cycle does not play.
 - A play ends with the exact HTML it began from. A newer play, a tab switch or leaving the page ends it at once.
 - A step that waits for its turn is grey, not faded: faded text has too little contrast.
 - Under reduced motion nothing animates and Replay buttons are hidden.

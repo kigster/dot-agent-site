@@ -1,0 +1,18 @@
+---
+import CommandTable from "../../components/CommandTable.astro";
+import Page from "../../layouts/Page.astro";
+---
+
+<Page>
+  <Fragment slot="panel">
+    <p>
+      Every <code>dota install</code> also gives your agents these skills, whatever your profile
+      lists. In Claude Code you type them as slash commands.
+    </p>
+    <p>
+      With them comes <code>dot-agent</code>, a skill that teaches an agent how to use{" "}
+      <code>dota</code>, so it changes your profile and not the installed copies.
+    </p>
+  </Fragment>
+  <CommandTable />
+</Page>
