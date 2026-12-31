@@ -8,6 +8,7 @@ import headingFont from "@fontsource/barlow-condensed/files/barlow-condensed-lat
 import bodyFont from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url";
 import codeFont from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import "../styles/global.css";
+import Cosmos from "../components/Cosmos.astro";
 import { darkTheme, lightTheme, themesAsCss } from "../data/tokens";
 import { socialCard, socialCardAlt, socialCardPath } from "../data/seo";
 import { site } from "../data/site";
@@ -111,6 +112,7 @@ const preview = {
     <slot name="head" />
   </head>
   <body>
+    <Cosmos />
     <a class="skip-link" href="#main">
       Skip to content
     </a>

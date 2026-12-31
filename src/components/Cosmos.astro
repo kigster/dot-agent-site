@@ -1,0 +1,44 @@
+---
+/**
+ * The ground of every page: a slow flight through faint stars, over two soft
+ * clouds. It carries no meaning, so it is hidden from screen readers, and it
+ * stands still for a visitor who asks for less motion.
+ */
+---
+
+<div class="cosmos" aria-hidden="true">
+  <canvas class="cosmos__sky" data-cosmos></canvas>
+</div>
+
+<script>
+  import { fly } from "../scripts/cosmos";
+
+  document.querySelectorAll<HTMLCanvasElement>("[data-cosmos]").forEach(fly);
+</script>
+
+<style>
+  .cosmos {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        38% 44% at 20% 28%,
+        color-mix(in srgb, var(--tone-1) 9%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        36% 48% at 82% 74%,
+        color-mix(in srgb, var(--tone-3) 8%, transparent),
+        transparent 72%
+      );
+  }
+
+  .cosmos__sky {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.35;
+  }
+</style>

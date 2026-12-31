@@ -30,6 +30,40 @@ describe("themes", () => {
   });
 });
 
+describe("the ground of every page", () => {
+  /** How many pixels of the sky changed within a second. */
+  const changes = ([canvas]: JQuery<HTMLElement>) => {
+    const sky = canvas as HTMLCanvasElement;
+    const pixels = () =>
+      sky.getContext("2d")!.getImageData(0, 0, sky.width, sky.height).data.slice();
+    const before = pixels();
+    expect(before.some(Boolean), "stars").to.equal(true);
+    return cy.wait(1000).then(() => {
+      const after = pixels();
+      return before.reduce((sum, value, i) => sum + Number(value !== after[i]), 0);
+    });
+  };
+
+  for (const path of ["/", "/skills"]) {
+    it(`is a flight through faint stars behind ${path}, out of everyone's way`, () => {
+      cy.visitInTheme(path, "dark");
+      cy.get(".cosmos")
+        .should("have.attr", "aria-hidden", "true")
+        .and("have.css", "pointer-events", "none")
+        .and("have.css", "z-index", "-1");
+      cy.get("[data-cosmos]")
+        .should("have.css", "opacity", "0.35")
+        .then(changes)
+        .should("be.greaterThan", 0);
+    });
+  }
+
+  it("stands still for those who like less motion", () => {
+    cy.visitInTheme("/", "dark", { reducedMotion: true });
+    cy.get("[data-cosmos]").then(changes).should("equal", 0);
+  });
+});
+
 describe("the 404 page", () => {
   it("explains the missing page and links home", () => {
     cy.visit("/no-such-page", { failOnStatusCode: false });

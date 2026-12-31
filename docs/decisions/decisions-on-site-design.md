@@ -71,6 +71,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The panels take tones 1 to 4, one for each menu; Why and Three gems take the footer's colour. The footer is a solid band (yellow in dark, olive in light).
 - Where a palette colour fails WCAG AA as text, text uses a derived shade of the same hue (marked `derived` in `src/data/tokens.ts`).
 - The navigation bar is darker than the page (near black in dark mode, `#2B2D24` in light). The pill of the current page or menu is filled yellow, `#FFD278`, with dark text; hovering a pill gives it a yellow border.
+- The ground of every page is not flat: a slow flight through faint stars, over two soft clouds, in the theme's own colours. It is too faint to change the contrast of any text. Where each star is depends on the time alone, so the flight goes on from page to page. Under reduced motion it is one still sky.
 - Dark is the default. The system preference picks light; a header toggle overrides and is remembered.
 
 ## Type
