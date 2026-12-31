@@ -1,0 +1,150 @@
+---
+import { cycleBeside, cycleStart, cycleVerdicts } from "../data/reviewCycle";
+import ReviewLabel from "./ReviewLabel.astro";
+---
+
+<figure class="cycle" aria-label="The labels of a pull request, from an issue to the merge">
+  {[cycleStart, ...cycleVerdicts].map((lane) => (
+    <section class="cycle__lane">
+      <h2>{lane.title}</h2>
+      <ol>
+        {lane.steps.map((step) => (
+          <li>
+            {"action" in step ? (
+              <span class="cycle__action">{step.action}</span>
+            ) : (
+              step.labels.map((name) => <ReviewLabel name={name} />)
+            )}
+          </li>
+        ))}
+      </ol>
+      {lane.then && <p>{lane.then}</p>}
+    </section>
+  ))}
+  <section class="cycle__lane cycle__beside">
+    <h2>Set with the verdict</h2>
+    <dl>
+      {cycleBeside.map(({ label, meaning }) => (
+        <div>
+          <dt>
+            <ReviewLabel name={label} />
+          </dt>
+          <dd>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</figure>
+
+<style>
+  .cycle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .cycle__lane {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  .cycle__lane h2 {
+    font-size: 1.3rem;
+    line-height: 1.05;
+  }
+
+  .cycle__lane p,
+  .cycle__lane dd {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .cycle__lane ol {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cycle__lane li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* An arrow from each step to the next. */
+  .cycle__lane li:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    top: 100%;
+    left: 1rem;
+    color: var(--accent-text);
+    font-size: 1.1rem;
+    line-height: var(--space-5);
+  }
+
+  .cycle__action {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .cycle__beside dl {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+  }
+
+  .cycle__beside dl > div {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+  }
+
+  @media (min-width: 64rem) {
+    .cycle {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cycle__lane:first-child,
+    .cycle__beside {
+      grid-column: 1 / -1;
+    }
+
+    .cycle__lane:first-child ol {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .cycle__lane:first-child li:not(:last-child)::after {
+      content: "→";
+      top: 50%;
+      left: 100%;
+      width: var(--space-6);
+      line-height: 1;
+      text-align: center;
+      translate: 0 -50%;
+    }
+
+    .cycle__beside dl {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+    }
+  }
+</style>

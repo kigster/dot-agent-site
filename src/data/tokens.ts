@@ -191,3 +191,22 @@ export function themesAsCss(): string {
     `:root[data-theme="light"] { color-scheme: light; ${declarations(lightTheme)} }`,
   ].join("\n");
 }
+
+/**
+ * The labels `pr-review-labels` sets, in the colours GitHub shows them in, the
+ * same in both themes. The fills are the gem's, not the palettes'.
+ */
+export const reviewLabels = {
+  "review-in-progress": { fill: "#FFBE20", text: "#171714" },
+  "review-approved": { fill: "#0E8A16", text: "#FFFFFF" },
+  "review-passed": { fill: "#E8E890", text: "#171714" },
+  "review-rejected": { fill: "#B60205", text: "#FFFFFF" },
+  "review-addressed": { fill: "#A2FF02", text: "#171714" },
+  completed: { fill: "#00FF00", text: "#171714" },
+  "review-opsec-ok": { fill: "#0E8A16", text: "#FFFFFF" },
+  "review-opsec-issue": { fill: "#FF9050", text: "#171714" },
+  "low-risk-ai-mergeable": { fill: "#C2E0C6", text: "#171714" },
+  "human-should-merge-this": { fill: "#C2E0C6", text: "#171714" },
+} as const;
+
+export type ReviewLabel = keyof typeof reviewLabels;

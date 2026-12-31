@@ -27,6 +27,11 @@ export const commandGroups: readonly CommandGroup[] = [
         command: "dota concept mermaid",
         meaning: "Open the same flowcharts in your browser, drawn by Mermaid",
       },
+      {
+        command: "dota concept sdlc",
+        meaning:
+          "Open the review cycle in your browser, from an issue to the merge, with every label of `pr-review-labels`. Alias `lifecycle`",
+      },
     ],
   },
   {
@@ -80,7 +85,7 @@ export const commandGroups: readonly CommandGroup[] = [
       {
         command: "dota install",
         meaning:
-          "Install the agents and executables, assemble skills and plugins, copy into `~/.agents`, link into `~/.claude`",
+          "Install the agents and executables, assemble skills and plugins, copy into `~/.agents`, link into `~/.claude`. Always adds the skills that teach your agents `dota`",
       },
       {
         command: "dota refresh",
@@ -131,6 +136,34 @@ export const commandGroups: readonly CommandGroup[] = [
   },
 ];
 
+/** The skills every `dota install` gives the agents, which Claude Code runs as slash commands. */
+export const slashCommands: CommandGroup = {
+  title: "In your agent",
+  commands: [
+    {
+      command: "/dota-generate [REPO]",
+      meaning: "Create your private profile, then its configuration",
+    },
+    {
+      command: "/dota-install [PART…]",
+      meaning:
+        "Install everything your profile lists, or only the parts you name: `agents`, `skills`, `executables`, `hooks`",
+    },
+    { command: "/dota-refresh", meaning: "Move every source to its newest commit" },
+    { command: "/dota-list", meaning: "Show every source and what it installed" },
+    {
+      command: "/dota-concept",
+      meaning: "Open the diagrams of how `dota` works in your browser",
+    },
+    { command: "/dota-sdlc", meaning: "Open the diagram of the review cycle and its labels" },
+    {
+      command: "/pr-review-labels [URL]",
+      meaning:
+        "Work out what a pull request or an issue needs next, and do it: build, review, fix or merge",
+    },
+  ],
+};
+
 export const commandFootnote =
   "Every command that changes your profile, your configuration or what is installed takes `-n` / `--dry-run`. Every command takes `--help`, and every command but `completion` takes `--profile DIR` and `-v`.";
 
@@ -150,5 +183,6 @@ export const commandPages: Readonly<Record<string, readonly CommandGroup[]>> = (
     "/commands/skills-on-disk": [part(5)],
     "/commands/environment": [environment],
     "/commands/configuration": [configuration, other],
+    "/commands/in-your-agent": [slashCommands],
   };
 })();

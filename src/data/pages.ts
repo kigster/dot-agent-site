@@ -172,6 +172,15 @@ export const pages: readonly Page[] = [
     group: "when",
   },
   {
+    path: "/review-cycle",
+    label: "A pull request",
+    heading: "From an issue to the merge",
+    title: "Review labels for pull requests | dot-agent",
+    description:
+      "pr-review-labels marks where a pull request is, from the first review to the merge, so people and coding agents pick up where the last one stopped.",
+    group: "when",
+  },
+  {
     path: "/existing-skills",
     label: "You already have skills",
     heading: "You already have skills",
@@ -204,7 +213,7 @@ export const pages: readonly Page[] = [
     heading: "Commands",
     title: "dota commands: overview and flags | dot-agent",
     description:
-      "Who runs dota, the flags every command takes, what changed since 1.0.1, and the three concept commands that explain and draw how it fits together.",
+      "Who runs dota, the flags every command takes, what changed since 1.0.1, and the four concept commands that explain and draw how it fits together.",
     group: "commands",
   },
   {
@@ -241,6 +250,15 @@ export const pages: readonly Page[] = [
     title: "dota configure, validate, examples | dot-agent",
     description:
       "Write and check the configuration with dota configure, dota config validate and dota examples, and get the version or a shell completion script.",
+    group: "commands",
+  },
+  {
+    path: "/commands/in-your-agent",
+    label: "In your agent",
+    heading: "In your agent",
+    title: "Slash commands for dota | dot-agent",
+    description:
+      "Run dota from inside Claude Code: slash commands to generate a profile, install, refresh, list and draw how it works, and to move a pull request along.",
     group: "commands",
   },
   {

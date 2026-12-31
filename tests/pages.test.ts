@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
-import { commandGroups, commandPages } from "../src/data/commands";
+import { commandGroups, commandPages, slashCommands } from "../src/data/commands";
 import { walkthroughs } from "../src/data/gettingStarted";
 import { lifecycle, routesOf } from "../src/data/lifecycle";
 import { neighbours, oldAnchors, pageAt, pageGroups, pages, trail } from "../src/data/pages";
@@ -68,11 +68,11 @@ test("every old section leads to a page", () => {
   for (const path of Object.values(oldAnchors)) expect(paths).toContain(path);
 });
 
-test("the pages of commands hold every command once, in the order of dota --help", () => {
+test("the pages of commands hold every command once, in the order of dota --help, then the slash commands", () => {
   const shown = Object.values(commandPages).flatMap((groups) =>
     groups.flatMap(({ commands }) => commands),
   );
-  expect(shown).toEqual(commandGroups.flatMap(({ commands }) => [...commands]));
+  expect(shown).toEqual([...commandGroups, slashCommands].flatMap(({ commands }) => [...commands]));
   for (const path of Object.keys(commandPages)) expect(paths).toContain(path);
 });
 
