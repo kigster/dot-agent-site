@@ -31,7 +31,7 @@ describe("themes", () => {
 });
 
 describe("the ground of every page", () => {
-  /** How many pixels of the sky changed within a second. */
+  /** How much of the sky changed within a second; reading it back may round a value by one. */
   const changes = ([canvas]: JQuery<HTMLElement>) => {
     const sky = canvas as HTMLCanvasElement;
     const pixels = () =>
@@ -40,7 +40,7 @@ describe("the ground of every page", () => {
     expect(before.some(Boolean), "stars").to.equal(true);
     return cy.wait(1000).then(() => {
       const after = pixels();
-      return before.reduce((sum, value, i) => sum + Number(value !== after[i]), 0);
+      return before.reduce((sum, value, i) => sum + Number(Math.abs(value - after[i]) > 8), 0);
     });
   };
 

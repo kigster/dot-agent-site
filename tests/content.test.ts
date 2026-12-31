@@ -5,8 +5,9 @@ import { pipelineStages } from "../src/data/pipeline";
 import { breakingChanges, commandGroups } from "../src/data/commands";
 import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
-import { hero } from "../src/data/site";
 import {
+  agentFolders,
+  type AgentName,
   filmConfiguration,
   filmPicks,
   filmScenes,
@@ -37,6 +38,13 @@ describe("site content", () => {
   test("the film marks only what dota configure offers", () => {
     const offered: string[] = startingConfigurations.map(({ term }) => term);
     for (const pick of filmPicks) expect(offered).toContain(pick);
+  });
+
+  test("the film shows a link for every agent's folder on its map, and says one thing a line", () => {
+    const linked = filmScenes.install.flatMap((line: FilmLine) => line.agent ?? []);
+    expect(new Set(linked)).toEqual(new Set(Object.keys(agentFolders) as AgentName[]));
+    for (const line of Object.values<FilmLine[]>(filmScenes).flat())
+      expect([line.command, line.answer, line.says].filter(Boolean)).toHaveLength(1);
   });
 
   test("the film's filter keeps some skills of the source and leaves others", () => {
@@ -102,7 +110,6 @@ describe("site content", () => {
       group.commands.map((row) => nameOf(row.command)),
     );
     const shown = [
-      ...hero.steps.map((step) => step.command),
       ...filmTranscript.flatMap(({ commands }) => commands),
       ...machineCommands,
       ...walkthroughs.flatMap((walkthrough) => walkthrough.lines),
@@ -114,7 +121,7 @@ describe("site content", () => {
   });
 
   test("dota local clone is always given a git address, never a bare name", () => {
-    const text = JSON.stringify([hero, machineCommands, walkthroughs, lifecycle]);
+    const text = JSON.stringify([filmTranscript, machineCommands, walkthroughs, lifecycle]);
     const addresses = [...text.matchAll(/dota local clone (?:\\\\\\n\s*)?([^\s"\\]+)/g)].map(
       (match) => match[1],
     );

@@ -1,6 +1,7 @@
 import { commandPages } from "../../src/data/commands";
 import { socialCardPath } from "../../src/data/seo";
-import { site } from "../../src/data/site";
+import { promises, site } from "../../src/data/site";
+import { skillSources, skillSourcesLabel } from "../../src/data/stacks";
 
 describe("what the pages show", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
@@ -10,17 +11,26 @@ describe("what the pages show", () => {
       "contain.text",
       "Your coding agents. Exactly how you like them. Everywhere.",
     );
-    cy.get(".hero").should("contain.text", "gem install dot-agent");
+    cy.get("main").should("contain.text", "gem install dot-agent");
     cy.contains("Under construction").should("not.exist");
   });
 
-  it("explores the setup without running commands", () => {
-    cy.get(".stage:visible").should("contain.text", "dota local generate");
-    cy.get(".step label").last().click();
-    cy.get(".stage:visible").should("contain.text", "dota local clone");
-    cy.get(".step input").last().focus();
-    cy.press(Cypress.Keyboard.Keys.LEFT);
-    cy.get(".stage:visible").should("contain.text", "dota install");
+  it("makes its promises, and leads to the installation guide", () => {
+    for (const { title } of promises) cy.contains("main h2", title).should("be.visible");
+    cy.contains("main a", "Installation guide").should("have.attr", "href", "/install");
+  });
+
+  it("scrolls through the sources of the shipped configurations, each said once", () => {
+    cy.contains(".ticker h2", skillSourcesLabel).should("be.visible");
+    cy.get(".ticker ul").should("have.length", 2);
+    cy.get(".ticker ul:not([inert]) a")
+      .should("have.length", skillSources.length)
+      .first()
+      .should("have.attr", "href", `https://github.com/${skillSources[0].repository}`);
+    cy.get(".ticker ul[inert]").should("have.attr", "aria-hidden", "true");
+    cy.get(".ticker__track").should("have.css", "animation-name", "ticker-pass");
+    cy.get(".ticker ul:not([inert]) a").first().focus();
+    cy.get(".ticker__track").should("have.css", "animation-play-state", "paused");
   });
 
   for (const width of [360, 375, 768, 920, 1024, 1440]) {

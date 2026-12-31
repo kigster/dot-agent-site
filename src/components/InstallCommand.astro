@@ -1,6 +1,6 @@
 ---
 import CopyButton from "./CopyButton.astro";
-import { hero, site } from "../data/site";
+import { site, start } from "../data/site";
 ---
 
 <div class="get">
@@ -8,20 +8,28 @@ import { hero, site } from "../data/site";
     <code>{site.installCommand}</code>
     <CopyButton code={site.installCommand} lang="shell" compact />
   </p>
-  <a href="/install">{hero.start}</a>
+  <a href="/install">{start.label}</a>
+  <span>{start.needs}</span>
 </div>
 
 <style>
   .get {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  span {
+    color: var(--text-muted);
+    font-size: 1rem;
   }
 
   p {
     display: flex;
     gap: var(--space-3);
     align-items: center;
+    min-height: 2.75rem;
     padding: 0 var(--space-2) 0 var(--space-4);
     border: 1px solid var(--rule);
     border-radius: var(--radius);

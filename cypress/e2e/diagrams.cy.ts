@@ -1,5 +1,10 @@
+import { agentFolders, filmTranscript } from "../../src/data/film";
+
+const folders = Object.keys(agentFolders);
+
 /** Every page with a diagram. */
 const diagrams = [
+  { path: "/", figure: "film" },
   { path: "/skills", figure: "filter" },
   { path: "/instructions", figure: "links" },
   { path: "/install-steps", figure: "pipeline" },
@@ -44,7 +49,8 @@ describe("the diagrams", () => {
         cy.get(replay).click();
         cy.get(root).should("have.attr", "data-playing");
         cy.then(() => expect(isLike(element, whole), "still").to.equal(false));
-        cy.get(root, { timeout: 30000 }).should(() => {
+        // The film of the home page takes about 40 seconds.
+        cy.get(root, { timeout: 70000 }).should(() => {
           expect(isLike(element, whole), "whole again after the play").to.equal(true);
         });
       });
@@ -75,6 +81,52 @@ describe("the diagrams", () => {
     });
   });
 
+  describe("the film of the home page", () => {
+    const film = "[data-film-diagram]";
+
+    it("plays by itself on a first visit, skips to its end, and does not start again", () => {
+      cy.visitInTheme("/", "dark", { firstVisit: true });
+      cy.get(film).should("have.attr", "data-playing");
+      cy.get(`${film} [data-replay]`).should("contain.text", "Skip to the end").click();
+      cy.get(film).should("not.have.attr", "data-playing");
+      cy.get(film).then(([element]) => expect(unseen(element)).to.deep.equal([]));
+      cy.get(`${film} [data-replay]`).should("have.focus");
+      cy.reload();
+      cy.wait(1000);
+      cy.get(film).should("not.have.attr", "data-playing");
+    });
+
+    it("stays still on a first visit when motion is reduced, with every command to read", () => {
+      cy.visitInTheme("/", "dark", { firstVisit: true, reducedMotion: true });
+      cy.wait(1000);
+      cy.get(film).should("not.have.attr", "data-playing");
+      for (const command of filmTranscript.flatMap(({ commands }) => commands))
+        cy.contains(`${film} .line:visible`, command);
+      cy.get("[data-node]")
+        .should("be.visible")
+        .and("have.length", 5 + folders.length);
+    });
+
+    it("links each agent's folder on one line, beside the shared one", () => {
+      for (const width of [1280, 360]) {
+        cy.viewport(width, 844);
+        cy.visitInTheme("/", "dark");
+        cy.document().its("fonts.status").should("eq", "loaded");
+        cy.get("[data-node='agents']").then(([shared]) => {
+          const target = shared.getBoundingClientRect();
+          for (const agent of folders) {
+            const at = (part: string) =>
+              Cypress.$(`[data-${part}='${agent}']`)[0].getBoundingClientRect();
+            expect(at("arrow").left, agent).to.be.closeTo(at("node").right, 1);
+            expect(at("arrow").right, agent).to.be.closeTo(target.left, 1);
+            expect(at("arrow").top, agent).to.be.at.least(target.top - 1);
+            expect(at("arrow").bottom, agent).to.be.at.most(target.bottom + 1);
+          }
+        });
+      }
+    });
+  });
+
   it("installs only the names that match the filter", () => {
     cy.visitInTheme("/skills", "dark");
     cy.get("#filter-panel-google-cloud-data .filter__candidates [data-kept='true']").should(
@@ -82,6 +134,25 @@ describe("the diagrams", () => {
       3,
     );
     cy.contains(".filter__chip[data-kept='false']", "cloud-databases-onboarding-legacy");
+  });
+
+  it("breaks a filter only between its alternatives, inside its box", () => {
+    for (const width of [800, 1024, 1280, 1440]) {
+      cy.viewport(width, 900);
+      cy.visitInTheme("/skills", "dark");
+      cy.document().its("fonts.status").should("eq", "loaded");
+      cy.get("#filter-panel-google-cloud-data .filter__piece")
+        .should("have.length", 3)
+        .each(([piece]) => {
+          const { height, right } = piece.getBoundingClientRect();
+          const line = parseFloat(getComputedStyle(piece).lineHeight);
+          const box = piece.closest(".filter__regex")!.getBoundingClientRect();
+          expect(height, `${piece.textContent} on one line at ${width}px`).to.be.closeTo(line, 2);
+          expect(right).to.be.at.most(box.right + 1);
+        })
+        .last()
+        .should("have.text", "|cloud-databases-onboarding\\z)/");
+    }
   });
 
   it("switches sources with tabs and the arrow keys, each shown whole", () => {

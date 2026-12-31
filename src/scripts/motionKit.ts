@@ -3,7 +3,7 @@ import { animate as start, type AnimationOptions, type DOMKeyframesDefinition } 
 /**
  * Shared helpers for the site's diagrams. Every diagram is static HTML in its
  * final state, and stays so until a visitor presses Replay. Only the film on
- * the drafts of the home page also plays by itself, once in a visit.
+ * the home page also plays by itself, once in a visit.
  */
 
 export const prefersReducedMotion = (): boolean =>

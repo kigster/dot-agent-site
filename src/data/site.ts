@@ -22,47 +22,30 @@ export const site = {
   copyrightYear: 2026,
 } as const;
 
-export const hero = {
-  kicker: "Pick and choose coding agents, skills, plugins for your agentic needs",
-  lead: "dota helps you build, customize, and maintain a consistent, reproducible AI coding environment across one or many machines. If you're particular about which skills, plugins, instructions, and executables are available to your coding agents, dota is for you.",
-  guide: "Explore the setup",
-  linksLead:
-    "Add your preferences to config/AGENTS.md in your profile. dota merges them with its defaults and links each agent’s instructions to the same file.",
-  start: "Installation guide",
-  sample: "Example profile",
-  steps: [
-    {
-      label: "Generate",
-      command: "dota local generate my-agents",
-      title: "Create your private repo",
-      details: "dota creates your profile and publishes it as a private GitHub repository.",
-      rows: ["config/AGENTS.md", "context/", "src/skills"],
-    },
-    {
-      label: "Configure",
-      command: "dota configure",
-      title: "Make it yours",
-      details:
-        "Start from a configuration for your language or your agent, or choose block by block.",
-      rows: [
-        "Agents · Claude Code, Codex",
-        "Skills · ruby-conventions, postgres-schema",
-        "Executables · openlanes, agent-lock",
-      ],
-    },
-    {
-      label: "Install",
-      command: "dota install",
-      title: "Set up this machine",
-      details: "Install your selections and give your agents a shared set of instructions.",
-      rows: ["~/.agents/skills", "~/.agents/plugins", "~/.agents/AGENTS.md"],
-    },
-    {
-      label: "Reuse",
-      command: "dota local clone git@github.com:you/my-agents\ndota install",
-      title: "Bring it to another machine",
-      details: "With the gem installed, clone your profile and install it again.",
-      rows: ["Same agents and tools", "Same skills and plugins", "Same instructions"],
-    },
-  ],
-};
+/** What the home page promises, in the order of the setup. */
+export const promises = [
+  {
+    title: "The same install, every time",
+    text: "`dota` gives your coding agents curated skills and plugins. Your profile records the commit of every skill repository, so each machine gets the same.",
+  },
+  {
+    title: "The best of the best for each stack",
+    text: "Picked for Ruby, Python, JS/TS, Rust, Go and C++. You choose which to keep.",
+  },
+  {
+    title: "A private repo that is yours",
+    text: "`dota` creates it on your GitHub account, and your configuration lives there.",
+  },
+  {
+    title: "Then any machine",
+    text: "Pull your repo, run `dota install`, and that machine matches.",
+  },
+] as const;
+
+export const summary =
+  "dota helps you build, customize, and maintain a consistent, reproducible AI coding environment across one or many machines. If you're particular about which skills, plugins, instructions, and executables are available to your coding agents, dota is for you.";
+
+export const instructionsLead =
+  "Add your preferences to config/AGENTS.md in your profile. dota merges them with its defaults and links each agent’s instructions to the same file.";
+
+export const start = { label: "Installation guide", needs: "Ruby 4.0+" } as const;

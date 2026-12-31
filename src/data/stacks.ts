@@ -18,7 +18,7 @@ export interface Stack {
 
 const own = (...skills: string[]): SkillSource => ({ repository: "kigster/dot-agent", skills });
 
-/** The languages a visitor picks from. */
+/** The languages, each with the sources of its configuration. */
 export const stacks: readonly Stack[] = [
   {
     name: "Ruby",

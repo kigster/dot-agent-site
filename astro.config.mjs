@@ -20,7 +20,6 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !new URL(page).pathname.startsWith("/drafts/"),
       // A page is as old as the newest commit to it and to what it imports.
       serialize: (page) => ({
         ...page,

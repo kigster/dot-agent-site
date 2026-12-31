@@ -4,6 +4,7 @@ import { Code } from "astro:components";
 import Prose from "./Prose.astro";
 import ReplayButton from "./ReplayButton.astro";
 import {
+  agentFolders,
   filmArrows,
   filmCaption,
   filmChoices,
@@ -11,6 +12,8 @@ import {
   filmMap,
   filmScenes,
   filmTranscript,
+  symlinksLabel,
+  type FilmLine,
 } from "../data/film";
 import { codeTheme } from "../lib/codeTheme";
 
@@ -19,7 +22,10 @@ import { codeTheme } from "../lib/codeTheme";
  * that is all there is without a script or without motion. A play goes through
  * the scenes and draws the map as the commands run (`src/scripts/setupFilm.ts`).
  */
-const { gem, profile, github, agents, claude, codex, another } = filmMap;
+const { gem, profile, github, agents, another } = filmMap;
+const folders = Object.entries(agentFolders);
+/** `~/.config/opencode` may break after its last slash, where there is no room. */
+const partsOf = (path: string) => [path.replace(/[^/]+$/, ""), path.match(/[^/]+$/)![0]];
 ---
 
 <figure class="film" data-film-diagram aria-labelledby="film-caption">
@@ -43,17 +49,14 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
     <div class="film__screen">
       {Object.entries(filmScenes).map(([name, lines]) => (
         <div class="scene" data-scene={name} data-state="off">
-          {lines.map((line) =>
-            "command" in line ? (
-              <p class="line line--command">
-                <code>{line.command}</code>
-              </p>
-            ) : (
-              <p class="line">
-                <code>{line.answer}</code>
-              </p>
-            ),
-          )}
+          {lines.map((line: FilmLine) => (
+            <p
+              class:list={["line", { "line--command": line.command, "line--says": line.says }]}
+              data-agent={line.agent}
+            >
+              {line.says ?? <code>{line.command ?? line.answer}</code>}
+            </p>
+          ))}
         </div>
       ))}
       <div class="scene" data-scene="configure" data-state="off">
@@ -125,14 +128,18 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
         ))}
       </ul>
     </div>
-    <p class="node node--agent" data-node="claude">
-      <code>{claude.name}</code>
-      <span>{claude.note}</span>
-    </p>
-    <p class="node node--agent" data-node="codex">
-      <code>{codex.name}</code>
-      <span>{codex.note}</span>
-    </p>
+    <ul class="folders">
+      {folders.map(([agent, path], index) => (
+        <li>
+          <p class="node node--agent" data-node={agent}>
+            <code set:html={partsOf(path).join("<wbr>")} />
+          </p>
+          <span class="arrow" data-arrow={agent}>
+            {index === 0 && <span>{symlinksLabel}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
     <p class="node node--another" data-node="another">
       <code>{another.name}</code>
       <span>{another.note}</span>
@@ -234,8 +241,10 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
     font-weight: 600;
   }
 
+  /* What a scene has too much of scrolls away at the top, as in a terminal. */
   .film__screen {
     position: relative;
+    overflow: hidden;
     padding: var(--space-2) var(--space-3);
   }
 
@@ -262,7 +271,7 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
 
   .line {
     overflow-wrap: anywhere;
-    line-height: 1.4;
+    line-height: 1.32;
   }
 
   .line code {
@@ -271,6 +280,13 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
 
   .line--command code {
     color: var(--accent-text);
+  }
+
+  /* The film's own words, not the terminal's. */
+  .line--says {
+    margin-block: var(--space-1);
+    color: var(--text);
+    font-weight: 600;
   }
 
   .line--command code::before {
@@ -283,6 +299,12 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
     color: var(--text);
     font-weight: 600;
     line-height: 1.5;
+  }
+
+  /* A rule under the name of the other machine: from here on it is another screen. */
+  .scene__machine {
+    margin-block: 2px 4px;
+    border-bottom: 1px solid var(--text-muted);
   }
 
   .choices {
@@ -375,12 +397,24 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
   .film__map {
     display: grid;
     grid-template:
-      "gem      creates profile push   github" auto
-      ".        .       install .      clone" 2.25rem
-      "claude   claudes agents  .      another" auto
-      "codex    codexes agents  .      another" auto
-      / auto minmax(3.25rem, 1fr) auto minmax(3.25rem, 1fr) auto;
-    row-gap: 0;
+      "gem     creates profile push   github" auto
+      ".       .       install .      clone" 2rem
+      "folders folders agents  .      another" auto
+      / auto minmax(2.75rem, 1fr) auto minmax(2.75rem, 1fr) auto;
+  }
+
+  /* Its columns are those of the map, so each arrow ends at the shared folder. */
+  .film .folders {
+    display: grid;
+    grid-area: folders;
+    grid-template-columns: subgrid;
+    gap: var(--space-1) 0;
+  }
+
+  .folders li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 
   .node {
@@ -435,22 +469,16 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
     color: var(--on-accent);
   }
 
+  /* Its lines start together, at the right of what they are in. */
   .node--agents ul {
+    justify-self: end;
     margin-top: var(--space-1);
   }
 
   .node--agent {
+    padding-block: 4px;
     border-color: var(--accent);
     background: var(--bg-raised);
-  }
-
-  .node--agent[data-node="claude"] {
-    grid-area: claude;
-    margin-bottom: var(--space-3);
-  }
-
-  .node--agent[data-node="codex"] {
-    grid-area: codex;
   }
 
   .node--another {
@@ -511,13 +539,9 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
     grid-area: push;
   }
 
-  .arrow[data-arrow="claude"] {
-    grid-area: claudes;
-    margin-bottom: var(--space-3);
-  }
-
-  .arrow[data-arrow="codex"] {
-    grid-area: codexes;
+  /* Said once, above the first of them. */
+  .folders .arrow span {
+    bottom: 1.45em;
   }
 
   .arrow:is([data-arrow="install"], [data-arrow="clone"]) {
@@ -576,16 +600,19 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
   }
 
   /* On a phone the map has two columns, and your repo is above what it feeds. */
-  @container (width < 32rem) {
+  @container (width < 38rem) {
     .film__map {
       grid-template:
         "another clone   github" auto
-        ".       .       push" 2.25rem
+        ".       .       push" 2rem
         "gem     creates profile" auto
-        ".       .       install" 2.25rem
-        "claude  claudes agents" auto
-        "codex   codexes agents" auto
+        ".       .       install" 2rem
+        "folders folders agents" auto
         / minmax(0, 1fr) 2.25rem auto;
+    }
+
+    .node--agent code {
+      white-space: normal;
     }
 
     .node {
@@ -597,8 +624,12 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
       max-width: 9.5rem;
     }
 
-    .arrow:is([data-arrow="creates"], [data-arrow="claude"], [data-arrow="codex"]) span {
+    .arrow:is([data-arrow="creates"], [data-arrow="clone"]) span {
       display: none;
+    }
+
+    .folders .arrow span {
+      right: 1.6em;
     }
 
     .arrow[data-arrow="push"] {
@@ -638,10 +669,6 @@ const { gem, profile, github, agents, claude, codex, another } = filmMap;
       width: 10px;
       height: 12px;
       clip-path: polygon(100% 0, 0 50%, 100% 100%);
-    }
-
-    .arrow[data-arrow="clone"] span {
-      display: none;
     }
   }
 </style>

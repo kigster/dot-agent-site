@@ -5,13 +5,13 @@ type Side = "right" | "left" | "up" | "down";
 
 /** What of an arrow is cut away before it is drawn: all but its tail. */
 const undrawn: Record<Side, string> = {
-  right: "inset(-1em 100% -1em 0)",
+  right: "inset(-2em 100% -1em -3em)",
   left: "inset(-1em 0 -1em 100%)",
   down: "inset(0 -5em 100% -5em)",
   up: "inset(100% -5em 0 -5em)",
 };
 const drawn: Record<Side, string> = {
-  right: "inset(-1em 0% -1em 0)",
+  right: "inset(-2em 0% -1em -3em)",
   left: "inset(-1em 0 -1em 0%)",
   down: "inset(0 -5em 0% -5em)",
   up: "inset(0% -5em 0 -5em)",
@@ -46,7 +46,18 @@ export function setupFilm(root: HTMLElement): Playable {
     return lines;
   };
 
+  /** Scrolls the screen, as a terminal does, when a line would end below it. */
+  const follow = async (line: HTMLElement) => {
+    const scene = line.closest<HTMLElement>("[data-scene]")!;
+    const screen = scene.parentElement!.getBoundingClientRect();
+    const below = line.getBoundingClientRect().bottom + 8 - screen.bottom;
+    if (below <= 0) return;
+    const from = new DOMMatrix(getComputedStyle(scene).transform).m42;
+    await animate(scene, { y: [from, from - below] }, { duration: 0.2, ease: "easeOut" });
+  };
+
   const type = async (line: HTMLElement) => {
+    await follow(line);
     await animate(
       line,
       { opacity: [1, 1], clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
@@ -54,7 +65,10 @@ export function setupFilm(root: HTMLElement): Playable {
     );
     await pause(150);
   };
-  const answer = (line: HTMLElement) => animate(line, { opacity: [0, 1] }, { duration: 0.2 });
+  const answer = async (line: HTMLElement) => {
+    await follow(line);
+    await animate(line, { opacity: [0, 1] }, { duration: 0.2 });
+  };
 
   const appear = (place: HTMLElement) =>
     animate(place, { opacity: [0, 1], scale: [0.9, 1] }, { duration: 0.35, ease: "easeOut" });
@@ -129,12 +143,13 @@ export function setupFilm(root: HTMLElement): Playable {
       if (choice.dataset.picks === "true") {
         await pause(150);
         choice.dataset.verdict = "picked";
-        flights.push(fly(choice.querySelector("b")!.textContent!, choice, node("profile")));
-        await pause(350);
-      } else await pause(130);
+        const name = choice.querySelector("b")!;
+        flights.push(fly(name.textContent!, name, node("profile")));
+        await pause(450);
+      } else await pause(260);
     }
     await Promise.all(flights);
-    await pause(200);
+    await pause(1300);
   };
 
   /** The configuration they became, and what its filter lets through. */
@@ -146,13 +161,13 @@ export function setupFilm(root: HTMLElement): Playable {
     [...lines, ...names].forEach((element) => (element.style.opacity = "0"));
     await animate(lines, { opacity: [0, 1] }, { delay: stagger(0.12), duration: 0.2 });
     await pause(300);
+    await follow(names.at(-1)!);
     await animate(names, { opacity: [0, 1] }, { delay: stagger(0.12), duration: 0.2 });
-    await pause(1500);
+    await pause(3500);
   };
 
   const push = async () => {
-    const [commit, send, done] = open("push");
-    await type(commit);
+    const [send, done] = open("push");
     await type(send);
     await draw("push");
     await fly("configuration.yml", node("profile"), node("github"));
@@ -162,21 +177,33 @@ export function setupFilm(root: HTMLElement): Playable {
 
   /** Real copies first, then one agent after the other gets its links to them. */
   const install = async () => {
-    const [command, copies, ...links] = open("install");
+    const [command, copies, saying, ...links] = open("install");
+    const agents = new Set(links.map((link) => link.dataset.agent!));
     await type(command);
     await draw("install");
     await Promise.all([answer(copies), appear(node("agents"))]);
     await animate(held, { opacity: [0, 1], x: [-8, 0] }, { delay: stagger(0.25), duration: 0.3 });
-    await pause(400);
-    const codexLink = links.pop()!;
-    await appear(node("claude"));
-    await draw("claude");
-    for (const link of links) await answer(link);
-    await pause(400);
-    await appear(node("codex"));
-    await draw("codex");
-    await answer(codexLink);
-    await pause(900);
+    await pause(1300);
+    await answer(saying);
+    await pause(2000);
+    for (const agent of agents) {
+      await appear(node(agent));
+      await draw(agent);
+      for (const link of links) if (link.dataset.agent === agent) await answer(link);
+      await pause(200);
+    }
+    await pause(600);
+  };
+
+  /** Hooks are no links: each agent keeps them in its own settings. */
+  const addHooks = async () => {
+    const [saying, command, done] = open("hooks");
+    await answer(saying);
+    await pause(700);
+    await type(command);
+    await answer(done);
+    await Promise.all(["claude", "codex", "opencode", "amp"].map((agent) => receive(node(agent))));
+    await pause(1300);
   };
 
   const anotherMachine = async () => {
@@ -187,7 +214,7 @@ export function setupFilm(root: HTMLElement): Playable {
     await draw("clone");
     await type(run);
     await Promise.all([answer(done), appear(node("another"))]);
-    await pause(1600);
+    await pause(1300);
   };
 
   return {
@@ -209,6 +236,7 @@ export function setupFilm(root: HTMLElement): Playable {
       await showConfiguration();
       await push();
       await install();
+      await addHooks();
       await anotherMachine();
     },
   };
