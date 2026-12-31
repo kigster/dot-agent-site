@@ -78,11 +78,17 @@ describe("what the pages show", () => {
   });
 
   it("starts the line of sources over without a gap", () => {
+    // Paused, since a moving line goes on from where it was.
+    cy.get("[data-ticker-pause]").click();
     cy.get("[data-ticker-line]").then(([line]) => {
       const [first, again] = line.querySelectorAll("ul");
       const round = again.offsetLeft - first.offsetLeft;
-      line.scrollLeft = round - 15;
+      line.scrollLeft = round - 60;
+      cy.wait(200).then(() => expect(line.scrollLeft).to.be.closeTo(round - 60, 1));
+      cy.get("[data-ticker-pause]").click();
       cy.wrap(null).should(() => expect(line.scrollLeft).to.be.lessThan(round / 2));
+      // The same names stand where the first copy starts and where the second does.
+      expect(again.textContent).to.equal(first.textContent);
     });
   });
 
