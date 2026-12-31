@@ -157,9 +157,9 @@ export const slashCommands: CommandGroup = {
     },
     { command: "/dota-sdlc", meaning: "Open the diagram of the review cycle and its labels" },
     {
-      command: "/github-complete URL",
+      command: "/github-complete PR",
       meaning:
-        "Work out what a pull request or an issue needs next, and do that one step: build, review, fix or merge",
+        "Work out what a pull request or an issue needs next, and do that one step: build, review, fix or merge. Takes its number or URL",
     },
   ],
 };
