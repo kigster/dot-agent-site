@@ -11,6 +11,8 @@ export function fly(canvas: HTMLCanvasElement): void {
   if (!context) return;
   const sky = skyOf({ stars: 170, colours: COLOURS.length, passage: 45, seed: 11 });
   let colours: string[] = [];
+  // Without motion the time stands still too, also when a resize draws the sky again.
+  const still = prefersReducedMotion() ? Date.now() / 1000 : undefined;
 
   const draw = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -25,7 +27,7 @@ export function fly(canvas: HTMLCanvasElement): void {
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width, height);
     const reach = Math.max(width, height) / 2;
-    for (const { x, y, radius, light, colour } of sky(Date.now() / 1000)) {
+    for (const { x, y, radius, light, colour } of sky(still ?? Date.now() / 1000)) {
       context.globalAlpha = Math.max(light, 0);
       context.fillStyle = colours[colour];
       context.beginPath();
@@ -44,7 +46,7 @@ export function fly(canvas: HTMLCanvasElement): void {
     attributeFilter: ["data-theme"],
   });
   window.addEventListener("resize", draw);
-  if (prefersReducedMotion()) return;
+  if (still !== undefined) return;
 
   let last = 0;
   const step = (now: number) => {

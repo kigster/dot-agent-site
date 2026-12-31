@@ -36,14 +36,12 @@ export const filmConfiguration = {
   }),
 };
 
-export interface FilmLine {
-  /** What is typed, what it answers, or what the film says about it: one of the three. */
-  command?: string;
-  answer?: string;
-  says?: string;
-  /** The agent whose folder gets the link this answer tells of. */
-  agent?: AgentName;
-}
+/** One line of a scene: what is typed, what it answers, or what the film says about it. */
+export type FilmLine =
+  | { command: string; answer?: never; says?: never; agent?: never }
+  /** With an agent, it tells of the link that agent's folder gets. */
+  | { answer: string; agent?: AgentName; command?: never; says?: never }
+  | { says: string; command?: never; answer?: never; agent?: never };
 
 /** The agents' own folders on the map, in the order they are linked. */
 export const agentFolders = {
@@ -55,6 +53,9 @@ export const agentFolders = {
 } as const;
 
 export type AgentName = keyof typeof agentFolders;
+
+/** The marked agents that `dota hooks` gives hooks to; Gemini's CLI takes none. */
+export const filmHookAgents = ["claude", "codex"] as const satisfies readonly AgentName[];
 
 export const filmScenes = {
   gem: [{ command: "gem install dot-agent" }, { answer: "Successfully installed dot-agent" }],
@@ -71,7 +72,7 @@ export const filmScenes = {
     { command: "dota install" },
     { answer: "✓ skills and plugins copied into ~/.agents" },
     {
-      says: "Then we symlink to them from your coding agents' configuration folders: each skill, plugin and AGENTS.md.",
+      says: "Then we symlink to them from your coding agents' configuration folders: every skill and plugin for Claude Code, AGENTS.md for all.",
     },
     { answer: "✓ ~/.claude/CLAUDE.md -> ../.agents/AGENTS.md", agent: "claude" },
     { answer: "✓ ~/.claude/skills -> ../.agents/skills", agent: "claude" },
@@ -81,10 +82,17 @@ export const filmScenes = {
     { answer: "✓ ~/.config/opencode/AGENTS.md -> ../../.agents/AGENTS.md", agent: "opencode" },
     { answer: "✓ ~/.config/AGENTS.md -> ../.agents/AGENTS.md, for Amp", agent: "amp" },
   ],
+  record: [
+    { says: "Your profile now holds the commit of every skill repository. Keep it:" },
+    {
+      answer: '? Commit your profile as "Update my dot-agent profile" and push it to origin? Yes',
+    },
+    { answer: `✓ pushed to github.com/${repository}` },
+  ],
   hooks: [
-    { says: "Your hooks go into each agent's own settings." },
-    { command: "dota hooks --typescript" },
-    { answer: "✓ added for Claude Code, Codex, opencode and Amp" },
+    { says: "The hooks you declare go into each agent's own settings." },
+    { command: "dota hooks" },
+    { answer: "✓ added for Claude Code and Codex" },
   ],
   another: [
     { command: "gem install dot-agent" },
@@ -104,12 +112,12 @@ export const filmTranscript = [
       "dota configure",
       "dota local commit && dota local push",
       "dota install",
-      "dota hooks --typescript",
+      "dota hooks",
     ],
   },
   {
     machine: "Any other machine",
-    commands: [`dota local clone ${address}`, "dota install"],
+    commands: ["gem install dot-agent", `dota local clone ${address}`, "dota install"],
   },
 ] as const;
 

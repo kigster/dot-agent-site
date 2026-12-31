@@ -38,12 +38,19 @@ export function setupFilm(root: HTMLElement): Playable {
       element.dataset.state = element.dataset[key] === name ? "on" : "off";
     });
 
-  /** Brings up a screen, still empty, and gives its lines. */
-  const open = (name: string): HTMLElement[] => {
+  /** Brings up a screen, still empty, and gives its lines by what they are. */
+  const open = (name: string) => {
     only(scenes, "scene", name);
     const lines = [...one(`[data-scene="${name}"]`).querySelectorAll<HTMLElement>("p.line")];
     lines.forEach((line) => (line.style.opacity = "0"));
-    return lines;
+    const isCommand = (line: HTMLElement) => line.classList.contains("line--command");
+    const isSaying = (line: HTMLElement) => line.classList.contains("line--says");
+    return {
+      commands: lines.filter(isCommand),
+      sayings: lines.filter(isSaying),
+      links: lines.filter((line) => line.dataset.agent),
+      answers: lines.filter((line) => !isCommand(line) && !isSaying(line) && !line.dataset.agent),
+    };
   };
 
   /** Scrolls the screen, as a terminal does, when a line would end below it. */
@@ -102,14 +109,20 @@ export function setupFilm(root: HTMLElement): Playable {
   };
 
   const installGem = async () => {
-    const [command, done] = open("gem");
+    const {
+      commands: [command],
+      answers: [done],
+    } = open("gem");
     await type(command);
     await Promise.all([answer(done), appear(node("gem"))]);
     await pause(500);
   };
 
   const generate = async () => {
-    const [command, profile, repository] = open("generate");
+    const {
+      commands: [command],
+      answers: [profile, repository],
+    } = open("generate");
     await type(command);
     await draw("creates");
     await Promise.all([answer(profile), appear(node("profile"))]);
@@ -120,7 +133,7 @@ export function setupFilm(root: HTMLElement): Playable {
 
   /** The cursor walks down the list, which scrolls under it; what it marks flies into the profile. */
   const configure = async () => {
-    const [command] = open("configure");
+    const [command] = open("configure").commands;
     choiceList.style.opacity = "0";
     await type(command);
     await animate(choiceList, { opacity: [0, 1] }, { duration: 0.2 });
@@ -167,7 +180,10 @@ export function setupFilm(root: HTMLElement): Playable {
   };
 
   const push = async () => {
-    const [send, done] = open("push");
+    const {
+      commands: [send],
+      answers: [done],
+    } = open("push");
     await type(send);
     await draw("push");
     await fly("configuration.yml", node("profile"), node("github"));
@@ -177,7 +193,12 @@ export function setupFilm(root: HTMLElement): Playable {
 
   /** Real copies first, then one agent after the other gets its links to them. */
   const install = async () => {
-    const [command, copies, saying, ...links] = open("install");
+    const {
+      commands: [command],
+      answers: [copies],
+      sayings: [saying],
+      links,
+    } = open("install");
     const agents = new Set(links.map((link) => link.dataset.agent!));
     await type(command);
     await draw("install");
@@ -195,20 +216,43 @@ export function setupFilm(root: HTMLElement): Playable {
     await pause(600);
   };
 
+  /** `dota install` writes the commits it installed into the profile, and offers to push them. */
+  const record = async () => {
+    const {
+      sayings: [saying],
+      answers: [question, done],
+    } = open("record");
+    await answer(saying);
+    await pause(900);
+    await answer(question);
+    await pause(600);
+    await draw("push");
+    await fly("source-commits.csv", node("profile"), node("github"));
+    await answer(done);
+    await pause(1000);
+  };
+
   /** Hooks are no links: each agent keeps them in its own settings. */
   const addHooks = async () => {
-    const [saying, command, done] = open("hooks");
+    const {
+      sayings: [saying],
+      commands: [command],
+      answers: [done],
+    } = open("hooks");
     await answer(saying);
     await pause(700);
     await type(command);
     await answer(done);
-    await Promise.all(["claude", "codex", "opencode", "amp"].map((agent) => receive(node(agent))));
+    await Promise.all(all("[data-hooks]").map(receive));
     await pause(1300);
   };
 
   const anotherMachine = async () => {
     only(machines, "machine", "another");
-    const [gem, clone, run, done] = open("another");
+    const {
+      commands: [gem, clone, run],
+      answers: [done],
+    } = open("another");
     await type(gem);
     await type(clone);
     await draw("clone");
@@ -236,6 +280,7 @@ export function setupFilm(root: HTMLElement): Playable {
       await showConfiguration();
       await push();
       await install();
+      await record();
       await addHooks();
       await anotherMachine();
     },

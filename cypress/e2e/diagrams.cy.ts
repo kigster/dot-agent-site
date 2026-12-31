@@ -26,6 +26,37 @@ const unseen = (figure: HTMLElement) =>
     })
     .map((element) => element.outerHTML.slice(0, 80));
 
+/**
+ * Notes the parts of the film that were really there during its play: each
+ * screen, each line on it, each place and each arrow, by a name of its own.
+ */
+const watch = (figure: HTMLElement, seen: Set<string>) => {
+  const parts = partsOfFilm(figure);
+  const look = () => {
+    if (!figure.dataset.playing) return;
+    for (const [name, part] of parts) {
+      const { opacity, clipPath } = getComputedStyle(part);
+      const whole = clipPath === "none" || /^inset\(0(px|%)?( 0(px|%)?)*\)$/.test(clipPath);
+      if (part.checkVisibility() && Number(opacity) > 0.99 && whole) seen.add(name);
+    }
+    requestAnimationFrame(look);
+  };
+  look();
+};
+
+const partsOfFilm = (figure: HTMLElement) =>
+  new Map(
+    [
+      ...figure.querySelectorAll<HTMLElement>(
+        "[data-node], [data-arrow], .scene:not([data-scene='rest']) .line",
+      ),
+    ].map((part, index) => {
+      const { node, arrow } = part.dataset;
+      const name = node ? `place ${node}` : arrow ? `arrow ${arrow}` : part.textContent!.trim();
+      return [`${index} ${name}`, part];
+    }),
+  );
+
 /** Whether the figure is as it was; an empty style attribute says nothing. */
 const isLike = (figure: HTMLElement, whole: Node) => {
   const now = figure.cloneNode(true) as HTMLElement;
@@ -46,15 +77,35 @@ describe("the diagrams", () => {
         const whole = element.cloneNode(true);
         cy.wait(1500).then(() => expect(isLike(element, whole), "still").to.equal(true));
 
+        const seen = new Set<string>();
         cy.get(replay).click();
         cy.get(root).should("have.attr", "data-playing");
-        cy.then(() => expect(isLike(element, whole), "still").to.equal(false));
+        cy.then(() => {
+          expect(isLike(element, whole), "still").to.equal(false);
+          if (figure === "film") watch(element, seen);
+        });
         // The film of the home page takes about 40 seconds.
         cy.get(root, { timeout: 70000 }).should(() => {
           expect(isLike(element, whole), "whole again after the play").to.equal(true);
         });
+        if (figure === "film")
+          cy.then(() => {
+            const missed = [...partsOfFilm(element).keys()].filter((name) => !seen.has(name));
+            expect(missed, "never shown during the play").to.deep.equal([]);
+          });
       });
     });
+
+    if (figure !== "film")
+      it(`starts ${path} over when Replay is pressed during a play`, () => {
+        cy.visitInTheme(path, "dark");
+        cy.get(replay).click();
+        cy.get(root).should("have.attr", "data-playing");
+        cy.wait(300);
+        cy.get(replay).click();
+        cy.wait(200);
+        cy.get(root).should("have.attr", "data-playing");
+      });
 
     it(`shows ${path} whole after Back, also when left in the middle of a play`, () => {
       cy.visitInTheme(path, "dark");
@@ -87,8 +138,12 @@ describe("the diagrams", () => {
     it("plays by itself on a first visit, skips to its end, and does not start again", () => {
       cy.visitInTheme("/", "dark", { firstVisit: true });
       cy.get(film).should("have.attr", "data-playing");
-      cy.get(`${film} [data-replay]`).should("contain.text", "Skip to the end").click();
+      cy.get(`${film} .replay__still`).should("not.be.visible");
+      cy.get(`${film} .replay__playing`).should("be.visible").and("have.text", "Skip to the end");
+      cy.get(`${film} [data-replay]`).click();
       cy.get(film).should("not.have.attr", "data-playing");
+      cy.get(`${film} .replay__still`).should("be.visible");
+      cy.get(`${film} .replay__playing`).should("not.be.visible");
       cy.get(film).then(([element]) => expect(unseen(element)).to.deep.equal([]));
       cy.get(`${film} [data-replay]`).should("have.focus");
       cy.reload();
@@ -108,10 +163,19 @@ describe("the diagrams", () => {
     });
 
     it("links each agent's folder on one line, beside the shared one", () => {
-      for (const width of [1280, 360]) {
+      for (const width of [1280, 1100, 1024, 360, 320]) {
         cy.viewport(width, 844);
         cy.visitInTheme("/", "dark");
         cy.document().its("fonts.status").should("eq", "loaded");
+        cy.get(film).then(([element]) => {
+          const box = (part: string) => element.querySelector(part)!.getBoundingClientRect();
+          // The map stands under the terminal, as wide as it, with no hole beside either.
+          expect(box(".film__map").top).to.be.at.least(box(".film__terminal").bottom);
+          expect(box(".film__map").left).to.be.closeTo(box(".film__terminal").left, 1);
+          expect(box(".film__map").width).to.be.closeTo(box(".film__terminal").width, 1);
+          for (const place of element.querySelectorAll<HTMLElement>("[data-node]"))
+            expect(place.scrollWidth, place.dataset.node).to.be.at.most(place.clientWidth);
+        });
         cy.get("[data-node='agents']").then(([shared]) => {
           const target = shared.getBoundingClientRect();
           for (const agent of folders) {

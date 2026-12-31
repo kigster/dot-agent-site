@@ -11,7 +11,8 @@ describe("what the pages show", () => {
       "contain.text",
       "Your coding agents. Exactly how you like them. Everywhere.",
     );
-    cy.get("main").should("contain.text", "gem install dot-agent");
+    cy.get(".get code").should("be.visible").and("have.text", site.installCommand);
+    cy.get(".get .copy-button").should("be.visible");
     cy.contains("Under construction").should("not.exist");
   });
 
@@ -23,14 +24,61 @@ describe("what the pages show", () => {
   it("scrolls through the sources of the shipped configurations, each said once", () => {
     cy.contains(".ticker h2", skillSourcesLabel).should("be.visible");
     cy.get(".ticker ul").should("have.length", 2);
-    cy.get(".ticker ul:not([inert]) a")
+    cy.get(".ticker ul:not([aria-hidden]) a")
       .should("have.length", skillSources.length)
       .first()
       .should("have.attr", "href", `https://github.com/${skillSources[0].repository}`);
-    cy.get(".ticker ul[inert]").should("have.attr", "aria-hidden", "true");
-    cy.get(".ticker__track").should("have.css", "animation-name", "ticker-pass");
-    cy.get(".ticker ul:not([inert]) a").first().focus();
-    cy.get(".ticker__track").should("have.css", "animation-play-state", "paused");
+    // The copy that closes the loop: a pointer can use its links, the keyboard passes them by.
+    cy.get(".ticker ul[aria-hidden] a")
+      .should("have.length", skillSources.length)
+      .each(([link]) => {
+        expect(link.tabIndex).to.equal(-1);
+        expect(link.closest("[inert]")).to.equal(null);
+      });
+  });
+
+  it("moves the line of sources by itself, until it is paused", () => {
+    const line = "[data-ticker-line]";
+    const at = () => cy.get(line).then(([element]) => element.scrollLeft);
+    at().then((before) => {
+      cy.get(line).should(([element]) => expect(element.scrollLeft).to.be.greaterThan(before + 20));
+    });
+    cy.get("[data-ticker-pause]").click().should("have.attr", "aria-pressed", "true");
+    at().then((before) => {
+      cy.wait(600);
+      at().should("equal", before);
+    });
+  });
+
+  it("starts the line of sources over without a gap", () => {
+    cy.get("[data-ticker-line]").then(([line]) => {
+      const [first, again] = line.querySelectorAll("ul");
+      const round = again.offsetLeft - first.offsetLeft;
+      line.scrollLeft = round - 15;
+      cy.wrap(null).should(() => expect(line.scrollLeft).to.be.lessThan(round / 2));
+    });
+  });
+
+  it("shows every source link that has the focus, whole", () => {
+    cy.get(".ticker ul:not([aria-hidden]) a").each(([link]) => {
+      cy.wrap(link).focus();
+      cy.wrap(link).should(() => {
+        const shown = link.closest("[data-ticker-line]")!.getBoundingClientRect();
+        const box = link.getBoundingClientRect();
+        expect(box.left, link.textContent!.trim()).to.be.at.least(shown.left);
+        expect(box.right, link.textContent!.trim()).to.be.at.most(shown.right);
+      });
+    });
+  });
+
+  it("leaves the line of sources still under reduced motion, to scroll by hand", () => {
+    cy.visitInTheme("/", "dark", { reducedMotion: true });
+    cy.get("[data-ticker-pause]").should("not.be.visible");
+    cy.wait(500);
+    cy.get("[data-ticker-line]").should(([line]) => {
+      expect(line.scrollLeft).to.equal(0);
+      expect(line.scrollWidth).to.be.greaterThan(line.clientWidth);
+    });
   });
 
   for (const width of [360, 375, 768, 920, 1024, 1440]) {

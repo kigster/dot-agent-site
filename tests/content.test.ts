@@ -13,6 +13,7 @@ import {
   filmScenes,
   filmTranscript,
   type FilmLine,
+  filmHookAgents,
 } from "../src/data/film";
 import { mergeSources, skillSources, stacks } from "../src/data/stacks";
 import { machineCommands, machines, machineResults } from "../src/data/machines";
@@ -54,12 +55,26 @@ describe("site content", () => {
   });
 
   test("what stays on the film's screen is what was typed in it", () => {
-    const typed = [
-      ...Object.values<FilmLine[]>(filmScenes).flat(),
-      { command: "dota configure" },
-    ].flatMap(({ command }) => command ?? []);
-    for (const command of filmTranscript.flatMap(({ commands }) => commands))
-      expect(typed).toContain(command);
+    const typed = Object.entries<FilmLine[]>(filmScenes).flatMap(([scene, lines]) => [
+      ...lines.flatMap(({ command }) => command ?? []),
+      // Its screen has a list, so it is not a scene of lines.
+      ...(scene === "generate" ? ["dota configure"] : []),
+    ]);
+    // All of it, in the order it was typed: a list to follow must miss no step.
+    expect(filmTranscript.flatMap(({ commands }): string[] => [...commands])).toEqual(typed);
+  });
+
+  test("the film gives hooks only to agents that dota hooks can give them to", () => {
+    const names = { claude: "Claude Code", codex: "Codex" };
+    const [answer] = filmScenes.hooks.flatMap((line: FilmLine) => line.answer ?? []);
+    for (const agent of filmHookAgents) expect(answer).toContain(names[agent]);
+    expect(answer).not.toMatch(/opencode|Amp|Gemini/);
+  });
+
+  test("the film pushes the recorded commits before another machine clones them", () => {
+    const order = Object.keys(filmScenes);
+    expect(order.indexOf("record")).toBeGreaterThan(order.indexOf("install"));
+    expect(order.indexOf("record")).toBeLessThan(order.indexOf("another"));
   });
 
   test("every stack takes its skills from GitHub repositories, its own configuration by name", () => {

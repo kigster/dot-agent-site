@@ -119,7 +119,8 @@ function remember(root: HTMLElement): () => void {
 
 /**
  * Plays `diagram` when its Replay button is pressed, not by itself: a page
- * shows what it has to say at once. (`playOnceInView` is the exception.) Each play supersedes the one before it.
+ * shows what it has to say at once. (`playOnceInView` is the exception.) Each
+ * play supersedes the one before it.
  * `finish` ends a play and shows the final state, as leaving the page does,
  * because Back may bring the page up again as it was. Under reduced motion
  * there is nothing to replay.
@@ -148,9 +149,13 @@ export function playOnRequest(root: HTMLElement, diagram: Playable): Player {
     if (play !== currentPlay) return;
     restore ??= remember(root);
     root.dataset.playing = "true";
-    diagram.rewind();
-    await diagram.play();
-    void finish();
+    try {
+      diagram.rewind();
+      await diagram.play();
+    } finally {
+      // Also when a play fails half way: nothing may stay hidden.
+      if (play === currentPlay) void finish();
+    }
   };
 
   // The button of a long play ends it while it runs.
@@ -162,12 +167,29 @@ export function playOnRequest(root: HTMLElement, diagram: Playable): Player {
   return { finish, play: run };
 }
 
+/** The session's memory, which a browser that blocks site data refuses. */
+function remembered(key: string): boolean {
+  try {
+    return sessionStorage.getItem(key) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function rememberInSession(key: string): void {
+  try {
+    sessionStorage.setItem(key, "true");
+  } catch {
+    // Then it plays again on the next visit to the page.
+  }
+}
+
 /**
  * Plays a diagram by itself when enough of it is first in view, once in a
  * visit: `key` remembers it in the session. Pressing Replay first counts too.
  */
 export function playOnceInView(root: HTMLElement, player: Player, key: string): void {
-  if (prefersReducedMotion() || sessionStorage.getItem(key)) return;
+  if (prefersReducedMotion() || remembered(key)) return;
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -178,7 +200,7 @@ export function playOnceInView(root: HTMLElement, player: Player, key: string): 
   );
   const stop = () => {
     observer.disconnect();
-    sessionStorage.setItem(key, "true");
+    rememberInSession(key);
   };
   root.querySelector("[data-replay]")?.addEventListener("click", stop);
   observer.observe(root);

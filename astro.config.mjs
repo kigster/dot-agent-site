@@ -34,6 +34,8 @@ export default defineConfig({
           "check",
           "lock",
           "skip-forward",
+          "pause",
+          "play",
           "triangle-alert",
           "rotate-ccw",
           "sun",

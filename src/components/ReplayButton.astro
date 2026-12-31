@@ -15,7 +15,7 @@ const skipLabel = "Skip to the end";
   class:list={["replay", { "replay--skippable": skippable }]}
   type="button"
   data-replay
-  data-skippable={skippable}
+  data-skippable={skippable ? "" : undefined}
   title={skippable ? undefined : label}
 >
   <span class="replay__still">

@@ -1,38 +1,50 @@
 ---
+import { Icon } from "astro-icon/components";
 import { skillSources, skillSourcesLabel } from "../data/stacks";
 
 /**
  * One line that scrolls through the repositories the shipped configurations
- * take skills from. It stops under the pointer and while a link in it has the
- * focus. The second copy only closes the loop, so nobody can reach it.
+ * take skills from (`src/scripts/ticker.ts`). The second copy closes the loop:
+ * its links work under a pointer, and the keyboard and screen readers pass it by.
  */
 const copies = [false, true];
 ---
 
-<section class="ticker" aria-labelledby="ticker-label">
+<section class="ticker" aria-labelledby="ticker-label" data-ticker>
   <h2 id="ticker-label">{skillSourcesLabel}</h2>
-  <div class="ticker__window">
-    <div class="ticker__track">
-      {copies.map((again) => (
-        <ul aria-hidden={again ? "true" : undefined} inert={again}>
-          {skillSources.map(({ repository, skills }) => (
-            <li>
-              <a href={`https://github.com/${repository}`}>{repository}</a>
-              <span>({skills.join(", ")})</span>
-            </li>
-          ))}
-        </ul>
-      ))}
-    </div>
+  <div class="ticker__line" data-ticker-line>
+    {copies.map((again) => (
+      <ul aria-hidden={again ? "true" : undefined}>
+        {skillSources.map(({ repository, skills }) => (
+          <li>
+            <a href={`https://github.com/${repository}`} tabindex={again ? -1 : undefined}>
+              {repository}
+            </a>
+            <span>({skills.join(", ")})</span>
+          </li>
+        ))}
+      </ul>
+    ))}
   </div>
+  <button type="button" data-ticker-pause aria-pressed="false" title="Pause" hidden>
+    <Icon name="lucide:pause" class="ticker__pause" aria-hidden="true" />
+    <Icon name="lucide:play" class="ticker__play" aria-hidden="true" />
+    <span class="visually-hidden">Pause the line of sources</span>
+  </button>
 </section>
+
+<script>
+  import { runTicker } from "../scripts/ticker";
+
+  document.querySelectorAll<HTMLElement>("[data-ticker]").forEach(runTicker);
+</script>
 
 <style>
   .ticker {
-    --gap: var(--space-6);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+    padding-right: var(--space-3);
     border-top: 1px solid var(--rule);
     background: color-mix(in srgb, var(--bg-raised) 80%, transparent);
     font-size: 1rem;
@@ -46,28 +58,25 @@ const copies = [false, true];
     white-space: nowrap;
   }
 
-  /* Clipped along the line only, so nothing is cut off above or below. */
-  .ticker__window {
-    overflow-x: clip;
+  /* It can be swiped and scrolled by hand; its names fade out at both ends. */
+  .ticker__line {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 2rem,
-      #000 calc(100% - 2rem),
+      #000 1.5rem,
+      #000 calc(100% - 1.5rem),
       transparent
     );
   }
 
-  .ticker__track {
-    display: flex;
-    width: max-content;
-  }
-
   ul {
     display: flex;
-    gap: var(--gap);
+    flex: none;
     margin: 0;
-    padding: 0 var(--gap) 0 0;
+    padding: 0;
     list-style: none;
     white-space: nowrap;
   }
@@ -76,11 +85,12 @@ const copies = [false, true];
     display: flex;
     gap: var(--space-2);
     align-items: baseline;
+    padding-left: var(--space-6);
   }
 
   a {
+    padding-block: 5px;
     font: 500 0.9rem / 1.4 var(--font-code);
-    padding-block: 3px;
     text-decoration: none;
   }
 
@@ -88,57 +98,63 @@ const copies = [false, true];
     text-decoration: underline;
   }
 
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
   li span {
     color: var(--text-muted);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .ticker__track {
-      animation: ticker-pass 110s linear infinite;
-    }
-
-    .ticker:hover .ticker__track,
-    .ticker:focus-within .ticker__track {
-      animation-play-state: paused;
-    }
+  button {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
   }
 
-  /* Without motion it is a line to scroll by hand, said once. */
-  @media (prefers-reduced-motion: reduce) {
-    .ticker__window {
-      overflow-x: auto;
-      mask-image: none;
-    }
-
-    ul[inert] {
-      display: none;
-    }
+  button:hover {
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
-  /* Both copies are as wide, so half the track is one whole pass. */
-  @keyframes ticker-pass {
-    to {
-      transform: translateX(-50%);
-    }
+  button[hidden],
+  button[aria-pressed="true"] .ticker__pause,
+  button[aria-pressed="false"] .ticker__play {
+    display: none;
+  }
+
+  button :global(svg) {
+    width: 1rem;
+    height: 1rem;
   }
 
   @media (max-width: 40rem) {
     .ticker {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    h2 {
-      padding-bottom: 0;
-    }
-
-    .ticker__window {
-      padding-block: var(--space-1) var(--space-2);
+    .ticker__line {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-right: calc(-1 * var(--space-3));
     }
 
     /* Room for a finger. */
     a {
       padding-block: 0.75rem;
-      margin-block: -0.5rem;
+    }
+
+    button {
+      grid-area: 1 / 2;
+      width: 2.75rem;
+      height: 2.75rem;
     }
   }
 </style>

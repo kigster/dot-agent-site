@@ -8,7 +8,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - A command that deletes what dota did not install says so where it is shown: the listing first, then the backup, then the warning.
 - The home page makes four promises: the same install every time, the best skills for each stack, a private repo that is yours, and any machine after that. It claims pinned commits for skill repositories only: what an installer fetches has none.
 - The gem links skills and plugins into `~/.claude`, and into the other agents' folders their `AGENTS.md` and its own skills. The film says so in its caption, since those agents read `~/.agents/skills` by themselves. Hooks are never links: they go into each agent's settings through `dota hooks`.
-- The line of sources on the home page names only the repositories in the gem's shipped configurations, each with the skills its filter keeps.
+- The line of sources on the home page names only the repositories in the gem's shipped configurations, each with the skills picked from it by name. A configuration that takes everything a source has, as Complete does, adds none to the line.
 - The site is live and describes a released version, so it carries no under-construction notice. A change that describes a new version is published only after that version is on rubygems.org, since the site says `gem install dot-agent`.
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
@@ -26,8 +26,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The dropdowns are the browser's own popovers, so Escape, a click elsewhere and the focus work without a script. In a menu, a small script moves with the up and down arrows.
 - The left and right arrow keys follow the previous and next links at the bottom of a page. An arrow keeps its usual meaning when it has a modifier or is held down, in the filter tabs or a form field, while a menu is open, and where it can scroll or pan sideways, a zoomed page included.
 - From page to page the old one fades out for 350ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
-- Two things move on arrival, both on the home page: its film, and the line of sources below it. Every other page shows all it has to say at once, its diagram included.
-- The home page has one button, to the installation guide: the first step. Beside the headline and the promises stands the film; the line of sources runs below them. The line stops under the pointer and while a link in it has the focus, and is one to scroll by hand under reduced motion.
+- Two things with something to say move on arrival, both on the home page: its film, and the line of sources below it. Every other page shows all it has to say at once, its diagram included. The stars behind every page say nothing.
+- The home page has one button, to the installation guide: the first step. Beside the headline and the promises stands the film; the line of sources runs below them. The line is one to scroll by hand that also scrolls by itself: it stops under the pointer, under a finger, while a link in it has the focus, and at its Pause button. Under reduced motion only the hand moves it.
 - When something changes, `/everyday`, holds the later commands: the drawing, a Copy button on each card, and the warning about `dota refresh`. No other page repeats them.
 - The home page sends the anchors of the one-page site (`/#commands`, `/#get-started`) to their pages.
 
