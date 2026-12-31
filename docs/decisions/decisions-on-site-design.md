@@ -75,7 +75,8 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 
 ## Type
 
-- Barlow Condensed 600 for headings, Source Serif 4 for body, IBM Plex Mono for code, all bundled from `@fontsource`.
+- Barlow Condensed 600 for headings, Bricolage Grotesque for body and navigation, IBM Plex Mono for code, all bundled from `@fontsource`.
+- Bricolage Grotesque is modern with some character. The body is 500 and the navigation 600. It is set at 88% of its width, so it sits well beside the condensed headings and the pages keep fitting.
 - The hero's headline is a block in one colour: each line is as large as it takes to fill the same width, as on the social card. No word has a colour of its own, and no label stands above it. The card keeps its yellow last line.
 - 1.25 scale; every sentence is 16px or more, in diagrams, notes and warnings too, and code is 13.3px or more. Only the labels of the navigation bar and of buttons are smaller, at 14px, because the bar is meant to be small. A Cypress test measures every page; measure at most 68ch.
 
