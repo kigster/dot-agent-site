@@ -1,7 +1,8 @@
 import type { ReviewLabel } from "./tokens";
 
 /** One step of the cycle: something to do, or a label that says where the pull request is. */
-export type CycleStep = { action: string } | { labels: readonly ReviewLabel[] };
+export type CycleStep =
+  { action: string; labels?: never } | { labels: readonly ReviewLabel[]; action?: never };
 
 /** Steps in order, each leading to the next. */
 export interface CycleLane {

@@ -147,7 +147,7 @@ export const slashCommands: CommandGroup = {
     {
       command: "/dota-install [PART…]",
       meaning:
-        "Install everything your profile lists, or only the parts you name: `agents`, `skills`, `executables`, `hooks`",
+        "Install everything your profile lists except hooks, or only the parts you name: `agents`, `skills`, `executables`, `hooks`",
     },
     { command: "/dota-refresh", meaning: "Move every source to its newest commit" },
     { command: "/dota-list", meaning: "Show every source and what it installed" },
@@ -159,7 +159,7 @@ export const slashCommands: CommandGroup = {
     {
       command: "/github-complete URL",
       meaning:
-        "Work out what a pull request or an issue needs next, and do it: build, review, fix or merge",
+        "Work out what a pull request or an issue needs next, and do that one step: build, review, fix or merge",
     },
   ],
 };

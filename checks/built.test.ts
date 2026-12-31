@@ -9,6 +9,7 @@ import { parse } from "node-html-parser";
 import sharp from "sharp";
 import { socialCard } from "../src/data/seo";
 import { oldAnchors, pages as sitePages } from "../src/data/pages";
+import { cycleBeside, cycleStart, cycleVerdicts } from "../src/data/reviewCycle";
 import { site } from "../src/data/site";
 import { readPageTags, sitemapLocations } from "../src/lib/pageTags";
 
@@ -293,4 +294,19 @@ test("llms.txt starts with the name and summary the format asks for", () => {
   const [title, , summary] = read("llms.txt").split("\n");
   expect(title).toBe(`# ${site.gemName}`);
   expect(summary).toStartWith("> ");
+});
+
+test("the review cycle draws each lane's steps in order, and every label beside the verdict", () => {
+  const cycle = parse(read("review-cycle/index.html"));
+  const lanes = cycle
+    .querySelectorAll(".cycle__lane ol")
+    .map((list) => list.querySelectorAll("li").map((step) => step.text.trim().split(/\s+or\s+/)));
+  expect(lanes).toEqual(
+    [cycleStart, ...cycleVerdicts].map(({ steps }) =>
+      steps.map((step) => (step.action === undefined ? [...step.labels] : [step.action])),
+    ),
+  );
+  expect(cycle.querySelectorAll(".cycle__beside dt").map((term) => term.text.trim())).toEqual(
+    cycleBeside.map(({ label }) => label),
+  );
 });

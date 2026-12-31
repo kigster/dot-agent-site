@@ -11,7 +11,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The bundled skill names in the filter diagram are the gem's; the others are illustrative. The filters run for real at build time, and the longest is shortened from the README's.
 - `dota local clone` is always shown with a git address: it does not accept the bare name `dota local generate` takes.
 - The labels of the review cycle keep the colours GitHub shows them in, in both themes: a reader has to recognise them.
-- The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together.
+- The commands section uses the headings of `dota --help`. The `concept` commands, which have none there, come first under See how it fits together. The slash commands, which are not commands of `dota`, have a page of their own after them.
 
 ## Pages
 
@@ -88,9 +88,10 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 | Installing    | `/install-steps`          | Profile → installs → assembles → copies → links                                                                                            |
 | Every machine | `/machines`               | One profile checked out and installed on three machines                                                                                    |
 | Lifecycle     | `/lifecycle`, `/everyday` | The private repository, the commands around it, and the push, clone and pull between them                                                  |
+| Review cycle  | `/review-cycle`           | The labels of a pull request, from the issue to the merge                                                                                  |
 
 - Motion (MIT) drives them. GSAP was rejected: its free licence forbids use in tools that compete with Webflow.
-- Static HTML is the final state, and it is what a visitor sees when the page opens, also after Back. A diagram plays only when the visitor presses Replay, so nobody waits for text. Every diagram has that button.
+- Static HTML is the final state, and it is what a visitor sees when the page opens, also after Back. A diagram plays only when the visitor presses Replay, so nobody waits for text. Every diagram that plays has that button; the review cycle does not play.
 - A play ends with the exact HTML it began from. A newer play, a tab switch or leaving the page ends it at once.
 - A step that waits for its turn is grey, not faded: faded text has too little contrast.
 - Under reduced motion nothing animates and Replay buttons are hidden.

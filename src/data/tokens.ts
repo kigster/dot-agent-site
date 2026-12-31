@@ -193,8 +193,9 @@ export function themesAsCss(): string {
 }
 
 /**
- * The labels `pr-review-labels` sets, in the colours GitHub shows them in, the
+ * The labels of the review cycle, in the colours GitHub shows them in, the
  * same in both themes. The fills are the gem's, not the palettes'.
+ * `pr-review-labels` sets all but `review-addressed`, which the author adds with `gh`.
  */
 export const reviewLabels = {
   "review-in-progress": { fill: "#FFBE20", text: "#171714" },

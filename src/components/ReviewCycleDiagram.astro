@@ -7,13 +7,19 @@ import ReviewLabel from "./ReviewLabel.astro";
   {[cycleStart, ...cycleVerdicts].map((lane) => (
     <section class="cycle__lane">
       <h2>{lane.title}</h2>
-      <ol>
+      {/* The role keeps it a list in Safari, where one without markers is not. */}
+      <ol role="list">
         {lane.steps.map((step) => (
           <li>
-            {"action" in step ? (
+            {step.action !== undefined ? (
               <span class="cycle__action">{step.action}</span>
             ) : (
-              step.labels.map((name) => <ReviewLabel name={name} />)
+              step.labels.map((name, index) => (
+                <>
+                  {index > 0 && <span>{" or "}</span>}
+                  <ReviewLabel name={name} />
+                </>
+              ))
             )}
           </li>
         ))}
@@ -80,12 +86,15 @@ import ReviewLabel from "./ReviewLabel.astro";
     position: relative;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
   }
 
   /* An arrow from each step to the next. */
   .cycle__lane li:not(:last-child)::after {
     content: "↓";
+    /* The list says the order; the arrow is not read out. */
+    content: "↓" / "";
     position: absolute;
     top: 100%;
     left: 1rem;
@@ -134,6 +143,7 @@ import ReviewLabel from "./ReviewLabel.astro";
 
     .cycle__lane:first-child li:not(:last-child)::after {
       content: "→";
+      content: "→" / "";
       top: 50%;
       left: 100%;
       width: var(--space-6);
@@ -143,7 +153,8 @@ import ReviewLabel from "./ReviewLabel.astro";
     }
 
     .cycle__beside dl {
-      grid-template-columns: repeat(4, auto);
+      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
     }
   }
