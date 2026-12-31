@@ -1,6 +1,7 @@
 import { commandPages } from "../../src/data/commands";
 import { socialCardPath } from "../../src/data/seo";
-import { site } from "../../src/data/site";
+import { promises, site } from "../../src/data/site";
+import { skillSources, skillSourcesLabel } from "../../src/data/stacks";
 
 describe("what the pages show", () => {
   beforeEach(() => cy.visitInTheme("/", "dark"));
@@ -10,17 +11,109 @@ describe("what the pages show", () => {
       "contain.text",
       "Your coding agents. Exactly how you like them. Everywhere.",
     );
-    cy.get(".hero").should("contain.text", "gem install dot-agent");
+    cy.get(".get code").should("be.visible").and("have.text", site.installCommand);
+    cy.get(".get .copy-button").should("be.visible");
     cy.contains("Under construction").should("not.exist");
   });
 
-  it("explores the setup without running commands", () => {
-    cy.get(".stage:visible").should("contain.text", "dota local generate");
-    cy.get(".step label").last().click();
-    cy.get(".stage:visible").should("contain.text", "dota local clone");
-    cy.get(".step input").last().focus();
-    cy.press(Cypress.Keyboard.Keys.LEFT);
-    cy.get(".stage:visible").should("contain.text", "dota install");
+  it("makes its promises, and leads to the installation guide", () => {
+    for (const { title } of promises) cy.contains("main h2", title).should("be.visible");
+    cy.contains("main a", "Installation guide").should("have.attr", "href", "/install");
+  });
+
+  it("scrolls through the sources of the shipped configurations, each said once", () => {
+    cy.contains(".ticker h2", skillSourcesLabel).should("be.visible");
+    cy.get(".ticker ul").should("have.length", 2);
+    cy.get(".ticker ul:not([aria-hidden]) a")
+      .should("have.length", skillSources.length)
+      .first()
+      .should("have.attr", "href", `https://github.com/${skillSources[0].repository}`);
+    // The copy that closes the loop: a pointer can use its links, the keyboard passes them by.
+    cy.get(".ticker ul[aria-hidden] a")
+      .should("have.length", skillSources.length)
+      .each(([link]) => {
+        expect(link.tabIndex).to.equal(-1);
+        expect(link.closest("[inert]")).to.equal(null);
+      });
+  });
+
+  it("moves the line of sources by itself, until it is paused", () => {
+    const line = "[data-ticker-line]";
+    const at = () => cy.get(line).then(([element]) => element.scrollLeft);
+    at().then((before) => {
+      cy.get(line).should(([element]) => expect(element.scrollLeft).to.be.greaterThan(before + 20));
+    });
+    cy.get("[data-ticker-pause]").click().should("have.attr", "aria-pressed", "true");
+    at().then((before) => {
+      cy.wait(600);
+      at().should("equal", before);
+    });
+  });
+
+  it("follows a slow hand while the line of sources is paused", () => {
+    cy.get("[data-ticker-pause]").click();
+    cy.get("[data-ticker-line]").then(([line]) => {
+      const before = line.scrollLeft;
+      const nudge = (left: number): Promise<void> | void => {
+        if (left === 0) return;
+        line.scrollLeft += 1;
+        return new Promise(requestAnimationFrame).then(() => nudge(left - 1));
+      };
+      cy.wrap(null)
+        .then(() => nudge(40))
+        .then(() => expect(line.scrollLeft).to.be.closeTo(before + 40, 1));
+    });
+  });
+
+  it("holds the line of sources for as long as a finger is on it", () => {
+    const line = "[data-ticker-line]";
+    cy.get(line).trigger("touchstart");
+    cy.wait(100);
+    cy.get(line).then(([element]) => {
+      const before = element.scrollLeft;
+      cy.wait(3200).then(() => expect(element.scrollLeft).to.equal(before));
+      cy.get(line).trigger("touchend");
+      cy.get(line).should(() => expect(element.scrollLeft).to.be.greaterThan(before + 20));
+    });
+  });
+
+  it("starts the line of sources over without a gap", () => {
+    // Paused, since a moving line goes on from where it was.
+    cy.get("[data-ticker-pause]").click();
+    cy.get("[data-ticker-line]").then(([line]) => {
+      const [first, again] = line.querySelectorAll("ul");
+      const round = again.offsetLeft - first.offsetLeft;
+      line.scrollLeft = round - 60;
+      cy.wait(200).then(() => expect(line.scrollLeft).to.be.closeTo(round - 60, 1));
+      cy.get("[data-ticker-pause]").click();
+      cy.wrap(null).should(() => expect(line.scrollLeft).to.be.lessThan(round / 2));
+      // The same names stand where the first copy starts and where the second does.
+      expect(again.textContent).to.equal(first.textContent);
+    });
+  });
+
+  it("shows every source link that has the focus, whole", () => {
+    cy.get(".ticker ul:not([aria-hidden]) a").each(([link]) => {
+      cy.wrap(link).focus();
+      cy.wrap(link).should(() => {
+        const shown = link.closest("[data-ticker-line]")!.getBoundingClientRect();
+        const box = link.getBoundingClientRect();
+        expect(box.left, link.textContent!.trim()).to.be.at.least(shown.left);
+        expect(box.right, link.textContent!.trim()).to.be.at.most(shown.right);
+      });
+    });
+  });
+
+  it("leaves the line of sources still under reduced motion, to scroll by hand", () => {
+    cy.visitInTheme("/", "dark", { reducedMotion: true });
+    cy.get("[data-ticker-pause]").should("not.be.visible");
+    cy.get(".ticker ul[aria-hidden]").should("not.be.visible");
+    cy.get("[data-ticker-line]").should("have.css", "scrollbar-width", "thin");
+    cy.wait(500);
+    cy.get("[data-ticker-line]").should(([line]) => {
+      expect(line.scrollLeft).to.equal(0);
+      expect(line.scrollWidth).to.be.greaterThan(line.clientWidth);
+    });
   });
 
   for (const width of [360, 375, 768, 920, 1024, 1440]) {

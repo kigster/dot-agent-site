@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { commandGroups, slashCommands } from "../data/commands";
 import { pages } from "../data/pages";
-import { hero, site } from "../data/site";
+import { site, summary } from "../data/site";
 
 /**
  * A short map for coding agents, in the format of https://llmstxt.org.
@@ -11,7 +11,7 @@ const text = `# ${site.gemName}
 
 > ${pages[0].description}
 
-${hero.lead}
+${summary}
 
 \`${site.executable}\` is the command of the Ruby gem \`${site.gemName}\` (Ruby 4.0 or newer). Install it with \`${site.installCommand}\`. People run ${site.executable}, in a terminal or through the slash commands below in their agent.
 

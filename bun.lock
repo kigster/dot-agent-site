@@ -6,7 +6,7 @@
       "name": "dot-agent-site",
       "dependencies": {
         "@astrojs/sitemap": "3.7.8",
-        "@fontsource-variable/source-serif-4": "5.3.2",
+        "@fontsource-variable/bricolage-grotesque": "6.0.3",
         "@fontsource/barlow-condensed": "5.3.1",
         "@fontsource/ibm-plex-mono": "5.3.2",
         "@iconify-json/lucide": "1.2.168",
@@ -156,7 +156,7 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
-    "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@5.3.2", "", {}, "sha512-Ln8jJcT7PsLnzDs2t3VdebJxi6VLGaRdHSpeuKq5rAj3i4hBLloJtC66t087eMi3SolETmmXKEh8XsmdmLopAg=="],
+    "@fontsource-variable/bricolage-grotesque": ["@fontsource-variable/bricolage-grotesque@6.0.3", "", {}, "sha512-vaPBb1TRsju5c9G6yrDN/ALR3qn3TTZYCl7SqBS0Z8kxi4Fok8N8UQWs6kPwExitAiYR+T6Mjz7RzxmQ2nUntg=="],
 
     "@fontsource/barlow-condensed": ["@fontsource/barlow-condensed@5.3.1", "", {}, "sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg=="],
 

@@ -1,0 +1,170 @@
+---
+import { Icon } from "astro-icon/components";
+import { skillSources, skillSourcesLabel } from "../data/stacks";
+
+/**
+ * One line that scrolls through the repositories the shipped configurations
+ * take skills from (`src/scripts/ticker.ts`). The second copy closes the loop:
+ * its links work under a pointer, and the keyboard and screen readers pass it by.
+ */
+const copies = [false, true];
+---
+
+<section class="ticker" aria-labelledby="ticker-label" data-ticker>
+  <h2 id="ticker-label">{skillSourcesLabel}</h2>
+  <div class="ticker__line" data-ticker-line>
+    {copies.map((again) => (
+      <ul aria-hidden={again ? "true" : undefined}>
+        {skillSources.map(({ repository, skills }) => (
+          <li>
+            <a href={`https://github.com/${repository}`} tabindex={again ? -1 : undefined}>
+              {repository}
+            </a>
+            <span>({skills.join(", ")})</span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+  <button type="button" data-ticker-pause aria-pressed="false" title="Pause" hidden>
+    <Icon name="lucide:pause" class="ticker__pause" aria-hidden="true" />
+    <Icon name="lucide:play" class="ticker__play" aria-hidden="true" />
+    <span class="visually-hidden">Pause the line of sources</span>
+  </button>
+</section>
+
+<script>
+  import { runTicker } from "../scripts/ticker";
+
+  document.querySelectorAll<HTMLElement>("[data-ticker]").forEach(runTicker);
+</script>
+
+<style>
+  .ticker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding-right: var(--space-3);
+    border-top: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--bg-raised) 80%, transparent);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  h2 {
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--gutter);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* It can be swiped and scrolled by hand; its names fade out at both ends. */
+  .ticker__line {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 1.5rem,
+      #000 calc(100% - 1.5rem),
+      transparent
+    );
+  }
+
+  /* Without the script, or with less motion, it is one list with a scrollbar. */
+  .ticker:not([data-moves]) ul[aria-hidden] {
+    display: none;
+  }
+
+  .ticker[data-moves] .ticker__line {
+    scrollbar-width: none;
+  }
+
+  ul {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding-left: var(--space-6);
+  }
+
+  a {
+    padding-block: 5px;
+    font: 500 0.9rem / 1.4 var(--font-code);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  li span {
+    color: var(--text-muted);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  button[hidden],
+  button[aria-pressed="true"] .ticker__pause,
+  button[aria-pressed="false"] .ticker__play {
+    display: none;
+  }
+
+  button :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (max-width: 40rem) {
+    .ticker {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .ticker__line {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-right: calc(-1 * var(--space-3));
+    }
+
+    /* Room for a finger. */
+    a {
+      padding-block: 0.75rem;
+    }
+
+    button {
+      grid-area: 1 / 2;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+</style>

@@ -2,7 +2,8 @@ import { animate as start, type AnimationOptions, type DOMKeyframesDefinition } 
 
 /**
  * Shared helpers for the site's diagrams. Every diagram is static HTML in its
- * final state, and stays so until a visitor presses Replay.
+ * final state, and stays so until a visitor presses Replay. Only the film on
+ * the home page also plays by itself, once in a visit.
  */
 
 export const prefersReducedMotion = (): boolean =>
@@ -88,6 +89,12 @@ export interface Playable {
   play(): Promise<void>;
 }
 
+export interface Player {
+  /** Ends a play and shows the final state. */
+  finish(): Promise<void>;
+  play(): Promise<void>;
+}
+
 const STATE_ATTRIBUTES = ["style", "data-state", "data-lit", "data-verdict"];
 
 /** Remembers a finished diagram; the returned function brings it back as it was. */
@@ -111,20 +118,18 @@ function remember(root: HTMLElement): () => void {
 }
 
 /**
- * Plays `diagram` when its Replay button is pressed, never by itself: a page
- * shows what it has to say at once. Each play supersedes the one before it.
+ * Plays `diagram` when its Replay button is pressed, not by itself: a page
+ * shows what it has to say at once. (`playOnceInView` is the exception.) Each
+ * play supersedes the one before it.
  * `finish` ends a play and shows the final state, as leaving the page does,
  * because Back may bring the page up again as it was. Under reduced motion
  * there is nothing to replay.
  */
-export function playOnRequest(
-  root: HTMLElement,
-  diagram: Playable,
-): { finish: () => Promise<void> } {
+export function playOnRequest(root: HTMLElement, diagram: Playable): Player {
   const replay = root.querySelector<HTMLButtonElement>("[data-replay]");
   if (prefersReducedMotion()) {
     replay?.setAttribute("hidden", "");
-    return { finish: () => Promise.resolve() };
+    return { finish: () => Promise.resolve(), play: () => Promise.resolve() };
   }
 
   let restore: (() => void) | undefined;
@@ -144,12 +149,59 @@ export function playOnRequest(
     if (play !== currentPlay) return;
     restore ??= remember(root);
     root.dataset.playing = "true";
-    diagram.rewind();
-    await diagram.play();
-    void finish();
+    try {
+      diagram.rewind();
+      await diagram.play();
+    } finally {
+      // Also when a play fails half way: nothing may stay hidden.
+      if (play === currentPlay) void finish();
+    }
   };
 
-  replay?.addEventListener("click", () => void run());
+  // The button of a long play ends it while it runs.
+  replay?.addEventListener("click", () => {
+    const ends = replay.hasAttribute("data-skippable") && root.dataset.playing;
+    void (ends ? finish() : run());
+  });
   window.addEventListener("pagehide", () => void finish());
-  return { finish };
+  return { finish, play: run };
+}
+
+/** The session's memory, which a browser that blocks site data refuses. */
+function remembered(key: string): boolean {
+  try {
+    return sessionStorage.getItem(key) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function rememberInSession(key: string): void {
+  try {
+    sessionStorage.setItem(key, "true");
+  } catch {
+    // Then it plays again on the next visit to the page.
+  }
+}
+
+/**
+ * Plays a diagram by itself when enough of it is first in view, once in a
+ * visit: `key` remembers it in the session. Pressing Replay first counts too.
+ */
+export function playOnceInView(root: HTMLElement, player: Player, key: string): void {
+  if (prefersReducedMotion() || remembered(key)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      stop();
+      void player.play();
+    },
+    { threshold: 0.35 },
+  );
+  const stop = () => {
+    observer.disconnect();
+    rememberInSession(key);
+  };
+  root.querySelector("[data-replay]")?.addEventListener("click", stop);
+  observer.observe(root);
 }

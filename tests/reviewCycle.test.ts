@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { cycleBeside, cycleStart, cycleVerdicts } from "../src/data/reviewCycle";
+import { slashCommands } from "../src/data/commands";
+import { cycleBeside, cycleRun, cycleStart, cycleVerdicts } from "../src/data/reviewCycle";
 import { reviewLabels } from "../src/data/tokens";
 
 test("the review cycle shows every label once", () => {
@@ -16,4 +17,14 @@ test("each verdict leads where it should", () => {
   );
   expect(open).toEqual(["review-approved", "review-passed", "merged"]);
   expect(blocked).toEqual(["review-rejected", "review-addressed"]);
+});
+
+test("the page says what to type before it shows the labels that come of it", () => {
+  const [typed, step, script] = cycleRun;
+  expect(typed.command).toStartWith("/github-complete ");
+  expect(slashCommands.commands.some(({ command }) => command.startsWith("/github-complete"))).toBe(
+    true,
+  );
+  expect(step.action).toContain("one state further");
+  expect(script.command).toContain("pr-review-labels");
 });

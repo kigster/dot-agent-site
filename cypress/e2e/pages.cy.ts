@@ -233,6 +233,17 @@ describe("the navigation", () => {
     cy.location("pathname").should("eq", "/skills");
   });
 
+  it("follows them on the home page too, while its film plays and after its button", () => {
+    cy.visitInTheme("/", "dark", { firstVisit: true });
+    cy.get("[data-film-diagram]").should("have.attr", "data-playing");
+    cy.get("body").trigger("keydown", { key: "ArrowRight" });
+    cy.location("pathname").should("eq", "/why");
+    cy.get("body").trigger("keydown", { key: "ArrowLeft" });
+    cy.location("pathname").should("eq", "/");
+    cy.get("[data-film-diagram] [data-replay]").click().trigger("keydown", { key: "ArrowRight" });
+    cy.location("pathname").should("eq", "/why");
+  });
+
   describe("leaves an arrow alone", () => {
     beforeEach(() => {
       const followed = cy.stub().as("followed");
@@ -287,7 +298,12 @@ describe("the navigation", () => {
     cy.document().then((document) => {
       document.querySelector("footer")!.addEventListener("click", followed);
     });
-    cy.get("input[type='radio']").first().trigger("keydown", { key: "ArrowRight", force: true });
+    cy.document().then((document) => {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      document.body.append(radio);
+    });
+    cy.get("input[type='radio']").trigger("keydown", { key: "ArrowRight", force: true });
     cy.get("@followed").should("not.have.been.called");
   });
 });

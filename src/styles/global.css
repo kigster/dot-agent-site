@@ -8,7 +8,7 @@
   --footer-height: 2.75rem;
 
   --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-body: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --font-body: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Avenir Next", sans-serif;
   --font-code: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* 1.25 scale from an 18px body */
@@ -79,7 +79,9 @@ body {
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.55;
-  font-optical-sizing: auto;
+  font-weight: 500;
+  /* A little narrower than drawn, beside the condensed headings. */
+  font-stretch: 88%;
   text-rendering: optimizeLegibility;
 }
 

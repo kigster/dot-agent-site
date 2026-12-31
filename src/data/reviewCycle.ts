@@ -12,6 +12,25 @@ export interface CycleLane {
   then?: string;
 }
 
+/**
+ * What happens when you ask for a step, each line because of the one before.
+ * The labels below are what the last one sets.
+ */
+export const cycleRun = [
+  {
+    command: "/github-complete [issue # | PR # | URL]",
+    meaning: "is what you type in your coding agent",
+  },
+  {
+    action: "The agent moves the task one state further:",
+    meaning: "it builds, reviews, fixes or merges",
+  },
+  {
+    command: "~/.agents/bin/pr-review-labels URL COMMAND",
+    meaning: "sets the label for the new state",
+  },
+] as const;
+
 /** The way every pull request goes, before the verdict. */
 export const cycleStart: CycleLane = {
   title: "Every pull request",
@@ -21,7 +40,7 @@ export const cycleStart: CycleLane = {
     { labels: ["completed"] },
     { labels: ["review-in-progress"] },
   ],
-  then: "Completed: ready for review. The verdict decides how it goes on.",
+  then: "Completed means ready for review.",
 };
 
 /** The two ways on from a verdict. */
@@ -42,7 +61,7 @@ export const cycleVerdicts: readonly CycleLane[] = [
       { action: "Answer, fix, push" },
       { labels: ["review-addressed"] },
     ],
-    then: "A rejection takes completed off. Addressed, it is back, and the review starts again.",
+    then: "Completed comes off until then. Then review it again.",
   },
 ];
 

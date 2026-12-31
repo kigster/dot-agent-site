@@ -146,6 +146,7 @@ export const textPairs: Array<{ foreground: ThemeToken; background: ThemeToken; 
     { foreground: "accentText", background: "bgRaised", minimum: 4.5 },
     { foreground: "onAccent", background: "accent", minimum: 4.5 },
     { foreground: "highlight", background: "bg", minimum: 3 },
+    { foreground: "highlight", background: "bgRaised", minimum: 4.5 },
     { foreground: "text", background: "band", minimum: 4.5 },
     { foreground: "textMuted", background: "band", minimum: 4.5 },
     { foreground: "accentText", background: "band", minimum: 4.5 },

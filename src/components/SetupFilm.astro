@@ -1,0 +1,679 @@
+---
+import { Icon } from "astro-icon/components";
+import { Code } from "astro:components";
+import Prose from "./Prose.astro";
+import ReplayButton from "./ReplayButton.astro";
+import {
+  agentFolders,
+  filmArrows,
+  filmCaption,
+  filmChoices,
+  filmConfiguration,
+  filmHookAgents,
+  filmMap,
+  filmScenes,
+  filmTranscript,
+  symlinksLabel,
+  type FilmLine,
+} from "../data/film";
+import { codeTheme } from "../lib/codeTheme";
+
+/**
+ * At rest the terminal holds everything that was typed and the map is whole:
+ * that is all there is without a script or without motion. A play goes through
+ * the scenes and draws the map as the commands run (`src/scripts/setupFilm.ts`).
+ */
+const { gem, profile, github, agents, another } = filmMap;
+const folders = Object.entries(agentFolders);
+const takesHooks = (agent: string) => (filmHookAgents as readonly string[]).includes(agent);
+/** `~/.config/opencode` may break after its last slash, where there is no room. */
+const partsOf = (path: string) => [path.replace(/[^/]+$/, ""), path.match(/[^/]+$/)![0]];
+---
+
+<figure class="film" data-film-diagram aria-labelledby="film-caption">
+  <span class="film__chip" aria-hidden="true">
+    <b></b>
+    <i></i>
+  </span>
+
+  <div class="film__terminal">
+    <p class="film__bar">
+      <span data-machine="first" data-state="off">
+        {filmTranscript[0].machine}
+      </span>
+      <span data-machine="another" data-state="off">
+        {filmTranscript[1].machine}
+      </span>
+      <span data-machine="both" data-state="on">
+        All it takes
+      </span>
+    </p>
+    <div class="film__screen">
+      {Object.entries(filmScenes).map(([name, lines]) => (
+        <div class="scene" data-scene={name} data-state="off">
+          {lines.map((line: FilmLine) => (
+            <p
+              class:list={["line", { "line--command": line.command, "line--says": line.says }]}
+              data-agent={line.agent}
+            >
+              {line.says ?? <code>{line.command ?? line.answer}</code>}
+            </p>
+          ))}
+        </div>
+      ))}
+      <div class="scene" data-scene="configure" data-state="off">
+        <p class="line line--command">
+          <code>dota configure</code>
+        </p>
+        <div class="choices">
+          <ul>
+            {filmChoices.map(({ term, meaning, picked }) => (
+              <li data-picks={picked}>
+                <span class="choices__box" />
+                <b>{term}</b>
+                <span class="choices__meaning">{meaning}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="scene" data-scene="yaml" data-state="off">
+        <p class="scene__file">{filmConfiguration.path}</p>
+        <Code code={filmConfiguration.code.join("\n")} lang="yaml" theme={codeTheme} />
+        <ul class="kept">
+          {filmConfiguration.outcomes.map(({ name, kept }) => (
+            <li data-kept={kept}>
+              <code>{name}</code>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="scene scene--rest" data-scene="rest" data-state="on">
+        {filmTranscript.map(({ machine, commands }, index) => (
+          <Fragment>
+            {index > 0 && <p class="scene__machine">{machine}</p>}
+            {commands.map((command) => (
+              <p class="line line--command">
+                <code>{command}</code>
+              </p>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="film__map">
+    <p class="node node--gem" data-node="gem">
+      <code>{gem.name}</code>
+      <span>{gem.note}</span>
+    </p>
+    <p class="node node--profile" data-node="profile">
+      <code>{profile.name}</code>
+      <span>{profile.note}</span>
+    </p>
+    <p class="node node--github" data-node="github">
+      <code>{github.name}</code>
+      <span>
+        <Icon name="lucide:lock" aria-hidden="true" />
+        {github.note}
+      </span>
+    </p>
+    <div class="node node--agents" data-node="agents">
+      <code>{agents.name}</code>
+      <span>{agents.note}</span>
+      <ul>
+        {agents.holds.map((item) => (
+          <li>
+            <code>{item}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="folders">
+      {folders.map(([agent, path], index) => (
+        <li>
+          <p
+            class="node node--agent"
+            data-node={agent}
+            data-hooks={takesHooks(agent) ? "" : undefined}
+          >
+            <code set:html={partsOf(path).join("<wbr>")} />
+          </p>
+          <span class="arrow" data-arrow={agent}>
+            {index === 0 && <span>{symlinksLabel}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p class="node node--another" data-node="another">
+      <code>{another.name}</code>
+      <span>{another.note}</span>
+    </p>
+    {Object.entries(filmArrows).map(([name, label]) => (
+      <span class="arrow" data-arrow={name}>
+        <span>{label}</span>
+      </span>
+    ))}
+  </div>
+
+  <div class="film__foot">
+    <figcaption id="film-caption">
+      <Prose text={filmCaption} />
+    </figcaption>
+    <ReplayButton skippable />
+  </div>
+</figure>
+
+<script>
+  import { playOnceInView, playOnRequest } from "../scripts/motionKit";
+  import { setupFilm } from "../scripts/setupFilm";
+
+  document.querySelectorAll<HTMLElement>("[data-film-diagram]").forEach((root) => {
+    playOnceInView(root, playOnRequest(root, setupFilm(root)), `film-played:${location.pathname}`);
+  });
+</script>
+
+<style>
+  .film {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .film code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .film ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* What flies: the name of a choice and an arrowhead that points where it goes. */
+  .film__chip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+
+  .film__chip b {
+    font-weight: 600;
+  }
+
+  .film__chip i {
+    width: 9px;
+    height: 10px;
+    background: var(--on-accent);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    rotate: var(--angle, 0deg);
+  }
+
+  /* The terminal */
+
+  .film__terminal {
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--bg-raised);
+  }
+
+  .film__bar {
+    padding: 3px var(--space-3);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* What a scene has too much of scrolls away at the top, as in a terminal. */
+  .film__screen {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+  }
+
+  [data-state="off"] {
+    display: none;
+  }
+
+  /* The scene that stays is always in place, so the terminal never changes its height. */
+  .scene--rest {
+    position: static;
+    padding: 0;
+  }
+
+  .scene--rest[data-state="off"] {
+    display: block;
+    visibility: hidden;
+  }
+
+  .line {
+    overflow-wrap: anywhere;
+    line-height: 1.28;
+  }
+
+  .line code {
+    color: var(--text-muted);
+  }
+
+  .line--command code {
+    color: var(--accent-text);
+  }
+
+  /* The film's own words, not the terminal's. */
+  .line--says {
+    margin-block: var(--space-1);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .line--command code::before {
+    content: "$ ";
+    color: var(--text-muted);
+  }
+
+  .scene__machine,
+  .scene__file {
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  /* A rule under the name of the other machine: from here on it is another screen. */
+  .scene__machine {
+    margin-block: 2px 4px;
+    border-bottom: 1px solid var(--text-muted);
+  }
+
+  .choices {
+    --row: 1.5rem;
+    height: calc(5 * var(--row));
+    margin-top: var(--space-2);
+    overflow: hidden;
+  }
+
+  .choices li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    height: var(--row);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+
+  .choices li[data-lit] {
+    background: var(--surface);
+  }
+
+  .choices__box {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--text-muted);
+    border-radius: 2px;
+  }
+
+  .choices li[data-verdict] .choices__box {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .choices b {
+    flex: none;
+    font-weight: 600;
+  }
+
+  .choices__meaning {
+    overflow: hidden;
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+  }
+
+  .film .scene :global(pre) {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  /* The filter: the line this scene is about. A frame, because its colours need this ground. */
+  .film .scene :global(pre .line:last-child) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .kept {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding-top: var(--space-2) !important;
+  }
+
+  .kept li {
+    padding: 0 6px;
+    border: 1px dashed var(--text-muted);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+  }
+
+  .kept li[data-kept="false"] {
+    text-decoration: line-through;
+  }
+
+  .kept li[data-kept="true"] {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* The map: what is on this machine on the left, what is elsewhere on the right. */
+
+  .film__map {
+    display: grid;
+    grid-template:
+      "gem     creates profile push   github" auto
+      ".       .       install .      clone" 1.75rem
+      "folders folders agents  .      another" auto
+      / auto minmax(2.75rem, 1fr) auto minmax(2.75rem, 1fr) auto;
+  }
+
+  /* Its columns are those of the map, so each arrow ends at the shared folder. */
+  .film .folders {
+    display: grid;
+    grid-area: folders;
+    grid-template-columns: subgrid;
+    gap: var(--space-1) 0;
+  }
+
+  .folders li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .node {
+    display: grid;
+    align-content: center;
+    gap: 1px;
+    padding: 7px 10px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+  }
+
+  .node code {
+    white-space: nowrap;
+  }
+
+  .node--gem {
+    grid-area: gem;
+    border-color: var(--tone-3);
+    background: var(--tone-3);
+    color: var(--on-tone-3);
+  }
+
+  .node--profile {
+    grid-area: profile;
+    background: var(--profile-node);
+    color: var(--on-profile-node);
+  }
+
+  .node--github {
+    grid-area: github;
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+
+  .node--github span {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .node--github :global(svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent-text);
+  }
+
+  .node--agents {
+    grid-area: agents;
+    align-content: start;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Its lines start together, at the right of what they are in. */
+  .node--agents ul {
+    justify-self: end;
+    margin-top: var(--space-1);
+  }
+
+  .node--agent {
+    padding-block: 4px;
+    border-color: var(--accent);
+    background: var(--bg-raised);
+  }
+
+  .node--another {
+    grid-area: another;
+    width: 0;
+    min-width: 100%;
+    border-color: var(--accent);
+    border-style: dashed;
+    background: var(--bg);
+  }
+
+  /*
+   * An arrow fills the cell between two places. `--to` says which way it
+   * points; the script reads it to draw the arrow from its tail to its head.
+   */
+  .arrow {
+    --to: right;
+    --line: 2px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--accent-text);
+    line-height: 1;
+  }
+
+  .arrow::before,
+  .arrow::after {
+    content: "";
+    position: absolute;
+    background: var(--accent);
+  }
+
+  .arrow::before {
+    top: calc(50% - 1px);
+    right: 8px;
+    left: 0;
+    height: var(--line);
+  }
+
+  .arrow::after {
+    top: calc(50% - 6px);
+    right: 0;
+    width: 10px;
+    height: 12px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .arrow span {
+    position: relative;
+    bottom: 0.8em;
+  }
+
+  .arrow[data-arrow="creates"] {
+    grid-area: creates;
+  }
+
+  .arrow[data-arrow="push"] {
+    grid-area: push;
+  }
+
+  /* Said once, above the first of them. */
+  .folders .arrow span {
+    bottom: 1.45em;
+  }
+
+  .arrow:is([data-arrow="install"], [data-arrow="clone"]) {
+    --to: down;
+  }
+
+  .arrow[data-arrow="install"] {
+    grid-area: install;
+  }
+
+  .arrow[data-arrow="clone"] {
+    grid-area: clone;
+  }
+
+  .arrow:is([data-arrow="install"], [data-arrow="clone"])::before {
+    inset: 0 auto 8px calc(50% - 1px);
+    width: var(--line);
+    height: auto;
+  }
+
+  .arrow:is([data-arrow="install"], [data-arrow="clone"])::after {
+    inset: auto auto 0 calc(50% - 6px);
+    width: 12px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .arrow:is([data-arrow="install"], [data-arrow="clone"]) span {
+    bottom: auto;
+    left: 2.2em;
+  }
+
+  .film__foot {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-muted);
+  }
+
+  /* On a phone the map has two columns, and your repo is above what it feeds. */
+  @container (width < 38rem) {
+    .film__map {
+      grid-template:
+        "another clone   github" auto
+        ".       .       push" 2rem
+        "gem     creates profile" auto
+        ".       .       install" 2rem
+        "folders folders agents" auto
+        / minmax(0, 1fr) 2.25rem auto;
+    }
+
+    .node--agent code {
+      white-space: normal;
+    }
+
+    .node {
+      padding-inline: 7px;
+    }
+
+    .node--profile code {
+      white-space: normal;
+      max-width: 9.5rem;
+    }
+
+    .arrow:is([data-arrow="creates"], [data-arrow="clone"]) span {
+      display: none;
+    }
+
+    .folders .arrow span {
+      right: 1.6em;
+    }
+
+    .arrow[data-arrow="push"] {
+      --to: up;
+    }
+
+    .arrow[data-arrow="push"]::before {
+      inset: 8px auto 0 calc(50% - 1px);
+      width: var(--line);
+      height: auto;
+    }
+
+    .arrow[data-arrow="push"]::after {
+      inset: 0 auto auto calc(50% - 6px);
+      width: 12px;
+      height: 10px;
+      clip-path: polygon(0 100%, 100% 100%, 50% 0);
+    }
+
+    .arrow[data-arrow="push"] span {
+      bottom: auto;
+      left: 1.8em;
+    }
+
+    .arrow[data-arrow="clone"] {
+      --to: left;
+    }
+
+    .arrow[data-arrow="clone"]::before {
+      inset: calc(50% - 1px) 0 auto 8px;
+      width: auto;
+      height: var(--line);
+    }
+
+    .arrow[data-arrow="clone"]::after {
+      inset: calc(50% - 6px) auto auto 0;
+      width: 10px;
+      height: 12px;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+  }
+
+  /* A phone's narrowest, or a page enlarged four times. */
+  @container (width < 18.5rem) {
+    .film__map {
+      grid-template-columns: 6.5rem 1.25rem minmax(0, 1fr);
+    }
+
+    .node code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .folders .arrow span {
+      display: none;
+    }
+  }
+</style>

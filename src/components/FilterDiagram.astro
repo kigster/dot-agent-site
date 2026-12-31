@@ -59,15 +59,19 @@ import { filterDemos } from "../data/filterDemos";
         </p>
         <p class="filter__regex">
           <code>
-            {demo.regexParts.map((part) =>
-              part.alternativeIndex === null ? (
-                <span>{part.text}</span>
-              ) : (
-                <span class="filter__alternative" data-index={part.alternativeIndex}>
-                  {part.text}
-                </span>
-              ),
-            )}
+            {demo.regexPieces.map((piece) => (
+              <span class="filter__piece">
+                {piece.map(({ text, alternativeIndex }) =>
+                  alternativeIndex === null ? (
+                    text
+                  ) : (
+                    <span class="filter__alternative" data-index={alternativeIndex}>
+                      {text}
+                    </span>
+                  ),
+                )}
+              </span>
+            ))}
           </code>
         </p>
         <p class="filter__rule">
@@ -227,7 +231,7 @@ import { filterDemos } from "../data/filterDemos";
   .filter__panel {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(12rem, 36%, 18rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(12rem, 42%, 18rem) minmax(0, 1fr);
     gap: var(--space-5);
     align-items: center;
   }
@@ -354,12 +358,18 @@ import { filterDemos } from "../data/filterDemos";
 
   .filter__regex code {
     color: var(--text);
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     line-height: 1.7;
   }
 
+  /* Lines break between pieces; one too long for a narrow box breaks inside, at a hyphen. */
+  .filter__piece {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   .filter__alternative {
-    white-space: nowrap;
     border-radius: 2px;
     transition:
       background-color 150ms,

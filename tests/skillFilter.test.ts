@@ -3,6 +3,7 @@ import {
   filterSkills,
   matchingAlternative,
   regexParts,
+  regexPieces,
   rubyRegexToJs,
 } from "../src/lib/skillFilter";
 import { filterDemos } from "../src/data/filterDemos";
@@ -24,6 +25,23 @@ describe("rubyRegexToJs", () => {
 
   test("rejects a string that is not a /regex/ literal", () => {
     expect(() => rubyRegexToJs("rspec")).toThrow(/regex/);
+  });
+});
+
+describe("regexPieces", () => {
+  const texts = (literal: string) =>
+    regexPieces(regexParts(literal)).map((piece) => piece.map(({ text }) => text).join(""));
+
+  test("leaves no mark of the pattern alone at the start or the end of a line", () => {
+    expect(texts(googleInclude)).toEqual([
+      "/\\A(bigquery-",
+      "|dbt-",
+      "|cloud-databases-onboarding\\z)/",
+    ]);
+  });
+
+  test("keeps a pattern without alternatives whole", () => {
+    expect(texts("/\\Apython-conventions\\z/")).toEqual(["/\\Apython-conventions\\z/"]);
   });
 });
 
