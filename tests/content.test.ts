@@ -6,6 +6,14 @@ import { breakingChanges, commandGroups } from "../src/data/commands";
 import { lifecycle } from "../src/data/lifecycle";
 import { family } from "../src/data/family";
 import { hero } from "../src/data/site";
+import {
+  filmConfiguration,
+  filmPicks,
+  filmScenes,
+  filmTranscript,
+  type FilmLine,
+} from "../src/data/film";
+import { mergeSources, skillSources, stacks } from "../src/data/stacks";
 import { machineCommands, machines, machineResults } from "../src/data/machines";
 import { walkthroughs } from "../src/data/gettingStarted";
 import { hookAgents } from "../src/data/hooks";
@@ -24,6 +32,53 @@ describe("site content", () => {
     const rows = commandGroups.flatMap((group) => group.commands);
     for (const row of rows) expect(row.command).toStartWith("dota ");
     expect(new Set(rows.map((row) => row.command)).size).toBe(rows.length);
+  });
+
+  test("the film marks only what dota configure offers", () => {
+    const offered: string[] = startingConfigurations.map(({ term }) => term);
+    for (const pick of filmPicks) expect(offered).toContain(pick);
+  });
+
+  test("the film's filter keeps some skills of the source and leaves others", () => {
+    const kept = filmConfiguration.outcomes.filter((outcome) => outcome.kept);
+    expect(kept.map(({ name }) => name)).toEqual(["mcp-builder", "skill-creator"]);
+    expect(filmConfiguration.outcomes.length).toBeGreaterThan(kept.length);
+  });
+
+  test("what stays on the film's screen is what was typed in it", () => {
+    const typed = [
+      ...Object.values<FilmLine[]>(filmScenes).flat(),
+      { command: "dota configure" },
+    ].flatMap(({ command }) => command ?? []);
+    for (const command of filmTranscript.flatMap(({ commands }) => commands))
+      expect(typed).toContain(command);
+  });
+
+  test("every stack takes its skills from GitHub repositories, its own configuration by name", () => {
+    const flows: string[] = startingConfigurations.map(({ flow }) => flow);
+    for (const { flow, sources } of stacks) {
+      expect(flows).toContain(flow);
+      expect(sources.length).toBeGreaterThan(1);
+    }
+    const repositories = skillSources.map(({ repository }) => repository);
+    expect(new Set(repositories).size).toBe(repositories.length);
+    for (const { repository, skills } of skillSources) {
+      expect(repository).toMatch(/^[\w.-]+\/[\w.-]+$/);
+      expect(skills.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("merging sources names a repository and each of its skills once", () => {
+    expect(
+      mergeSources([
+        { repository: "a/b", skills: ["one"] },
+        { repository: "c/d", skills: ["two"] },
+        { repository: "a/b", skills: ["one", "three"] },
+      ]),
+    ).toEqual([
+      { repository: "a/b", skills: ["one", "three"] },
+      { repository: "c/d", skills: ["two"] },
+    ]);
   });
 
   test("exactly one gem in the family is this site's", () => {
@@ -48,6 +103,7 @@ describe("site content", () => {
     );
     const shown = [
       ...hero.steps.map((step) => step.command),
+      ...filmTranscript.flatMap(({ commands }) => commands),
       ...machineCommands,
       ...walkthroughs.flatMap((walkthrough) => walkthrough.lines),
       ...lifecycle.cards.flatMap((card) => card.steps.map((step) => step.command)),

@@ -1,0 +1,137 @@
+---
+import { skillSources, skillSourcesLabel } from "../data/stacks";
+
+/**
+ * One line that scrolls through the repositories the shipped configurations
+ * take skills from. It stops under the pointer and while a link in it has the
+ * focus. The second copy only closes the loop, so nobody can reach it.
+ */
+const copies = [false, true];
+---
+
+<section class="ticker" aria-labelledby="ticker-label">
+  <h2 id="ticker-label">{skillSourcesLabel}</h2>
+  <div class="ticker__window">
+    <div class="ticker__track">
+      {copies.map((again) => (
+        <ul aria-hidden={again ? "true" : undefined} inert={again}>
+          {skillSources.map(({ repository, skills }) => (
+            <li>
+              <a href={`https://github.com/${repository}`}>{repository}</a>
+              <span>({skills.join(", ")})</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ticker {
+    --gap: var(--space-6);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    border-top: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--bg-raised) 80%, transparent);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  h2 {
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--gutter);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Clipped along the line only, so nothing is cut off above or below. */
+  .ticker__window {
+    overflow-x: clip;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 2rem,
+      #000 calc(100% - 2rem),
+      transparent
+    );
+  }
+
+  .ticker__track {
+    display: flex;
+    width: max-content;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0 var(--gap) 0 0;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  a {
+    font: 500 0.9rem / 1.4 var(--font-code);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  li span {
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker__track {
+      animation: ticker-pass 110s linear infinite;
+    }
+
+    .ticker:hover .ticker__track,
+    .ticker:focus-within .ticker__track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Without motion it is a line to scroll by hand, said once. */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker__window {
+      overflow-x: auto;
+      mask-image: none;
+    }
+
+    ul[inert] {
+      display: none;
+    }
+  }
+
+  /* Both copies are as wide, so half the track is one whole pass. */
+  @keyframes ticker-pass {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ticker {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h2 {
+      padding-bottom: 0;
+    }
+
+    .ticker__window {
+      padding-block: var(--space-1) var(--space-2);
+    }
+  }
+</style>

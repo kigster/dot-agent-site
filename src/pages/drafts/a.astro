@@ -1,0 +1,117 @@
+---
+import InstallCommand from "../../components/InstallCommand.astro";
+import Prose from "../../components/Prose.astro";
+import SetupFilm from "../../components/SetupFilm.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SourceTicker from "../../components/SourceTicker.astro";
+import { drafts, promises } from "../../data/drafts";
+import { headline } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { headingWidth } from "../../lib/images/render";
+
+// Each line is as large as it takes to fill the same width, as on the home page.
+const measured = 100;
+const lines = await Promise.all(
+  headline.map(async (text) => ({ text, size: measured / (await headingWidth(text, measured)) })),
+);
+---
+
+<Base {...drafts.a} noindex>
+  <SiteHeader />
+  <main id="main">
+    <div class="draft">
+      <div class="intro">
+        <h1>
+          {lines.map(({ text, size }, i) => (
+            <>
+              {i > 0 && " "}
+              <span style={`--size: ${size.toFixed(4)}`}>{text}</span>
+            </>
+          ))}
+        </h1>
+        <ul>
+          {promises.map(({ title, text }) => (
+            <li>
+              <h2>{title}</h2>
+              <p>
+                <Prose text={text} />
+              </p>
+            </li>
+          ))}
+        </ul>
+        <InstallCommand />
+      </div>
+      <SetupFilm />
+    </div>
+    <SourceTicker />
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+  }
+
+  .draft {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+    align-items: center;
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding: var(--space-4) var(--gutter);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  h1 {
+    container-type: inline-size;
+    max-width: 27rem;
+    color: var(--headline-accent);
+    letter-spacing: 0;
+    line-height: 0.98;
+  }
+
+  /* A hair under the full width, so that rounding never breaks a line. */
+  h1 span {
+    display: block;
+    font-size: calc(var(--size) * 98cqi);
+    white-space: nowrap;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 36rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+
+  li p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 64rem) {
+    .draft {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    }
+  }
+</style>

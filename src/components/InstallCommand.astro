@@ -1,0 +1,56 @@
+---
+import CopyButton from "./CopyButton.astro";
+import { hero, site } from "../data/site";
+---
+
+<div class="get">
+  <p>
+    <code>{site.installCommand}</code>
+    <CopyButton code={site.installCommand} lang="shell" compact />
+  </p>
+  <a href="/install">{hero.start}</a>
+</div>
+
+<style>
+  .get {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  p {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 0 var(--space-2) 0 var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+  }
+
+  code {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  /* The one button of the page: the first step. */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 1.25rem / 1 var(--font-heading);
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--nav-hover);
+    color: var(--on-nav-hover);
+  }
+</style>

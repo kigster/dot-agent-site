@@ -21,7 +21,8 @@ const fileOf = (address: string) => join(dist, new URL(address, site.url).pathna
 const pages = readdirSync(dist, { recursive: true, encoding: "utf8" })
   .filter((path) => path.endsWith(".html"))
   .map((path) => ({ path, html: read(path), tags: readPageTags(read(path)) }));
-const publicPages = pages.filter(({ path }) => path !== "404.html");
+const isDraft = ({ path }: { path: string }) => path.startsWith("drafts/");
+const publicPages = pages.filter((page) => page.path !== "404.html" && !isDraft(page));
 const home = pages.find(({ path }) => path === "index.html")!;
 
 const addressOf = (path: string) =>
@@ -234,6 +235,15 @@ test("the home page sends links to its old sections on", () => {
   for (const [id, path] of Object.entries(oldAnchors)) {
     expect(home.html).toContain(JSON.stringify(id));
     expect(existsSync(join(dist, path, "index.html"))).toBeTrue();
+  }
+});
+
+test("the drafts stay out of search engines and link previews", () => {
+  const drafts = pages.filter(isDraft);
+  expect(drafts).toHaveLength(2);
+  for (const { tags } of drafts) {
+    expect(tags.robots).toStartWith("noindex");
+    expect(tags.meta.get("og:image")).toBeUndefined();
   }
 });
 
