@@ -13,8 +13,8 @@ const rows = startingConfigurations.map(({ term, flow, meaning }) => ({
 <Page>
   <p slot="panel">
     <code>dota</code> ships with several opinionated default configurations.{" "}
-    <code>dota configure</code> asks which one to start from, or takes your answer from{" "}
-    <code>--flow</code>.
+    <code>dota configure</code> asks which ones to start from and merges them, or takes your answer
+    from <code>--flow</code>.
   </p>
   <ReferenceTable head={["Configuration", "What it installs"]} rows={rows} compact />
 </Page>

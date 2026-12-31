@@ -14,6 +14,6 @@ test("each verdict leads where it should", () => {
   const [open, blocked] = cycleVerdicts.map(({ steps }) =>
     steps.flatMap(({ labels }) => labels ?? []),
   );
-  expect(open).toEqual(["review-approved", "review-passed", "completed"]);
+  expect(open).toEqual(["review-approved", "review-passed", "merged"]);
   expect(blocked).toEqual(["review-rejected", "review-addressed"]);
 });

@@ -18,9 +18,10 @@ export const cycleStart: CycleLane = {
   steps: [
     { action: "Build the issue" },
     { action: "Open a pull request" },
+    { labels: ["completed"] },
     { labels: ["review-in-progress"] },
   ],
-  then: "The verdict decides which way it goes on.",
+  then: "Completed: ready for review. The verdict decides how it goes on.",
 };
 
 /** The two ways on from a verdict. */
@@ -29,10 +30,10 @@ export const cycleVerdicts: readonly CycleLane[] = [
     title: "Nothing blocks",
     steps: [
       { labels: ["review-approved", "review-passed"] },
-      { labels: ["completed"] },
       { action: "Merge" },
+      { labels: ["merged"] },
     ],
-    then: "Completed: threads answered, CI green.",
+    then: "Merged once it is low risk and CI is green.",
   },
   {
     title: "Something must be fixed",
@@ -41,7 +42,7 @@ export const cycleVerdicts: readonly CycleLane[] = [
       { action: "Answer, fix, push" },
       { labels: ["review-addressed"] },
     ],
-    then: "Then it is reviewed again.",
+    then: "A rejection takes completed off. Addressed, it is back, and the review starts again.",
   },
 ];
 

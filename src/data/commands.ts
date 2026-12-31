@@ -118,7 +118,7 @@ export const commandGroups: readonly CommandGroup[] = [
       {
         command: "dota configure",
         meaning:
-          "Write the configuration from one the gem ships, or block by block. `--flow` picks one without asking; `--edit` opens yours in your editor, then validates it",
+          "Write the configuration from one or more that the gem ships, merged. `--flow ruby,python` picks them without asking; `--edit` opens yours in your editor, then validates it",
       },
       {
         command: "dota config validate [FILE]",

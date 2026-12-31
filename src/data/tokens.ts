@@ -195,7 +195,7 @@ export function themesAsCss(): string {
 /**
  * The labels of the review cycle, in the colours GitHub shows them in, the
  * same in both themes. The fills are the gem's, not the palettes'.
- * `pr-review-labels` sets all but `review-addressed`, which the author adds with `gh`.
+ * `pr-review-labels` sets every one of them.
  */
 export const reviewLabels = {
   "review-in-progress": { fill: "#FFBE20", text: "#171714" },
@@ -204,6 +204,7 @@ export const reviewLabels = {
   "review-rejected": { fill: "#B60205", text: "#FFFFFF" },
   "review-addressed": { fill: "#A2FF02", text: "#171714" },
   completed: { fill: "#00FF00", text: "#171714" },
+  merged: { fill: "#8250DF", text: "#FFFFFF" },
   "review-opsec-ok": { fill: "#0E8A16", text: "#FFFFFF" },
   "review-opsec-issue": { fill: "#FF9050", text: "#171714" },
   "low-risk-ai-mergeable": { fill: "#C2E0C6", text: "#171714" },
