@@ -27,33 +27,39 @@ export function runTicker(section: HTMLElement): void {
   if (prefersReducedMotion()) return;
 
   let paused = false;
-  let touched = 0;
+  let fingerDown = false;
+  let leftAt = -AFTER_TOUCH;
   let at = line.scrollLeft;
   let last = performance.now();
 
+  // From here on the second copy is needed, to close the loop.
+  section.dataset.moves = "true";
   button.hidden = false;
   button.addEventListener("click", () => {
     paused = !paused;
     button.setAttribute("aria-pressed", String(paused));
   });
-  for (const type of ["touchstart", "touchmove", "touchend"])
-    line.addEventListener(type, () => (touched = performance.now()), { passive: true });
+  line.addEventListener("touchstart", () => (fingerDown = true), { passive: true });
+  for (const type of ["touchend", "touchcancel"])
+    line.addEventListener(type, () => {
+      fingerDown = false;
+      leftAt = performance.now();
+    });
 
   const waits = (now: number) =>
-    paused || now - touched < AFTER_TOUCH || line.matches(":hover, :focus-within");
+    paused || fingerDown || now - leftAt < AFTER_TOUCH || line.matches(":hover, :focus-within");
 
   const step = (now: number) => {
     const seconds = Math.min((now - last) / 1000, 0.1);
     last = now;
-    // Somebody scrolled it: go on from there.
-    if (Math.abs(line.scrollLeft - at) > 2) at = line.scrollLeft;
-    const round = again.offsetLeft - first.offsetLeft;
-    if (!waits(now)) at += SPEED * seconds;
-    if (at >= round) at -= round;
-    if (Math.abs(line.scrollLeft - at) > 0.2) line.scrollLeft = at;
+    // While it waits the line belongs to the hand, however slowly that moves it.
+    if (waits(now)) at = line.scrollLeft;
+    else {
+      const round = again.offsetLeft - first.offsetLeft;
+      at = (at + SPEED * seconds) % round;
+      line.scrollLeft = at;
+    }
     requestAnimationFrame(step);
   };
-  // A finger that has not touched the line yet does not hold it.
-  touched = -AFTER_TOUCH;
   requestAnimationFrame(step);
 }

@@ -86,14 +86,30 @@ describe("the diagrams", () => {
           expect(isLike(element, whole), "still").to.equal(false);
           if (figure === "film") watch(element, seen);
         });
-        // The film of the home page takes about 40 seconds.
+        // The film of the home page takes about 47 seconds.
         cy.get(root, { timeout: 70000 }).should(() => {
           expect(isLike(element, whole), "whole again after the play").to.equal(true);
         });
         if (figure === "film")
           cy.then(() => {
-            const missed = [...partsOfFilm(element).keys()].filter((name) => !seen.has(name));
+            const parts = partsOfFilm(element);
+            const missed = [...parts.keys()].filter((name) => !seen.has(name));
             expect(missed, "never shown during the play").to.deep.equal([]);
+            // As they were played, which is not the order they stand in on the page.
+            const scenes = [...seen].flatMap(
+              (name) => parts.get(name)!.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? [],
+            );
+            expect([...new Set(scenes)], "the order of the scenes").to.deep.equal([
+              "gem",
+              "generate",
+              "configure",
+              "yaml",
+              "push",
+              "install",
+              "record",
+              "hooks",
+              "another",
+            ]);
           });
       });
     });

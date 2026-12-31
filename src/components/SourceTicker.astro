@@ -62,7 +62,8 @@ const copies = [false, true];
   .ticker__line {
     display: flex;
     overflow-x: auto;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -70,6 +71,15 @@ const copies = [false, true];
       #000 calc(100% - 1.5rem),
       transparent
     );
+  }
+
+  /* Without the script, or with less motion, it is one list with a scrollbar. */
+  .ticker:not([data-moves]) ul[aria-hidden] {
+    display: none;
+  }
+
+  .ticker[data-moves] .ticker__line {
+    scrollbar-width: none;
   }
 
   ul {

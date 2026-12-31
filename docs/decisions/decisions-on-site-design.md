@@ -27,7 +27,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - The left and right arrow keys follow the previous and next links at the bottom of a page. An arrow keeps its usual meaning when it has a modifier or is held down, in the filter tabs or a form field, while a menu is open, and where it can scroll or pan sideways, a zoomed page included.
 - From page to page the old one fades out for 350ms while the new one fades in, and both bars stay still. It is the browser's cross-document view transition, without a client-side router. A browser that lacks it, and a visitor who asks for less motion, get a plain page load.
 - Two things with something to say move on arrival, both on the home page: its film, and the line of sources below it. Every other page shows all it has to say at once, its diagram included. The stars behind every page say nothing.
-- The home page has one button, to the installation guide: the first step. Beside the headline and the promises stands the film; the line of sources runs below them. The line is one to scroll by hand that also scrolls by itself: it stops under the pointer, under a finger, while a link in it has the focus, and at its Pause button. Under reduced motion only the hand moves it.
+- The home page has one button, to the installation guide: the first step. Beside the headline and the promises stands the film; the line of sources runs below them. The line is one to scroll by hand that also scrolls by itself: it stops under the pointer, under a finger, while a link in it has the focus, and at its Pause button. Under reduced motion, and without a script, only the hand moves it: then each source is there once, and the scrollbar shows.
 - When something changes, `/everyday`, holds the later commands: the drawing, a Copy button on each card, and the warning about `dota refresh`. No other page repeats them.
 - The home page sends the anchors of the one-page site (`/#commands`, `/#get-started`) to their pages.
 
@@ -102,7 +102,7 @@ The site markets and documents the `dot-agent` gem (executable `dota`).
 - Under reduced motion nothing animates and Replay buttons are hidden.
 - The lifecycle shows the flow of `dota concept show`. Its marks tell the same three kinds of command apart, by shape as well as colour.
 - The lifecycle is drawn in two parts, setting up and every day. The cards without a wire (skills you already have, leaving, starting clean) are on their own pages. Where there is no room side by side the cards stack.
-- The film takes about 40 seconds, so while it plays its button skips to the end. At rest its terminal holds every command that was typed and its map is whole.
+- The film takes about 47 seconds, so while it plays its button skips to the end. At rest its terminal holds every command that was typed and its map is whole.
 - The film types what the gem's commands take and answers in the gem's words, shortened. Its choices are those of `dota configure`, and its filter runs for real at build time.
 - One film serves every screen. On a phone its map has two columns, with your repository above what it feeds.
 - Below 760px the wiring diagram becomes an `ls -l` listing.

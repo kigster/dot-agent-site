@@ -50,6 +50,33 @@ describe("what the pages show", () => {
     });
   });
 
+  it("follows a slow hand while the line of sources is paused", () => {
+    cy.get("[data-ticker-pause]").click();
+    cy.get("[data-ticker-line]").then(([line]) => {
+      const before = line.scrollLeft;
+      const nudge = (left: number): Promise<void> | void => {
+        if (left === 0) return;
+        line.scrollLeft += 1;
+        return new Promise(requestAnimationFrame).then(() => nudge(left - 1));
+      };
+      cy.wrap(null)
+        .then(() => nudge(40))
+        .then(() => expect(line.scrollLeft).to.be.closeTo(before + 40, 1));
+    });
+  });
+
+  it("holds the line of sources for as long as a finger is on it", () => {
+    const line = "[data-ticker-line]";
+    cy.get(line).trigger("touchstart");
+    cy.wait(100);
+    cy.get(line).then(([element]) => {
+      const before = element.scrollLeft;
+      cy.wait(3200).then(() => expect(element.scrollLeft).to.equal(before));
+      cy.get(line).trigger("touchend");
+      cy.get(line).should(() => expect(element.scrollLeft).to.be.greaterThan(before + 20));
+    });
+  });
+
   it("starts the line of sources over without a gap", () => {
     cy.get("[data-ticker-line]").then(([line]) => {
       const [first, again] = line.querySelectorAll("ul");
@@ -74,6 +101,8 @@ describe("what the pages show", () => {
   it("leaves the line of sources still under reduced motion, to scroll by hand", () => {
     cy.visitInTheme("/", "dark", { reducedMotion: true });
     cy.get("[data-ticker-pause]").should("not.be.visible");
+    cy.get(".ticker ul[aria-hidden]").should("not.be.visible");
+    cy.get("[data-ticker-line]").should("have.css", "scrollbar-width", "thin");
     cy.wait(500);
     cy.get("[data-ticker-line]").should(([line]) => {
       expect(line.scrollLeft).to.equal(0);
