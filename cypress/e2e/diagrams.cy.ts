@@ -36,7 +36,9 @@ const watch = (figure: HTMLElement, seen: Set<string>) => {
     if (!figure.dataset.playing) return;
     for (const [name, part] of parts) {
       const { opacity, clipPath } = getComputedStyle(part);
-      const whole = clipPath === "none" || /^inset\(0(px|%)?( 0(px|%)?)*\)$/.test(clipPath);
+      // Nothing is cut off its box; an arrow leaves room around it, for its label.
+      const cuts = clipPath.match(/-?[\d.]+/g) ?? [];
+      const whole = clipPath === "none" || cuts.every((cut) => Number(cut) <= 0);
       if (part.checkVisibility() && Number(opacity) > 0.99 && whole) seen.add(name);
     }
     requestAnimationFrame(look);
