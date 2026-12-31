@@ -1,11 +1,19 @@
 ---
-import { cycleBeside, cycleStart, cycleVerdicts } from "../data/reviewCycle";
+import { cycleBeside, cycleRun, cycleStart, cycleVerdicts } from "../data/reviewCycle";
 import ReviewLabel from "./ReviewLabel.astro";
 ---
 
 <figure class="cycle" aria-label="The labels of a pull request, from an issue to the merge">
-  {[cycleStart, ...cycleVerdicts].map((lane) => (
-    <section class="cycle__lane">
+  <ol class="cycle__run" role="list">
+    {cycleRun.map((line) => (
+      <li>
+        {"command" in line ? <code>{line.command}</code> : <b>{line.action}</b>}
+        <span>{line.meaning}</span>
+      </li>
+    ))}
+  </ol>
+  {[cycleStart, ...cycleVerdicts].map((lane, index) => (
+    <section class:list={["cycle__lane", { "cycle__lane--start": index === 0 }]}>
       <h2>{lane.title}</h2>
       {/* The role keeps it a list in Safari, where one without markers is not. */}
       <ol role="list">
@@ -46,15 +54,71 @@ import ReviewLabel from "./ReviewLabel.astro";
   .cycle {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin: 0;
   }
 
+  /* What you type, what your agent does, and what that sets: each step further in. */
+  .cycle__run {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--bg);
+    list-style: none;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .cycle__run li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+  }
+
+  .cycle__run li + li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+
+  .cycle__run li + li::before {
+    content: "↳";
+    content: "↳" / "";
+    position: absolute;
+    left: 0.35rem;
+    color: var(--accent-text);
+  }
+
+  .cycle__run li:nth-child(3) {
+    margin-left: 1.75rem;
+  }
+
+  .cycle__run code {
+    padding: 0;
+    background: none;
+    color: var(--accent-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .cycle__run b {
+    font-weight: 600;
+  }
+
+  .cycle__run span {
+    color: var(--text-muted);
+  }
+
   .cycle__lane {
+    /* The room an arrow has between two steps. */
+    --arrow: 1.125rem;
     display: grid;
     align-content: start;
-    gap: var(--space-3);
-    padding: var(--space-4);
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--bg-raised);
@@ -76,7 +140,7 @@ import ReviewLabel from "./ReviewLabel.astro";
   .cycle__lane ol {
     display: grid;
     justify-items: start;
-    gap: var(--space-5);
+    gap: var(--arrow);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -100,7 +164,7 @@ import ReviewLabel from "./ReviewLabel.astro";
     left: 1rem;
     color: var(--accent-text);
     font-size: 1.1rem;
-    line-height: var(--space-5);
+    line-height: var(--arrow);
   }
 
   .cycle__action {
@@ -114,7 +178,7 @@ import ReviewLabel from "./ReviewLabel.astro";
 
   .cycle__beside dl {
     display: grid;
-    gap: var(--space-3) var(--space-5);
+    gap: var(--space-2) var(--space-5);
     margin: 0;
   }
 
@@ -124,24 +188,47 @@ import ReviewLabel from "./ReviewLabel.astro";
     gap: var(--space-1);
   }
 
+  @media (max-width: 40rem) {
+    .cycle {
+      gap: var(--space-2);
+    }
+
+    .cycle__beside dl > div {
+      gap: 2px;
+    }
+  }
+
   @media (min-width: 64rem) {
     .cycle {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .cycle__lane:first-child,
+    .cycle__run,
+    .cycle__lane--start,
     .cycle__beside {
       grid-column: 1 / -1;
     }
 
-    .cycle__lane:first-child ol {
+    /* Its note stands beside its heading. */
+    .cycle__lane--start {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-2) var(--space-5);
+      align-items: baseline;
+    }
+
+    .cycle__lane--start p {
+      grid-area: 1 / 2;
+    }
+
+    .cycle__lane--start ol {
+      grid-column: 1 / -1;
       grid-auto-flow: column;
       justify-content: start;
       align-items: center;
       gap: var(--space-6);
     }
 
-    .cycle__lane:first-child li:not(:last-child)::after {
+    .cycle__lane--start li:not(:last-child)::after {
       content: "→";
       content: "→" / "";
       top: 50%;
