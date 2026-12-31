@@ -40,7 +40,7 @@ export const cycleStart: CycleLane = {
     { labels: ["completed"] },
     { labels: ["review-in-progress"] },
   ],
-  then: "Completed: ready for review. The verdict decides how it goes on.",
+  then: "Completed means ready for review.",
 };
 
 /** The two ways on from a verdict. */
