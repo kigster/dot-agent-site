@@ -62,6 +62,20 @@ export function regexParts(rubyLiteral: string): RegexPart[] {
   return parts;
 }
 
+/**
+ * The parts in the pieces a line may break between: each alternative with the
+ * `|` before it, the first with what opens the pattern, the last with what
+ * closes it. No line then starts or ends with a mark that stands alone.
+ */
+export function regexPieces(parts: readonly RegexPart[]): RegexPart[][] {
+  const pieces: RegexPart[][] = [[]];
+  for (const part of parts) {
+    if (part.text === "|") pieces.push([]);
+    pieces.at(-1)!.push(part);
+  }
+  return pieces;
+}
+
 /** The index of the first alternative of `rubyLiteral` that matches `name`, or -1. */
 export function matchingAlternative(rubyLiteral: string, name: string): number {
   const parts = regexParts(rubyLiteral);

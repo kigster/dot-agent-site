@@ -1,4 +1,4 @@
-import { filterSkills, regexParts, type SkillFilters } from "../lib/skillFilter";
+import { filterSkills, regexParts, regexPieces, type SkillFilters } from "../lib/skillFilter";
 
 /**
  * The three sources from the configuration extract, each with a list of
@@ -66,7 +66,7 @@ export const filterDemos = demos.map((demo) => {
   return {
     ...demo,
     literal,
-    regexParts: regexParts(literal),
+    regexPieces: regexPieces(regexParts(literal)),
     outcomes: filterSkills(demo.candidates, demo.filters),
   };
 });
